@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Auth Provider Setup",
+        "description": "Ynskeakelje native wachtwurdleaze oanmelding mei wachtwurden en WebAuthn befeiligingskaaien wylst standert brûkersnamme en wachtwurd oanmelde aktyf. Passkey-stipe fersoarge troch seb5594.",
+        "data": {
+          "rp_id": "Relying Party ID (domein, bgl. ha.example.com)",
+          "rp_name": "Relying Party werjeftenamme",
+          "allowed_origins": "Tastiene oarsprong (komma-skieden HTTPS oarsprong)",
+          "require_user_verification": "Fereaskje PIN as biometrics (ferlitte foar befeiligingstoetsen allinich foar touch)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Fier in jildige domeinnamme yn sûnder skema, paad of poarte.",
+      "invalid_origin": "Origins moatte https:// brûke (of http://localhost foar lokale testen)."
+    },
+    "abort": {
+      "single_instance_allowed": "De Passkey / FIDO2 Auth Provider is al ynsteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 opsjes",
+        "data": {
+          "rp_id": "Relying Party ID (domein)",
+          "rp_name": "Relying Party werjeftenamme",
+          "allowed_origins": "Tastiene oarsprong (komma-skieden HTTPS oarsprong)",
+          "require_user_verification": "Fereaskje PIN of biometrics"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "List registrearre wachtwurden",
+      "description": "List registrearre FIDO2 / WebAuthn wachtwurden en YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant brûkers-ID",
+          "description": "Opsjoneel filter troch Home Assistant brûkers-ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Wachtwurd ynlûke / YubiKey",
+      "description": "Wiskje in registrearre wachtwurd of YubiKey troch syn credential ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Credential ID",
+          "description": "De credential ID om te ferwiderjen."
+        }
+      }
+    }
+  }
+}

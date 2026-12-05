@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Uppsetning Auth Provider",
+        "description": "Virkjaðu innbyggða lykilorðalausa innskráningu með aðgangslyklum og WebAuthn öryggislyklum á meðan þú heldur venjulegu notendanafni og lykilinnskráningu virkum. Passkey stuðningur veittur af seb5594.",
+        "data": {
+          "rp_id": "Auðkenni treysta aðila (lén, t.d. ha.example.com)",
+          "rp_name": "Birtingsnafn treysta aðila",
+          "allowed_origins": "Leyfilegur uppruni (aðskilin HTTPS uppruni með kommum)",
+          "require_user_verification": "Krefjast PIN eða líffræðileg tölfræði (slepptu fyrir snertilykla eingöngu)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Sláðu inn gilt lén án kerfis, slóðar eða gáttar.",
+      "invalid_origin": "Uppruni verður að nota https:// (eða http://localhost fyrir staðbundnar prófanir)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth Provider er þegar stilltur."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 valkostir",
+        "data": {
+          "rp_id": "Auðkenni trúnaðaraðila (lén)",
+          "rp_name": "Birtingsnafn treysta aðila",
+          "allowed_origins": "Leyfilegur uppruni (aðskilin HTTPS uppruni með kommum)",
+          "require_user_verification": "Krefjast PIN eða líffræðileg tölfræði"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Listaðu skráða lykillykla",
+      "description": "Listar skráða FIDO2 / WebAuthn lykillykla og YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant notandaauðkenni",
+          "description": "Valfrjáls sía eftir Home Assistant notandaauðkenni."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Afturkalla lykilorð / YubiKey",
+      "description": "Eyðir skráðum aðgangslykli eða YubiKey með auðkenni þess.",
+      "fields": {
+        "credential_id": {
+          "name": "Persónuskilríki",
+          "description": "Auðkennið sem á að fjarlægja."
+        }
+      }
+    }
+  }
+}

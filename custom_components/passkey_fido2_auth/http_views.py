@@ -9,7 +9,13 @@ from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 
 from .application import WebAuthnService
-from .const import API_BASE_PATH, ATTRIBUTION_TEXT, ATTRIBUTION_URL, LOGIN_PAGE_PATH
+from .const import (
+    API_BASE_PATH,
+    ATTRIBUTION_TEXT,
+    ATTRIBUTION_URL,
+    LOGIN_PAGE_PATH,
+    STATIC_BASE_URL,
+)
 from .domain import PasskeyDomainError
 from .infrastructure import CredentialRepository
 
@@ -66,6 +72,26 @@ class PasskeyLoginPageView(HomeAssistantView):
     async def get(self, request: web.Request) -> web.Response:
         """Return the same-origin login page for registered passkeys."""
         return web.FileResponse(self._path)
+
+
+class PasskeyFrontendAssetView(HomeAssistantView):
+    """Serve panel and login assets on Core versions without async static paths."""
+
+    url = f"{STATIC_BASE_URL}/{{filename}}"
+    name = "api:passkey_fido2_auth:frontend_asset"
+    requires_auth = False
+
+    def __init__(self, frontend_dir: Path) -> None:
+        self._frontend_dir = frontend_dir
+        self._filenames = frozenset(
+            path.name for path in frontend_dir.iterdir() if path.is_file()
+        )
+
+    async def get(self, request: web.Request, filename: str) -> web.Response:
+        """Return a known frontend file without exposing other filesystem paths."""
+        if filename not in self._filenames:
+            raise web.HTTPNotFound()
+        return web.FileResponse(self._frontend_dir / filename)
 
 
 class PasskeyAndroidAssetLinksView(HomeAssistantView):

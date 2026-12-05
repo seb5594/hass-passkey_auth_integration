@@ -3,11 +3,7 @@
 from __future__ import annotations
 
 import json
-import asyncio
-import sys
-from types import ModuleType, SimpleNamespace
 from pathlib import Path
-from unittest.mock import Mock, patch
 
 from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
 
@@ -36,8 +32,31 @@ def test_all_translations_have_the_same_keys_as_english() -> None:
 
 def test_repository_has_all_published_translation_locales() -> None:
     locales = {path.stem for path in (COMPONENT / "translations").glob("*.json")}
+    panel_locales = set(
+        json.loads(
+            (COMPONENT / "frontend" / "passkey-panel-translations.json").read_text(
+                encoding="utf-8"
+            )
+        )
+    )
 
-    assert {"de", "en", "es", "fr", "it", "nl", "pl", "pt-BR"} <= locales
+    core_locales = set(
+        "af ar bg bn bs ca cs cy da de el en en-GB eo es es-419 et eu fa fi fr fy ga gl gsw he hi hr hu hy id is it ja ka ko lb lt lv mk ml nb nl nn pl pt pt-BR ro ru sk sl sq sr sr-Latn sv ta te th tr uk ur vi zh-Hans zh-Hant".split()
+    )
+
+    assert core_locales <= panel_locales
+    assert locales == panel_locales
+
+
+def test_translations_preserve_webauthn_domains_and_urls() -> None:
+    for path in (COMPONENT / "translations").glob("*.json"):
+        text = path.read_text(encoding="utf-8")
+
+        assert "ha.example.com" in text, path.name
+        assert "https://" in text, path.name
+        assert "http://localhost" in text, path.name
+        assert "KEEP" not in text, path.name
+        assert "ЗКСКЕЕП" not in text, path.name
 
 
 def test_companion_panel_translations_are_complete_and_consistent() -> None:
@@ -104,27 +123,15 @@ def test_standalone_login_uses_the_home_assistant_auth_flow() -> None:
     assert 'target.searchParams.set("storeToken", "true")' in script
 
 
-def test_legacy_static_asset_fallback_uses_only_the_integration_frontend() -> None:
+def test_legacy_static_asset_fallback_uses_public_file_views() -> None:
     setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
+    views = (COMPONENT / "http_views.py").read_text(encoding="utf-8")
 
-    assert "router.add_static(STATIC_BASE_URL, str(frontend_dir), show_index=False)" in setup
-    assert "hass.http.register_static_path" not in setup
+    assert "PasskeyFrontendAssetView(frontend_dir)" in setup
+    assert "requires_auth = False" in views
+    assert "if filename not in self._filenames" in views
     assert "async_register_static_paths" in setup
-
-
-def test_legacy_static_asset_fallback_mounts_the_fixed_frontend_directory() -> None:
-    from custom_components.passkey_fido2_auth import _async_register_static_frontend
-
-    legacy_http = ModuleType("homeassistant.components.http")
-    router = Mock()
-    hass = SimpleNamespace(http=SimpleNamespace(app=SimpleNamespace(router=router)))
-
-    with patch.dict(sys.modules, {"homeassistant.components.http": legacy_http}):
-        asyncio.run(_async_register_static_frontend(hass, COMPONENT / "frontend"))
-
-    router.add_static.assert_called_once_with(
-        "/passkey_fido2_auth_static", str(COMPONENT / "frontend"), show_index=False
-    )
+    assert "hass.http.register_static_path" not in setup
 
 
 def _key_shape(value: object) -> object:

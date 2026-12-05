@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configuració del proveïdor d'autenticació Passkey / FIDO2",
+        "description": "Activeu l'inici de sessió natiu sense contrasenya amb claus de seguretat i claus de seguretat WebAuthn, mantenint l'inici de sessió estàndard amb el nom d'usuari i la contrasenya actius. Suport Passkey proporcionat per seb5594.",
+        "data": {
+          "rp_id": "Identificador de la part de confiança (domini, p. ex., ha.example.com)",
+          "rp_name": "Nom de visualització de la part de confiança",
+          "allowed_origins": "Orígens permesos (orígens HTTPS separats per comes)",
+          "require_user_verification": "Requereix PIN o dades biomètriques (deixeu-ho per a les claus de seguretat només tàctils)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Introduïu un nom de domini vàlid sense esquema, camí o port.",
+      "invalid_origin": "Els orígens han d'utilitzar https:// (o http://localhost per a proves locals)."
+    },
+    "abort": {
+      "single_instance_allowed": "El proveïdor d'autenticació Passkey / FIDO2 ja està configurat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcions Passkey / FIDO2",
+        "data": {
+          "rp_id": "Identificador de la part de confiança (domini)",
+          "rp_name": "Nom de visualització de la part de confiança",
+          "allowed_origins": "Orígens permesos (orígens HTTPS separats per comes)",
+          "require_user_verification": "Requereix PIN o biometria"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Llista les claus de pas registrades",
+      "description": "Llista les claus de pas registrades FIDO2 / WebAuthn i YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "ID d'usuari Home Assistant",
+          "description": "Filtre opcional per ID d'usuari Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Revoca la clau de pas / YubiKey",
+      "description": "Suprimeix una contrasenya registrada o YubiKey mitjançant el seu ID de credencial.",
+      "fields": {
+        "credential_id": {
+          "name": "ID de credencial",
+          "description": "L'identificador de credencial que cal eliminar."
+        }
+      }
+    }
+  }
+}

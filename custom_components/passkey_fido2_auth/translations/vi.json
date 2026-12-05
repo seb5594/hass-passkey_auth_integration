@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Thiết lập nhà cung cấp xác thực Passkey / FIDO2",
+        "description": "Cho phép đăng nhập không cần mật khẩu gốc bằng mật mã và khóa bảo mật WebAuthn trong khi vẫn duy trì hoạt động đăng nhập tên người dùng và mật khẩu tiêu chuẩn. Hỗ trợ Passkey được cung cấp bởi seb5594.",
+        "data": {
+          "rp_id": "ID bên phụ thuộc (tên miền, ví dụ: ha.example.com)",
+          "rp_name": "Tên hiển thị của Đảng Dựa",
+          "allowed_origins": "Nguồn gốc được phép (nguồn gốc HTTPS được phân tách bằng dấu phẩy)",
+          "require_user_verification": "Yêu cầu PIN hoặc sinh trắc học (bỏ qua các phím bảo mật chỉ cảm ứng)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Nhập tên miền hợp lệ không có sơ đồ, đường dẫn hoặc cổng.",
+      "invalid_origin": "Nguồn gốc phải sử dụng https:// (hoặc http://localhost để thử nghiệm cục bộ)."
+    },
+    "abort": {
+      "single_instance_allowed": "Nhà cung cấp xác thực Passkey / FIDO2 đã được định cấu hình."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tùy chọn Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID bên phụ thuộc (tên miền)",
+          "rp_name": "Tên hiển thị của Đảng Dựa",
+          "allowed_origins": "Nguồn gốc được phép (nguồn gốc HTTPS được phân tách bằng dấu phẩy)",
+          "require_user_verification": "Yêu cầu PIN hoặc sinh trắc học"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Liệt kê mật mã đã đăng ký",
+      "description": "Liệt kê các mật mã FIDO2 / WebAuthn và YubiKeys đã đăng ký.",
+      "fields": {
+        "user_id": {
+          "name": "ID người dùng Home Assistant",
+          "description": "Bộ lọc tùy chọn theo ID người dùng Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Thu hồi mật khẩu / YubiKey",
+      "description": "Xóa mật mã đã đăng ký hoặc YubiKey bằng ID thông tin xác thực của nó.",
+      "fields": {
+        "credential_id": {
+          "name": "ID thông tin xác thực",
+          "description": "ID thông tin xác thực cần xóa."
+        }
+      }
+    }
+  }
+}

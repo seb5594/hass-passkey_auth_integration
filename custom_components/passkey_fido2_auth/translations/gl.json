@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configuración do provedor de autenticación Passkey / FIDO2",
+        "description": "Activa o inicio de sesión nativo sen contrasinal con claves de acceso e chaves de seguranza WebAuthn mentres mantés activos o nome de usuario e o contrasinal estándar. Soporte de Passkey proporcionado por seb5594.",
+        "data": {
+          "rp_id": "ID da parte de confianza (dominio, por exemplo, ha.example.com)",
+          "rp_name": "Nome para mostrar da parte de confianza",
+          "allowed_origins": "Orixes permitidas (orixes HTTPS separadas por comas)",
+          "require_user_verification": "Require PIN ou datos biométricos (desactivar as chaves de seguranza só táctiles)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Introduza un nome de dominio válido sen esquema, ruta ou porto.",
+      "invalid_origin": "Origins debe usar https:// (ou http://localhost para probas locais)."
+    },
+    "abort": {
+      "single_instance_allowed": "O fornecedor de autenticación Passkey / FIDO2 xa está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcións Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID da parte de confianza (dominio)",
+          "rp_name": "Nome para mostrar da parte de confianza",
+          "allowed_origins": "Orixes permitidas (orixes HTTPS separadas por comas)",
+          "require_user_verification": "Require PIN ou datos biométricos"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Lista de claves de acceso rexistradas",
+      "description": "Enumera as claves de acceso FIDO2 / WebAuthn rexistradas e YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "ID de usuario Home Assistant",
+          "description": "Filtro opcional por ID de usuario Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Revogar clave de acceso / YubiKey",
+      "description": "Elimina unha clave de acceso rexistrada ou YubiKey polo seu ID de credencial.",
+      "fields": {
+        "credential_id": {
+          "name": "ID de credencial",
+          "description": "O ID de credencial que se vai eliminar."
+        }
+      }
+    }
+  }
+}

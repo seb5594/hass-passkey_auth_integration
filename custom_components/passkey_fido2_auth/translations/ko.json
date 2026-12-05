@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 인증 공급자 설정",
+        "description": "표준 사용자 이름 및 비밀번호 로그인을 활성 상태로 유지하면서 비밀번호 키 및 WebAuthn 보안 키를 사용하여 기본 비밀번호 없는 로그인을 활성화합니다. Passkey 지원은 seb5594에서 제공됩니다.",
+        "data": {
+          "rp_id": "신뢰 당사자 ID(도메인, 예: ha.example.com)",
+          "rp_name": "신뢰 당사자 표시 이름",
+          "allowed_origins": "허용되는 출처(쉼표로 구분된 HTTPS 출처)",
+          "require_user_verification": "PIN 또는 생체 인식 필요(터치 전용 보안 키의 경우 제외)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "구성표, 경로 또는 포트 없이 유효한 도메인 이름을 입력하세요.",
+      "invalid_origin": "오리진은 https://(또는 로컬 테스트의 경우 http://localhost)를 사용해야 합니다."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 인증 공급자가 이미 구성되어 있습니다."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 옵션",
+        "data": {
+          "rp_id": "신뢰 당사자 ID(도메인)",
+          "rp_name": "신뢰 당사자 표시 이름",
+          "allowed_origins": "허용되는 출처(쉼표로 구분된 HTTPS 출처)",
+          "require_user_verification": "PIN 또는 생체 인식 필요"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "등록된 패스키 나열",
+      "description": "등록된 FIDO2 / WebAuthn 암호 키 및 YubiKeys를 나열합니다.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant 사용자 ID",
+          "description": "Home Assistant 사용자 ID로 선택적으로 필터링합니다."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "패스키 취소 / YubiKey",
+      "description": "자격 증명 ID로 등록된 암호 키 또는 YubiKey를 삭제합니다.",
+      "fields": {
+        "credential_id": {
+          "name": "자격 증명 ID",
+          "description": "제거할 자격 증명 ID입니다."
+        }
+      }
+    }
+  }
+}

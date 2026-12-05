@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Auth Provider Setup",
+        "description": "Aktivera inbyggd lösenordslös inloggning med lösenord och WebAuthn säkerhetsnycklar samtidigt som standardinloggning för användarnamn och lösenord är aktiva. Passkey-stöd tillhandahålls av seb5594.",
+        "data": {
+          "rp_id": "Relying Party ID (domän, t.ex. ha.example.com)",
+          "rp_name": "Visningsnamn för den förtroende parten",
+          "allowed_origins": "Tillåtna ursprung (kommaseparerade HTTPS-ursprung)",
+          "require_user_verification": "Kräv PIN eller biometri (slut av för beröringsnycklar)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Ange ett giltigt domännamn utan ett schema, sökväg eller port.",
+      "invalid_origin": "Origins måste använda https:// (eller http://localhost för lokal testning)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth Provider är redan konfigurerad."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 alternativ",
+        "data": {
+          "rp_id": "Relying Party ID (domän)",
+          "rp_name": "Visningsnamn för den förtroende parten",
+          "allowed_origins": "Tillåtna ursprung (kommaseparerade HTTPS-ursprung)",
+          "require_user_verification": "Kräv PIN eller biometri"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Lista registrerade lösenord",
+      "description": "Listar registrerade FIDO2 / WebAuthn lösenord och YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant användar-ID",
+          "description": "Valfritt filter efter Home Assistant användar-ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Återkalla lösenord / YubiKey",
+      "description": "Raderar en registrerad lösenordsnyckel eller YubiKey med dess autentiserings-ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Autentiserings-ID",
+          "description": "Autentiserings-ID som ska tas bort."
+        }
+      }
+    }
+  }
+}

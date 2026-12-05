@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 إعداد موفر المصادقة",
+        "description": "قم بتمكين تسجيل الدخول الأصلي بدون كلمة مرور باستخدام مفاتيح المرور ومفاتيح الأمان WebAuthn مع الحفاظ على اسم المستخدم القياسي وكلمة المرور نشطين. دعم Passkey مقدم من seb5594.",
+        "data": {
+          "rp_id": "معرف الطرف المعتمد (المجال، على سبيل المثال ha.example.com)",
+          "rp_name": "اسم عرض الطرف المعتمد",
+          "allowed_origins": "الأصول المسموح بها (أصول HTTPS مفصولة بفواصل)",
+          "require_user_verification": "يتطلب PIN أو القياسات الحيوية (اتركه لمفاتيح الأمان التي تعمل باللمس فقط)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "أدخل اسم مجال صالحًا بدون مخطط أو مسار أو منفذ.",
+      "invalid_origin": "يجب أن تستخدم الأصول https:// (أو http://localhost للاختبار المحلي)."
+    },
+    "abort": {
+      "single_instance_allowed": "تم تكوين موفر مصادقة Passkey / FIDO2 بالفعل."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "خيارات Passkey / FIDO2",
+        "data": {
+          "rp_id": "معرف الطرف المعتمد (المجال)",
+          "rp_name": "اسم عرض الطرف المعتمد",
+          "allowed_origins": "الأصول المسموح بها (أصول HTTPS مفصولة بفواصل)",
+          "require_user_verification": "تتطلب PIN أو القياسات الحيوية"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "قائمة مفاتيح المرور المسجلة",
+      "description": "يسرد مفاتيح المرور FIDO2 / WebAuthn وYubiKeys المسجلة.",
+      "fields": {
+        "user_id": {
+          "name": "معرف المستخدم Home Assistant",
+          "description": "مرشح اختياري بواسطة معرف المستخدم Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "إبطال مفتاح المرور / YubiKey",
+      "description": "يحذف مفتاح المرور المسجل أو YubiKey بواسطة معرف بيانات الاعتماد الخاص به.",
+      "fields": {
+        "credential_id": {
+          "name": "معرف الاعتماد",
+          "description": "معرف بيانات الاعتماد المطلوب إزالته."
+        }
+      }
+    }
+  }
+}

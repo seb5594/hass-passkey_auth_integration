@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfigurimi i ofruesit të autorizimit Passkey / FIDO2",
+        "description": "Aktivizo identifikimin origjinal pa fjalëkalim me çelësat e kalimit dhe çelësat e sigurisë WebAuthn duke mbajtur aktiv emrin e përdoruesit dhe fjalëkalimin standard. Mbështetja Passkey e ofruar nga seb5594.",
+        "data": {
+          "rp_id": "ID-ja e palës në mbështetje (domeni, p.sh. ha.example.com)",
+          "rp_name": "Emri i shfaqur i Palës së mbështetur",
+          "allowed_origins": "Origjina e lejuar (origjina HTTPS e ndarë me presje)",
+          "require_user_verification": "Kërkoni PIN ose biometrikë (lini për çelësat e sigurisë vetëm me prekje)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Futni një emër të vlefshëm domeni pa një skemë, shteg ose port.",
+      "invalid_origin": "Origjinat duhet të përdorin https:// (ose http://localhost për testim lokal)."
+    },
+    "abort": {
+      "single_instance_allowed": "Ofruesi i autorizimit Passkey / FIDO2 është konfiguruar tashmë."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opsionet Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID-ja e palës në mbështetje (domeni)",
+          "rp_name": "Emri i shfaqur i Palës së mbështetur",
+          "allowed_origins": "Origjina e lejuar (origjina HTTPS e ndarë me presje)",
+          "require_user_verification": "Kërkoni PIN ose biometrikë"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Listoni çelësat e regjistruar të kalimit",
+      "description": "Liston çelësat e kalimit FIDO2 / WebAuthn dhe YubiKeys të regjistruar.",
+      "fields": {
+        "user_id": {
+          "name": "ID-ja e përdoruesit Home Assistant",
+          "description": "Filtri opsional nga ID-ja e përdoruesit Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Revoko çelësin e kalimit / YubiKey",
+      "description": "Fshin një fjalëkalim të regjistruar ose YubiKey me ID-në e tij kredenciale.",
+      "fields": {
+        "credential_id": {
+          "name": "ID kredenciale",
+          "description": "ID-ja e kredencialit për t'u hequr."
+        }
+      }
+    }
+  }
+}

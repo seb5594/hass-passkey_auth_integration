@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 ავტორიზაციის პროვაიდერის დაყენება",
+        "description": "ჩართეთ მშობლიური უპაროლო შესვლა პაროლით და WebAuthn უსაფრთხოების გასაღებებით, სტანდარტული მომხმარებლის სახელისა და პაროლის შესვლის აქტიური შენარჩუნებისას. Passkey მხარდაჭერა მოწოდებული seb5594.",
+        "data": {
+          "rp_id": "დამხმარე მხარის ID (დომენი, მაგ. ha.example.com)",
+          "rp_name": "მხარდაჭერილი მხარის საჩვენებელი სახელი",
+          "allowed_origins": "დაშვებული წყაროები (მძიმით გამოყოფილი HTTPS საწყისი)",
+          "require_user_verification": "მოითხოვეთ PIN ან ბიომეტრია (გააჩერეთ მხოლოდ სენსორული უსაფრთხოების გასაღებებისთვის)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "შეიყვანეთ სწორი დომენის სახელი სქემის, ბილიკის ან პორტის გარეშე.",
+      "invalid_origin": "Origins-მა უნდა გამოიყენოს https:// (ან http://localhost ადგილობრივი ტესტირებისთვის)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth პროვაიდერი უკვე კონფიგურირებულია."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 პარამეტრები",
+        "data": {
+          "rp_id": "მხარდაჭერილი მხარის ID (დომენი)",
+          "rp_name": "მხარდაჭერილი მხარის საჩვენებელი სახელი",
+          "allowed_origins": "დაშვებული წყაროები (მძიმით გამოყოფილი HTTPS საწყისი)",
+          "require_user_verification": "საჭიროა PIN ან ბიომეტრია"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "ჩამოთვალეთ რეგისტრირებული გასაღებები",
+      "description": "ჩამოთვლილია რეგისტრირებული FIDO2 / WebAuthn გასაღებები და YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant მომხმარებლის ID",
+          "description": "სურვილისამებრ ფილტრი Home Assistant მომხმარებლის ID-ით."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "გააუქმეთ პაროლი / YubiKey",
+      "description": "შლის რეგისტრირებულ გასაღებს ან YubiKey მისი რწმუნებათა სიგელის ID-ით.",
+      "fields": {
+        "credential_id": {
+          "name": "მოწმობის პირადობის მოწმობა",
+          "description": "მოწმობის პირადობის მოწმობის ამოღება."
+        }
+      }
+    }
+  }
+}

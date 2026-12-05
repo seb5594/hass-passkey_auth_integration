@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Podešavanje dobavljača autentifikacije",
+        "description": "Omogućite izvornu prijavu bez lozinke pomoću lozinki i sigurnosnih ključeva WebAuthn, a da standardno korisničko ime i lozinku budu aktivni. Passkey podršku pruža seb5594.",
+        "data": {
+          "rp_id": "ID pouzdane strane (domen, npr. ha.example.com)",
+          "rp_name": "Prikazano ime pouzdane strane",
+          "allowed_origins": "Dozvoljeno poreklo (HTTPS poreklo razdvojeno zarezima)",
+          "require_user_verification": "Zahtevajte PIN ili biometriju (ostavite isključeno za bezbednosne ključeve samo na dodir)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Unesite važeće ime domena bez šeme, putanje ili porta.",
+      "invalid_origin": "Origins mora da koristi https:// (ili http://localhost za lokalno testiranje)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth Provider je već konfigurisan."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcije Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID proverene strane (domen)",
+          "rp_name": "Prikazano ime pouzdane strane",
+          "allowed_origins": "Dozvoljeno poreklo (HTTPS poreklo razdvojeno zarezima)",
+          "require_user_verification": "Zahteva PIN ili biometriju"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Navedite registrovane pristupne ključeve",
+      "description": "Navodi registrovane pristupne ključeve FIDO2 / WebAuthn i YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant ID korisnika",
+          "description": "Opcioni filter prema korisničkom ID-u Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Opozovi pristupni ključ / YubiKey",
+      "description": "Briše registrovani pristupni ključ ili YubiKey pomoću ID-a akreditiva.",
+      "fields": {
+        "credential_id": {
+          "name": "ID akreditiva",
+          "description": "ID akreditiva za uklanjanje."
+        }
+      }
+    }
+  }
+}

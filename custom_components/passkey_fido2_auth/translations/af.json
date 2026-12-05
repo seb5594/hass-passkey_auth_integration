@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Gesagverskaffer-opstelling",
+        "description": "Aktiveer inheemse wagwoordlose aanmelding met wagwoordsleutels en WebAuthn-sekuriteitsleutels terwyl standaard gebruikersnaam en wagwoordaanmelding aktief gehou word. Passkey ondersteuning verskaf deur seb5594.",
+        "data": {
+          "rp_id": "Vertrouende Party-ID (domein, bv. ha.example.com)",
+          "rp_name": "Vertroue Party vertoon naam",
+          "allowed_origins": "Toegelate oorsprong (kommageskeide HTTPS-oorsprong)",
+          "require_user_verification": "Vereis PIN of biometrie (laat af vir net-raaksekuriteitsleutels)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Voer 'n geldige domeinnaam in sonder 'n skema, pad of poort.",
+      "invalid_origin": "Origins moet https:// (of http://localhost vir plaaslike toetsing) gebruik."
+    },
+    "abort": {
+      "single_instance_allowed": "Die Passkey / FIDO2 Auth Provider is reeds opgestel."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 opsies",
+        "data": {
+          "rp_id": "Vertroueparty-ID (domein)",
+          "rp_name": "Vertroue Party vertoon naam",
+          "allowed_origins": "Toegelate oorsprong (kommageskeide HTTPS-oorsprong)",
+          "require_user_verification": "Vereis PIN of biometrie"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Lys geregistreerde wagwoorde",
+      "description": "Lys geregistreerde FIDO2 / WebAuthn wagwoordsleutels en YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant gebruiker-ID",
+          "description": "Opsionele filter volgens Home Assistant gebruikers-ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Herroep wagwoordsleutel / YubiKey",
+      "description": "Vee 'n geregistreerde wagwoordsleutel of YubiKey uit volgens sy geloofsbriewe-ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Geloofsbewys ID",
+          "description": "Die eiebewys-ID om te verwyder."
+        }
+      }
+    }
+  }
+}

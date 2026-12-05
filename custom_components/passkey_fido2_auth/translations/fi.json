@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Todennustarjoajan asetukset",
+        "description": "Ota käyttöön natiivi salasanaton kirjautuminen salasanoilla ja WebAuthn-suojausavaimilla pitäen samalla tavallisen käyttäjänimen ja salasanan kirjautumisen aktiivisina. Passkey-tuen tarjoaa seb5594.",
+        "data": {
+          "rp_id": "Luotettavan osapuolen tunnus (verkkotunnus, esim. ha.example.com)",
+          "rp_name": "Luotettavan osapuolen näyttönimi",
+          "allowed_origins": "Sallitut alkuperät (pilkuilla erotetut HTTPS-alkuperät)",
+          "require_user_verification": "Vaadi PIN tai biometriset tiedot (jätä pois vain kosketussuojausavaimista varten)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Anna kelvollinen verkkotunnuksen nimi ilman mallia, polkua tai porttia.",
+      "invalid_origin": "Alkuperäisten on käytettävä https://:tä (tai http://localhost:tä paikallista testausta varten)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth Provider on jo määritetty."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 vaihtoehdot",
+        "data": {
+          "rp_id": "Luotettavan osapuolen tunnus (verkkotunnus)",
+          "rp_name": "Luotettavan osapuolen näyttönimi",
+          "allowed_origins": "Sallitut alkuperät (pilkuilla erotetut HTTPS-alkuperät)",
+          "require_user_verification": "Vaadi PIN tai biometriset tiedot"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Listaa rekisteröidyt salasanat",
+      "description": "Luetteloi rekisteröidyt FIDO2 / WebAuthn-salasanat ja YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant käyttäjätunnus",
+          "description": "Valinnainen suodatin Home Assistant-käyttäjätunnuksella."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Peru salasana / YubiKey",
+      "description": "Poistaa rekisteröidyn salasanan tai YubiKey sen tunnistetunnuksella.",
+      "fields": {
+        "credential_id": {
+          "name": "Tunnus",
+          "description": "Poistettava kirjautumistunnus."
+        }
+      }
+    }
+  }
+}

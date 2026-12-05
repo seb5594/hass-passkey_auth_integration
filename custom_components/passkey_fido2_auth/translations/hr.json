@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Postavljanje davatelja autentifikacije",
+        "description": "Omogućite nativnu prijavu bez lozinke s pristupnim ključevima i sigurnosnim ključevima WebAuthn, a da standardna prijava korisničkim imenom i lozinkom ostane aktivna. Passkey podršku pruža seb5594.",
+        "data": {
+          "rp_id": "ID pouzdane strane (domena, npr. ha.example.com)",
+          "rp_name": "Prikazno ime pouzdajuće strane",
+          "allowed_origins": "Dopušteni izvori (httpS izvori odvojeni zarezima)",
+          "require_user_verification": "Zahtijeva PIN ili biometriju (ostavite isključeno za sigurnosne ključeve samo na dodir)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Unesite važeći naziv domene bez sheme, putanje ili priključka.",
+      "invalid_origin": "Izvori moraju koristiti https:// (ili http://localhost za lokalno testiranje)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth Provider je već konfiguriran."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 opcije",
+        "data": {
+          "rp_id": "ID pouzdane strane (domena)",
+          "rp_name": "Prikazno ime pouzdajuće strane",
+          "allowed_origins": "Dopušteni izvori (httpS izvori odvojeni zarezima)",
+          "require_user_verification": "Zahtijevajte PIN ili biometriju"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Popis registriranih zaporki",
+      "description": "Navodi registrirane pristupne ključeve FIDO2 / WebAuthn i YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant korisnički ID",
+          "description": "Izborni filter prema Home Assistant korisničkom ID-u."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Opozovi pristupni ključ / YubiKey",
+      "description": "Briše registrirani pristupni ključ ili YubiKey prema ID-u vjerodajnice.",
+      "fields": {
+        "credential_id": {
+          "name": "ID vjerodajnice",
+          "description": "ID vjerodajnice za uklanjanje."
+        }
+      }
+    }
+  }
+}

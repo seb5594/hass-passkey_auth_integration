@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Auth մատակարարի կարգավորում",
+        "description": "Միացնել առանց գաղտնաբառի բնիկ մուտքը անցաբառերով և WebAuthn անվտանգության ստեղներով՝ միաժամանակ ակտիվ պահելով սովորական օգտանունը և գաղտնաբառը: Passkey աջակցությունը տրամադրվում է seb5594-ի կողմից:",
+        "data": {
+          "rp_id": "Հենվող կողմի ID (տիրույթ, օրինակ՝ ha.example.com)",
+          "rp_name": "Հենվող կողմի ցուցադրվող անունը",
+          "allowed_origins": "Թույլատրված սկզբնաղբյուրներ (ստորակետերով բաժանված HTTPS սկզբնաղբյուրներ)",
+          "require_user_verification": "Պահանջվում է PIN կամ կենսաչափական տվյալներ (միայն հպման համար նախատեսված անվտանգության բանալիներ)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Մուտքագրեք վավեր տիրույթի անուն առանց սխեմայի, ճանապարհի կամ միացքի:",
+      "invalid_origin": "Origins-ը պետք է օգտագործի https:// (կամ http://localhost տեղական փորձարկման համար):"
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth մատակարարն արդեն կազմաձևված է:"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 ընտրանքներ",
+        "data": {
+          "rp_id": "Հենվող կողմի ID (տիրույթ)",
+          "rp_name": "Հենվող կողմի ցուցադրվող անունը",
+          "allowed_origins": "Թույլատրված սկզբնաղբյուրներ (ստորակետերով բաժանված HTTPS սկզբնաղբյուրներ)",
+          "require_user_verification": "Պահանջվում է PIN կամ կենսաչափություն"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Նշեք գրանցված անցաբառերը",
+      "description": "Ցուցակում է գրանցված FIDO2 / WebAuthn անցաբառերը և YubiKeys:",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant օգտվողի ID",
+          "description": "Ընտրովի զտիչ Home Assistant օգտվողի ID-ով:"
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Հետ կանչել անցաբառը / YubiKey",
+      "description": "Ջնջում է գրանցված անցաբառը կամ YubiKey իր հավատարմագրման ID-ով:",
+      "fields": {
+        "credential_id": {
+          "name": "Հավատարմագրային ID",
+          "description": "Հավատարմագրի ID-ն հեռացնելու համար:"
+        }
+      }
+    }
+  }
+}

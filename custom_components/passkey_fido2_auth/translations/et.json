@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 autentimise pakkuja seadistamine",
+        "description": "Lubage omapärane paroolita sisselogimine pääsuvõtmete ja WebAuthn turvavõtmetega, säilitades samal ajal tavapärase kasutajanime ja parooli sisselogimise aktiivsena. Passkey tuge pakub seb5594.",
+        "data": {
+          "rp_id": "Toetuva osapoole ID (domeen, nt ha.example.com)",
+          "rp_name": "Toetuva osapoole kuvatav nimi",
+          "allowed_origins": "Lubatud päritolu (komadega eraldatud HTTPS-i päritolu)",
+          "require_user_verification": "Nõua PIN või biomeetriat (puutetundlike turvavõtmete puhul jätke välja)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Sisestage kehtiv domeeninimi ilma skeemi, tee või pordita.",
+      "invalid_origin": "Originid peavad kasutama https:// (või kohaliku testimise jaoks http://localhost)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 autentimise pakkuja on juba konfigureeritud."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 valikud",
+        "data": {
+          "rp_id": "Toetuva osapoole ID (domeen)",
+          "rp_name": "Toetuva osapoole kuvatav nimi",
+          "allowed_origins": "Lubatud päritolu (komadega eraldatud HTTPS-i päritolu)",
+          "require_user_verification": "Nõua PIN või biomeetriat"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Loetlege registreeritud paroolid",
+      "description": "Loetleb registreeritud FIDO2 / WebAuthn ja YubiKeys pääsukoodid.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant kasutajatunnus",
+          "description": "Valikuline filter Home Assistant kasutajatunnuse järgi."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Tühista pääsuvõti / YubiKey",
+      "description": "Kustutab registreeritud parooli või YubiKey selle mandaadi ID järgi.",
+      "fields": {
+        "credential_id": {
+          "name": "Mandaadi ID",
+          "description": "Eemaldatav mandaadi ID."
+        }
+      }
+    }
+  }
+}

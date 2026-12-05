@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Configurare furnizor de autorizare",
+        "description": "Activați autentificarea nativă fără parolă cu cheile de acces și cheile de securitate WebAuthn, păstrând în același timp numele de utilizator și parola standard de conectare active. Asistență Passkey oferită de seb5594.",
+        "data": {
+          "rp_id": "ID-ul părții de încredere (domeniu, de exemplu, ha.example.com)",
+          "rp_name": "Numele afișat al părții de încredere",
+          "allowed_origins": "Origini permise (origini HTTPS separate prin virgulă)",
+          "require_user_verification": "Necesită PIN sau date biometrice (opriți pentru cheile de securitate doar cu atingere)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Introduceți un nume de domeniu valid fără o schemă, cale sau port.",
+      "invalid_origin": "Origins trebuie să folosească https:// (sau http://localhost pentru testarea locală)."
+    },
+    "abort": {
+      "single_instance_allowed": "Furnizorul de autentificare Passkey / FIDO2 este deja configurat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opțiunile Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID-ul părții de încredere (domeniu)",
+          "rp_name": "Numele afișat al părții de încredere",
+          "allowed_origins": "Origini permise (origini HTTPS separate prin virgulă)",
+          "require_user_verification": "Necesită PIN sau biometrie"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Listați cheile de acces înregistrate",
+      "description": "Listează cheile de acces FIDO2 / WebAuthn înregistrate și YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "ID utilizator Home Assistant",
+          "description": "Filtru opțional după ID-ul utilizatorului Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Revocați cheia de acces / YubiKey",
+      "description": "Șterge o cheie de acces înregistrată sau YubiKey prin ID-ul său de autentificare.",
+      "fields": {
+        "credential_id": {
+          "name": "ID de acreditare",
+          "description": "ID-ul acreditării de eliminat."
+        }
+      }
+    }
+  }
+}

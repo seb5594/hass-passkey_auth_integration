@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Auth ప్రొవైడర్ సెటప్",
+        "description": "ప్రామాణిక వినియోగదారు పేరు మరియు పాస్‌వర్డ్ లాగిన్‌ను సక్రియంగా ఉంచుతూ పాస్‌కీలు మరియు WebAuthn భద్రతా కీలతో స్థానిక పాస్‌వర్డ్ లేని లాగిన్‌ను ప్రారంభించండి. seb5594 అందించిన Passkey మద్దతు.",
+        "data": {
+          "rp_id": "ఆధారపడే పార్టీ ID (డొమైన్, ఉదా. ha.example.com)",
+          "rp_name": "ఆధారపడే పార్టీ ప్రదర్శన పేరు",
+          "allowed_origins": "అనుమతించబడిన మూలాలు (కామాతో వేరు చేయబడిన HTTPS మూలాలు)",
+          "require_user_verification": "PIN లేదా బయోమెట్రిక్స్ అవసరం (స్పర్శ-మాత్రమే సెక్యూరిటీ కీల కోసం వదిలివేయండి)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "పథకం, మార్గం లేదా పోర్ట్ లేకుండా చెల్లుబాటు అయ్యే డొమైన్ పేరును నమోదు చేయండి.",
+      "invalid_origin": "మూలాలు తప్పనిసరిగా https:// (లేదా స్థానిక పరీక్ష కోసం http://localhost) ఉపయోగించాలి."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth ప్రొవైడర్ ఇప్పటికే కాన్ఫిగర్ చేయబడింది."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 ఎంపికలు",
+        "data": {
+          "rp_id": "ఆధారపడే పార్టీ ID (డొమైన్)",
+          "rp_name": "ఆధారపడే పార్టీ ప్రదర్శన పేరు",
+          "allowed_origins": "అనుమతించబడిన మూలాలు (కామాతో వేరు చేయబడిన HTTPS మూలాలు)",
+          "require_user_verification": "PIN లేదా బయోమెట్రిక్స్ అవసరం"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "నమోదు చేయబడిన పాస్‌కీలను జాబితా చేయండి",
+      "description": "FIDO2 / WebAuthn పాస్‌కీలు మరియు YubiKeys నమోదు చేయబడిన జాబితాలు.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant వినియోగదారు ID",
+          "description": "Home Assistant వినియోగదారు ID ద్వారా ఐచ్ఛిక ఫిల్టర్."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "పాస్‌కీని ఉపసంహరించుకోండి / YubiKey",
+      "description": "రిజిస్టర్డ్ పాస్‌కీ లేదా YubiKeyని దాని క్రెడెన్షియల్ ID ద్వారా తొలగిస్తుంది.",
+      "fields": {
+        "credential_id": {
+          "name": "క్రెడెన్షియల్ ID",
+          "description": "తీసివేయవలసిన ఆధారాల ID."
+        }
+      }
+    }
+  }
+}

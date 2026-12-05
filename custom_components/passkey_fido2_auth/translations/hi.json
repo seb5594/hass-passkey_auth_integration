@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 प्रामाणिक प्रदाता सेटअप",
+        "description": "मानक उपयोगकर्ता नाम और पासवर्ड लॉगिन को सक्रिय रखते हुए पासकी और WebAuthn सुरक्षा कुंजी के साथ मूल पासवर्ड रहित लॉगिन सक्षम करें। Passkey समर्थन seb5594 द्वारा प्रदान किया गया।",
+        "data": {
+          "rp_id": "भरोसेमंद पार्टी आईडी (डोमेन, जैसे ha.example.com)",
+          "rp_name": "भरोसेमंद पार्टी का प्रदर्शन नाम",
+          "allowed_origins": "अनुमत मूल (अल्पविराम से अलग किए गए HTTPS मूल)",
+          "require_user_verification": "PIN या बायोमेट्रिक्स की आवश्यकता है (केवल स्पर्श वाली सुरक्षा कुंजियों को छोड़ दें)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "किसी योजना, पथ या पोर्ट के बिना एक वैध डोमेन नाम दर्ज करें।",
+      "invalid_origin": "ऑरिजिंस को https:// (या स्थानीय परीक्षण के लिए http://localhost) का उपयोग करना चाहिए।"
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 प्रामाणिक प्रदाता पहले से ही कॉन्फ़िगर किया गया है।"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 विकल्प",
+        "data": {
+          "rp_id": "भरोसेमंद पार्टी आईडी (डोमेन)",
+          "rp_name": "भरोसेमंद पार्टी का प्रदर्शन नाम",
+          "allowed_origins": "अनुमत मूल (अल्पविराम से अलग किए गए HTTPS मूल)",
+          "require_user_verification": "PIN या बायोमेट्रिक्स की आवश्यकता है"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "पंजीकृत पासकीज़ की सूची बनाएं",
+      "description": "सूचियाँ पंजीकृत FIDO2 / WebAuthn पासकी और YubiKeys।",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant उपयोगकर्ता आईडी",
+          "description": "Home Assistant उपयोगकर्ता आईडी द्वारा वैकल्पिक फ़िल्टर।"
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "पासकी / YubiKey निरस्त करें",
+      "description": "एक पंजीकृत पासकी या YubiKey को उसकी क्रेडेंशियल आईडी से हटा देता है।",
+      "fields": {
+        "credential_id": {
+          "name": "क्रेडेंशियल आईडी",
+          "description": "हटाने योग्य क्रेडेंशियल आईडी."
+        }
+      }
+    }
+  }
+}

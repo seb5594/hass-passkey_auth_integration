@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Socrú Soláthraí Údaraithe",
+        "description": "Cumasaigh logáil isteach dúchais gan phasfhocal le pasfhocail agus eochracha slándála WebAuthn agus logáil isteach gnáth-ainm úsáideora agus pasfhocal a choinneáil gníomhach. Tacaíocht Passkey arna sholáthar ag seb5594.",
+        "data": {
+          "rp_id": "Aitheantas an Pháirtí ag brath (fearann, m.sh. ha.example.com)",
+          "rp_name": "Ainm taispeána an Pháirtí Ag brath",
+          "allowed_origins": "Bunús ceadaithe (bunús HTTPS scartha le camóg)",
+          "require_user_verification": "Teastaíonn PIN nó bithmhéadracht (fág amach le haghaidh eochracha slándála tadhaill amháin)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Cuir isteach ainm fearainn bailí gan scéim, cosán nó port.",
+      "invalid_origin": "Caithfidh bunús https:// (nó http://localhost a úsáid le haghaidh tástála áitiúil)."
+    },
+    "abort": {
+      "single_instance_allowed": "Tá an Soláthraí Údar Passkey / FIDO2 cumraithe cheana féin."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Roghanna Passkey / FIDO2",
+        "data": {
+          "rp_id": "Aitheantas an Pháirtí Ag brath (fearann)",
+          "rp_name": "Ainm taispeána an Pháirtí Ag brath",
+          "allowed_origins": "Bunús ceadaithe (bunús HTTPS scartha le camóg)",
+          "require_user_verification": "A cheangal ar PIN nó bithmhéadracht"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Liostaigh pasfhocail cláraithe",
+      "description": "Liostaí cláraithe passkeys FIDO2 / WebAuthn agus YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant ID úsáideora",
+          "description": "Scagaire roghnach de réir aitheantais úsáideora Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Cúlghairm paskey / YubiKey",
+      "description": "Scriostar eochair pas cláraithe nó YubiKey trína haitheantas inchreidte.",
+      "fields": {
+        "credential_id": {
+          "name": "Aitheantas Dintiúir",
+          "description": "An t-aitheantas inchreidte le baint."
+        }
+      }
+    }
+  }
+}

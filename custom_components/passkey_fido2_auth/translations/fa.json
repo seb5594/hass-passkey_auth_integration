@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "راه اندازی ارائه دهنده تأییدیه Passkey / FIDO2",
+        "description": "ورود بدون رمز عبور بومی را با کلیدهای عبور و کلیدهای امنیتی WebAuthn فعال کنید و در عین حال نام کاربری و ورود رمز عبور استاندارد را فعال نگه دارید. پشتیبانی Passkey توسط seb5594 ارائه شده است.",
+        "data": {
+          "rp_id": "شناسه طرف متکی (دامنه، به عنوان مثال ha.example.com)",
+          "rp_name": "نام نمایشی حزب اتکا",
+          "allowed_origins": "مبداهای مجاز (منشاهای HTTPS جدا شده با کاما)",
+          "require_user_verification": "به PIN یا بیومتریک نیاز دارید (کلیدهای امنیتی فقط لمسی را رها کنید)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "یک نام دامنه معتبر بدون طرح، مسیر یا پورت وارد کنید.",
+      "invalid_origin": "Origins باید از https:// (یا http://localhost برای آزمایش محلی) استفاده کند."
+    },
+    "abort": {
+      "single_instance_allowed": "ارائه دهنده تأیید اعتبار Passkey / FIDO2 قبلاً پیکربندی شده است."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "گزینه های Passkey / FIDO2",
+        "data": {
+          "rp_id": "شناسه طرف متکی (دامنه)",
+          "rp_name": "نام نمایشی حزب اتکا",
+          "allowed_origins": "مبداهای مجاز (منشاهای HTTPS جدا شده با کاما)",
+          "require_user_verification": "به PIN یا بیومتریک نیاز دارید"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "کلیدهای عبور ثبت شده را فهرست کنید",
+      "description": "کلیدهای عبور FIDO2 / WebAuthn و YubiKeys ثبت شده را فهرست می کند.",
+      "fields": {
+        "user_id": {
+          "name": "شناسه کاربری Home Assistant",
+          "description": "فیلتر اختیاری توسط شناسه کاربری Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "لغو رمز عبور / YubiKey",
+      "description": "یک رمز عبور ثبت شده یا YubiKey توسط شناسه اعتبار خود را حذف می کند.",
+      "fields": {
+        "credential_id": {
+          "name": "شناسه اعتبار",
+          "description": "شناسه اعتبار برای حذف."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nastavení poskytovatele ověření Passkey / FIDO2",
+        "description": "Povolte nativní přihlašování bez hesla pomocí přístupových klíčů a bezpečnostních klíčů WebAuthn při zachování standardního přihlašování pomocí uživatelského jména a hesla. Podpora Passkey poskytovaná seb5594.",
+        "data": {
+          "rp_id": "ID spoléhající strany (doména, např. ha.example.com)",
+          "rp_name": "Zobrazovaný název spoléhající strany",
+          "allowed_origins": "Povolené zdroje (oddělené čárkami HTTPS)",
+          "require_user_verification": "Vyžadovat PIN nebo biometrické údaje (u bezpečnostních klíčů pouze na dotyk ponechejte vypnuté)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Zadejte platný název domény bez schématu, cesty nebo portu.",
+      "invalid_origin": "Origins musí používat https:// (nebo http://localhost pro místní testování)."
+    },
+    "abort": {
+      "single_instance_allowed": "Poskytovatel ověření Passkey / FIDO2 je již nakonfigurován."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID spoléhající strany (doména)",
+          "rp_name": "Zobrazovaný název spoléhající strany",
+          "allowed_origins": "Povolené zdroje (oddělené čárkami HTTPS)",
+          "require_user_verification": "Vyžadovat PIN nebo biometrické údaje"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Seznam registrovaných přístupových klíčů",
+      "description": "Uvádí registrované přístupové klíče FIDO2 / WebAuthn a YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "ID uživatele Home Assistant",
+          "description": "Volitelný filtr podle ID uživatele Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Zrušit přístupový klíč / YubiKey",
+      "description": "Odstraní registrovaný přístupový klíč nebo YubiKey podle jeho ID pověření.",
+      "fields": {
+        "credential_id": {
+          "name": "ID pověření",
+          "description": "ID pověření k odstranění."
+        }
+      }
+    }
+  }
+}

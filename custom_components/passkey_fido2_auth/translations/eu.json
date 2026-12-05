@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Autentifikazio-hornitzailearen konfigurazioa",
+        "description": "Gaitu pasahitz gabeko jatorrizko saioa pasahitzekin eta WebAuthn segurtasun-giltzekin, erabiltzaile-izen eta pasahitz-saio-hasiera estandarra aktibo mantenduz. Passkey laguntza seb5594-k eskaintzen du.",
+        "data": {
+          "rp_id": "Konfiantzazko alderdiaren IDa (domeinua, adibidez, ha.example.com)",
+          "rp_name": "Konfiantzazko alderdiaren bistaratzeko izena",
+          "allowed_origins": "Baimendutako jatorriak (komaz bereizita HTTPS jatorria)",
+          "require_user_verification": "Eskatu PIN edo biometria (utzi itzali ukipenezko segurtasun-giltzak soilik)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Idatzi baliozko domeinu-izen bat eskema, bide edo atakarik gabe.",
+      "invalid_origin": "Origins-ek https:// erabili behar du (edo http://localhost tokiko probak egiteko)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 autentifikazio-hornitzailea dagoeneko konfiguratuta dago."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 aukerak",
+        "data": {
+          "rp_id": "Konfiantzazko alderdiaren IDa (domeinua)",
+          "rp_name": "Konfiantzazko alderdiaren bistaratzeko izena",
+          "allowed_origins": "Baimendutako jatorriak (komaz bereizita HTTPS jatorria)",
+          "require_user_verification": "PIN edo biometria eskatu"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Zerrendatu erregistratutako pasahitzak",
+      "description": "Erregistratutako FIDO2 / WebAuthn pasahitza eta YubiKeys zerrendatzen ditu.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant erabiltzailearen IDa",
+          "description": "Aukerako iragazkia Home Assistant erabiltzailearen IDaren arabera."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Ezeztatu pasahitza / YubiKey",
+      "description": "Erregistratutako pasahitza edo YubiKey ezabatzen du bere kredentzial IDaren arabera.",
+      "fields": {
+        "credential_id": {
+          "name": "Kredentzial IDa",
+          "description": "Kendu beharreko kredentzial IDa."
+        }
+      }
+    }
+  }
+}

@@ -37,6 +37,20 @@ async def test_login_page_is_available_before_authentication(hass, hass_client) 
     assert "Sign in with a passkey" in await response.text()
 
 
+async def test_login_page_script_is_available_before_authentication(hass, hass_client) -> None:
+    """Browsers can load the WebAuthn client script before starting an HA session."""
+    entry = _entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    client = await hass_client()
+    response = await client.get(
+        "/passkey_fido2_auth_static/passkey-login-page.js"
+    )
+
+    assert response.status == 200
+    assert "navigator.credentials" in await response.text()
+
+
 async def test_android_asset_links_are_public_and_include_official_signing_keys(
     hass, hass_client
 ) -> None:
@@ -80,6 +94,7 @@ async def test_auth_provider_starts_a_native_home_assistant_login_flow(
     """The passkey provider must be selectable by HA's public login-flow endpoint."""
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
+    assert any(provider.type == DOMAIN for provider in hass.auth.auth_providers)
 
     client = await hass_client()
     client_id = str(client.make_url("/"))

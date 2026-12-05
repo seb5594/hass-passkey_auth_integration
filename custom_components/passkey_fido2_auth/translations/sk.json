@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nastavenie poskytovateľa autorizácie Passkey / FIDO2",
+        "description": "Povoľte natívne prihlasovanie bez hesla pomocou prístupových kľúčov a bezpečnostných kľúčov WebAuthn pri zachovaní aktívneho štandardného prihlasovania pomocou používateľského mena a hesla. Podpora Passkey poskytovaná seb5594.",
+        "data": {
+          "rp_id": "ID spoliehajúcej sa strany (doména, napr. ha.example.com)",
+          "rp_name": "Zobrazované meno spoliehajúcej sa strany",
+          "allowed_origins": "Povolené zdroje (prvky HTTPS oddelené čiarkami)",
+          "require_user_verification": "Vyžadovať PIN alebo biometrické údaje (ponechajte vypnuté pre bezpečnostné kľúče iba na dotyk)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Zadajte platný názov domény bez schémy, cesty alebo portu.",
+      "invalid_origin": "Počiatky musia používať https:// (alebo http://localhost na lokálne testovanie)."
+    },
+    "abort": {
+      "single_instance_allowed": "Poskytovateľ autorizácie Passkey / FIDO2 je už nakonfigurovaný."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID spoliehajúcej sa strany (doména)",
+          "rp_name": "Zobrazované meno spoliehajúcej sa strany",
+          "allowed_origins": "Povolené zdroje (prvky HTTPS oddelené čiarkami)",
+          "require_user_verification": "Vyžadovať PIN alebo biometrické údaje"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Zoznam registrovaných prístupových kľúčov",
+      "description": "Uvádza registrované prístupové kľúče FIDO2 / WebAuthn a YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "ID užívateľa Home Assistant",
+          "description": "Voliteľný filter podľa ID užívateľa Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Zrušiť prístupový kľúč / YubiKey",
+      "description": "Odstráni zaregistrovaný prístupový kľúč alebo YubiKey podľa jeho ID poverenia.",
+      "fields": {
+        "credential_id": {
+          "name": "ID poverenia",
+          "description": "ID poverenia na odstránenie."
+        }
+      }
+    }
+  }
+}

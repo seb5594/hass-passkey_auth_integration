@@ -17,8 +17,8 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
-async def _async_register_static_frontend(hass: HomeAssistant, frontend_dir: Path) -> None:
-    """Register frontend assets with both current and older supported Core APIs."""
+async def _async_register_static_frontend(hass: HomeAssistant, frontend_dir: Path) -> bool:
+    """Use Home Assistant's asynchronous static asset API when available."""
     from .const import STATIC_BASE_URL
 
     try:
@@ -27,26 +27,19 @@ async def _async_register_static_frontend(hass: HomeAssistant, frontend_dir: Pat
         StaticPathConfig = None
 
     register_paths = getattr(hass.http, "async_register_static_paths", None)
-    if StaticPathConfig is not None and register_paths is not None:
-        await register_paths(
-            [
-                StaticPathConfig(
-                    url_path=STATIC_BASE_URL,
-                    path=str(frontend_dir),
-                    cache_headers=False,
-                )
-            ]
-        )
-        return
+    if StaticPathConfig is None or register_paths is None:
+        return False
 
-    # Older Core versions lack the async static-path helper. Mount only this
-    # integration's fixed frontend directory directly on the aiohttp router;
-    # do not call the deprecated Home Assistant register_static_path API.
-    app = getattr(hass.http, "app", None)
-    router = getattr(app, "router", None)
-    if router is None or not hasattr(router, "add_static"):
-        raise RuntimeError("Home Assistant does not expose a static asset router")
-    router.add_static(STATIC_BASE_URL, str(frontend_dir), show_index=False)
+    await register_paths(
+        [
+            StaticPathConfig(
+                url_path=STATIC_BASE_URL,
+                path=str(frontend_dir),
+                cache_headers=False,
+            )
+        ]
+    )
+    return True
 
 
 def _register_dynamic_auth_provider(
@@ -122,6 +115,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from .http_views import (
         PasskeyCredentialsListView,
         PasskeyAndroidAssetLinksView,
+        PasskeyFrontendAssetView,
         PasskeyLoginPageView,
         PasskeyLoginOptionsView,
         PasskeyRegisterOptionsView,
@@ -158,7 +152,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     frontend_dir = Path(__file__).parent / "frontend"
     if not domain_data.get(DATA_STATIC_REGISTERED):
-        await _async_register_static_frontend(hass, frontend_dir)
+        if not await _async_register_static_frontend(hass, frontend_dir):
+            # Older Core has no async static-path API. Serve these fixed files
+            # through public integration views so sign-in works before auth.
+            hass.http.register_view(PasskeyFrontendAssetView(frontend_dir))
         add_extra_js_url(hass, f"{STATIC_BASE_URL}/passkey-auth-login.js")
         domain_data[DATA_STATIC_REGISTERED] = True
 

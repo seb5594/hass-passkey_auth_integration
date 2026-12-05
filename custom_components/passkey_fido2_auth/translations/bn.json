@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 প্রমাণ প্রদানকারী সেটআপ",
+        "description": "স্ট্যান্ডার্ড ব্যবহারকারীর নাম এবং পাসওয়ার্ড লগইন সক্রিয় রাখার সময় পাসকি এবং WebAuthn নিরাপত্তা কীগুলির সাথে স্থানীয় পাসওয়ার্ডহীন লগইন সক্ষম করুন৷ seb5594 দ্বারা উপলব্ধ Passkey সমর্থন।",
+        "data": {
+          "rp_id": "নির্ভরশীল পার্টি আইডি (ডোমেন, যেমন ha.example.com)",
+          "rp_name": "ভরসা পার্টি প্রদর্শন নাম",
+          "allowed_origins": "অনুমোদিত উত্স (কমা দ্বারা পৃথক HTTPS উত্স)",
+          "require_user_verification": "PIN বা বায়োমেট্রিক্স প্রয়োজন (শুধুমাত্র স্পর্শের নিরাপত্তা কীগুলির জন্য ছেড়ে দিন)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "স্কিম, পাথ বা পোর্ট ছাড়াই একটি বৈধ ডোমেন নাম লিখুন।",
+      "invalid_origin": "অরিজিনদের অবশ্যই https:// (বা স্থানীয় পরীক্ষার জন্য http://localhost) ব্যবহার করতে হবে।"
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 প্রমাণ প্রদানকারী ইতিমধ্যেই কনফিগার করা আছে৷"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 বিকল্পগুলি",
+        "data": {
+          "rp_id": "নির্ভরশীল পার্টি আইডি (ডোমেন)",
+          "rp_name": "ভরসা পার্টি প্রদর্শন নাম",
+          "allowed_origins": "অনুমোদিত উত্স (কমা দ্বারা পৃথক HTTPS উত্স)",
+          "require_user_verification": "PIN বা বায়োমেট্রিক্স প্রয়োজন"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "নিবন্ধিত পাসকি তালিকা করুন",
+      "description": "তালিকাভুক্ত FIDO2 / WebAuthn পাসকি এবং YubiKeys।",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant ব্যবহারকারী আইডি",
+          "description": "Home Assistant ব্যবহারকারী আইডি দ্বারা ঐচ্ছিক ফিল্টার।"
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "পাসকি প্রত্যাহার করুন / YubiKey",
+      "description": "একটি নিবন্ধিত পাসকি বা YubiKey এর শংসাপত্র আইডি দ্বারা মুছে দেয়৷",
+      "fields": {
+        "credential_id": {
+          "name": "শংসাপত্র আইডি",
+          "description": "শংসাপত্র আইডি সরাতে হবে।"
+        }
+      }
+    }
+  }
+}

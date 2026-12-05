@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Kimlik Doğrulama Sağlayıcı Kurulumu",
+        "description": "Standart kullanıcı adı ve parolayla oturum açmayı etkin tutarken, parolalar ve WebAuthn güvenlik anahtarlarıyla yerel parolasız oturum açmayı etkinleştirin. Passkey desteği seb5594 tarafından sağlanır.",
+        "data": {
+          "rp_id": "Bağlı Taraf Kimliği (etki alanı, örneğin ha.example.com)",
+          "rp_name": "Bağlı Tarafın görünen adı",
+          "allowed_origins": "İzin verilen kaynaklar (virgülle ayrılmış HTTPS kaynakları)",
+          "require_user_verification": "PIN veya biyometri gerektir (yalnızca dokunmatik güvenlik anahtarları için bırakın)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Şeması, yolu veya bağlantı noktası olmayan geçerli bir alan adı girin.",
+      "invalid_origin": "Origins'in https:// (veya yerel testler için http://localhost) kullanması gerekir."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Kimlik Doğrulama Sağlayıcısı zaten yapılandırılmıştır."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 seçenekleri",
+        "data": {
+          "rp_id": "Bağlı Taraf Kimliği (etki alanı)",
+          "rp_name": "Bağlı Tarafın görünen adı",
+          "allowed_origins": "İzin verilen kaynaklar (virgülle ayrılmış HTTPS kaynakları)",
+          "require_user_verification": "PIN veya biyometri gerektir"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Kayıtlı geçiş anahtarlarını listele",
+      "description": "Kayıtlı FIDO2 / WebAuthn geçiş anahtarlarını ve YubiKeys'yi listeler.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant kullanıcı kimliği",
+          "description": "Home Assistant kullanıcı kimliğine göre isteğe bağlı filtre."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Şifreyi iptal et / YubiKey",
+      "description": "Kayıtlı bir şifreyi veya YubiKey'yi kimlik bilgisi kimliğine göre siler.",
+      "fields": {
+        "credential_id": {
+          "name": "Kimlik bilgisi kimliği",
+          "description": "Kaldırılacak kimlik bilgisi kimliği."
+        }
+      }
+    }
+  }
+}

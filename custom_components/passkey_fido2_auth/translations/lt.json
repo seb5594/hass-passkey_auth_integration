@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 autentifikavimo teikėjo sąranka",
+        "description": "Įgalinkite vietinį beslaptažodžio prisijungimą naudodami slaptažodžius ir WebAuthn saugos raktus, išlaikant aktyvų standartinį prisijungimo vardą ir slaptažodį. Passkey palaikymą teikia seb5594.",
+        "data": {
+          "rp_id": "Pasikliaujančios šalies ID (domenas, pvz., ha.example.com)",
+          "rp_name": "Patikimos šalies rodomas pavadinimas",
+          "allowed_origins": "Leidžiamos kilmės (kableliais atskirtos HTTPS kilmės)",
+          "require_user_verification": "Reikalauti PIN arba biometrinių duomenų (nenaudokite tik liečiamiems saugos raktams)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Įveskite galiojantį domeno pavadinimą be schemos, kelio ar prievado.",
+      "invalid_origin": "Kilmės turi naudoti https:// (arba http://localhost vietiniams bandymams)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth Provider jau sukonfigūruotas."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 parinktys",
+        "data": {
+          "rp_id": "Patikimos šalies ID (domenas)",
+          "rp_name": "Patikimos šalies rodomas pavadinimas",
+          "allowed_origins": "Leidžiamos kilmės (kableliais atskirtos HTTPS kilmės)",
+          "require_user_verification": "Reikalauti PIN arba biometrinių duomenų"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Išvardykite registruotus prieigos raktus",
+      "description": "Sąrašas registruotų FIDO2 / WebAuthn ir YubiKeys prieigos raktų.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant vartotojo ID",
+          "description": "Pasirenkamas filtras pagal Home Assistant vartotojo ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Atšaukti prieigos raktą / YubiKey",
+      "description": "Ištrina registruotą prieigos raktą arba YubiKey pagal jo kredencialo ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Kredencialo ID",
+          "description": "Kredencialo ID, kurį reikia pašalinti."
+        }
+      }
+    }
+  }
+}

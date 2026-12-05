@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Auth Provider سیٹ اپ",
+        "description": "معیاری صارف نام اور پاس ورڈ لاگ ان کو فعال رکھتے ہوئے پاس کیز اور WebAuthn سیکیورٹی کیز کے ساتھ مقامی پاس ورڈ کے بغیر لاگ ان کو فعال کریں۔ Passkey تعاون seb5594 کے ذریعے فراہم کیا گیا ہے۔",
+        "data": {
+          "rp_id": "انحصار کرنے والی پارٹی ID (ڈومین، جیسے ha.example.com)",
+          "rp_name": "ریلائینگ پارٹی ڈسپلے نام",
+          "allowed_origins": "اجازت شدہ اصلیت (کوما سے الگ HTTPS اصلیت)",
+          "require_user_verification": "PIN یا بائیو میٹرکس کی ضرورت ہے (صرف ٹچ سیکیورٹی کیز کے لیے چھوڑ دیں)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "اسکیم، راستے یا پورٹ کے بغیر ایک درست ڈومین نام درج کریں۔",
+      "invalid_origin": "اصل کو https:// (یا مقامی جانچ کے لیے http://localhost) کا استعمال کرنا چاہیے۔"
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth Provider پہلے ہی کنفیگر ہو چکا ہے۔"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 اختیارات",
+        "data": {
+          "rp_id": "انحصار کرنے والی پارٹی ID (ڈومین)",
+          "rp_name": "ریلائینگ پارٹی ڈسپلے نام",
+          "allowed_origins": "اجازت شدہ اصلیت (کوما سے الگ HTTPS اصلیت)",
+          "require_user_verification": "PIN یا بائیو میٹرکس درکار ہیں۔"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "رجسٹرڈ پاسکیز کی فہرست بنائیں",
+      "description": "رجسٹرڈ FIDO2 / WebAuthn پاس کیز اور YubiKeys کی فہرستیں۔",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant صارف ID",
+          "description": "Home Assistant صارف ID کے ذریعے اختیاری فلٹر۔"
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "پاسکی کو منسوخ کریں / YubiKey",
+      "description": "ایک رجسٹرڈ پاسکی یا YubiKey کو اس کی کریڈینشل ID کے ذریعے حذف کرتا ہے۔",
+      "fields": {
+        "credential_id": {
+          "name": "اسناد کی شناخت",
+          "description": "ہٹانے کے لیے اسناد کی ID۔"
+        }
+      }
+    }
+  }
+}

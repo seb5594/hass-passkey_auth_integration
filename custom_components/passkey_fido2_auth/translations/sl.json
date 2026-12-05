@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Nastavitev ponudnika avt.",
+        "description": "Omogočite izvorno prijavo brez gesla z gesli in varnostnimi ključi WebAuthn, medtem ko ostane standardna prijava z uporabniškim imenom in geslom aktivna. Podporo za Passkey zagotavlja seb5594.",
+        "data": {
+          "rp_id": "ID odvisne stranke (domena, npr. ha.example.com)",
+          "rp_name": "Prikazno ime zanašajoče se stranke",
+          "allowed_origins": "Dovoljeni izvori (izvori HTTPS, ločeni z vejicami)",
+          "require_user_verification": "Zahtevaj PIN ali biometrijo (izključi za varnostne ključe samo na dotik)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Vnesite veljavno ime domene brez sheme, poti ali vrat.",
+      "invalid_origin": "Izvori morajo uporabljati https:// (ali http://localhost za lokalno testiranje)."
+    },
+    "abort": {
+      "single_instance_allowed": "Ponudnik overitve Passkey / FIDO2 je že konfiguriran."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID odvisne stranke (domena)",
+          "rp_name": "Prikazno ime zanašajoče se stranke",
+          "allowed_origins": "Dovoljeni izvori (izvori HTTPS, ločeni z vejicami)",
+          "require_user_verification": "Zahtevajte PIN ali biometrijo"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Seznam registriranih gesel",
+      "description": "Navaja registrirana gesla FIDO2 / WebAuthn in YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "ID uporabnika Home Assistant",
+          "description": "Izbirni filter po ID-ju uporabnika Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Preklic gesla / YubiKey",
+      "description": "Izbriše registrirano geslo ali YubiKey glede na ID poverilnice.",
+      "fields": {
+        "credential_id": {
+          "name": "ID poverilnice",
+          "description": "ID poverilnice za odstranitev."
+        }
+      }
+    }
+  }
+}

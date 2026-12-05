@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Auth Provider Setup",
+        "description": "Aktivéiert native Passwuertloser Login mat Passwuert an WebAuthn Sécherheetsschlësselen wärend de Standard Benotzernumm a Passwuert Login aktiv bleift. Passkey Ënnerstëtzung gëtt vun seb5594.",
+        "data": {
+          "rp_id": "Vertrauen Partei ID (Domain, z.B. ha.example.com)",
+          "rp_name": "Vertrauen Partei Affichage Numm",
+          "allowed_origins": "Erlaabt Originen (komma-getrennt HTTPS Originen)",
+          "require_user_verification": "Erfuerdert PIN oder Biometrie (loosst aus fir Touch-nëmme Sécherheetsschlësselen)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Gitt e gültege Domain Numm ouni Schema, Wee oder Hafen un.",
+      "invalid_origin": "Origins mussen https:// benotzen (oder http://localhost fir lokal Testen)."
+    },
+    "abort": {
+      "single_instance_allowed": "Den Passkey / FIDO2 Auth Provider ass scho konfiguréiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 Optiounen",
+        "data": {
+          "rp_id": "Relying Party ID (Domain)",
+          "rp_name": "Vertrauen Partei Affichage Numm",
+          "allowed_origins": "Erlaabt Originen (komma-getrennt HTTPS Originen)",
+          "require_user_verification": "Erfuerdert PIN oder Biometrie"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Lëscht registréiert Passwuert",
+      "description": "Lëscht registréiert FIDO2 / WebAuthn Passwuert an YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant Benotzer ID",
+          "description": "Optional Filter duerch Home Assistant Benotzer ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Passwuert zréckzéien / YubiKey",
+      "description": "Läscht e registréierte Passwuert oder YubiKey duerch seng UmeldungsID.",
+      "fields": {
+        "credential_id": {
+          "name": "Identifikatioun ID",
+          "description": "D'Umeldungs-ID fir ze läschen."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Auth-Provider-Setup",
+        "description": "Aktivieren Sie die native passwortlose Anmeldung mit Passkeys und WebAuthn-Sicherheitsschlüsseln, während die Standardanmeldung mit Benutzername und Passwort aktiv bleibt. Passkey-Unterstützung bereitgestellt durch seb5594.",
+        "data": {
+          "rp_id": "Relying Party ID (Domäne, z. B. ha.example.com)",
+          "rp_name": "Anzeigename der vertrauenden Partei",
+          "allowed_origins": "Zulässige Ursprünge (durch Kommas getrennte HTTPS-Ursprünge)",
+          "require_user_verification": "Erfordern PIN oder Biometrie (lassen Sie diese Option für Sicherheitsschlüssel mit Berührungsfunktion weg)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Geben Sie einen gültigen Domänennamen ohne Schema, Pfad oder Port ein.",
+      "invalid_origin": "Ursprünge müssen https:// (oder http://localhost für lokale Tests) verwenden."
+    },
+    "abort": {
+      "single_instance_allowed": "Der Passkey / FIDO2 Auth Provider ist bereits konfiguriert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen Passkey / FIDO2",
+        "data": {
+          "rp_id": "Relying-Party-ID (Domäne)",
+          "rp_name": "Anzeigename der vertrauenden Partei",
+          "allowed_origins": "Zulässige Ursprünge (durch Kommas getrennte HTTPS-Ursprünge)",
+          "require_user_verification": "Erfordern PIN oder Biometrie"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Registrierte Passschlüssel auflisten",
+      "description": "Listet die registrierten FIDO2/WebAuthn-Passkeys und YubiKeys auf.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant Benutzer-ID",
+          "description": "Optionaler Filter nach Home Assistant-Benutzer-ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Passwort widerrufen / YubiKey",
+      "description": "Löscht einen registrierten Passkey oder YubiKey anhand seiner Anmeldeinformations-ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Anmeldeinformations-ID",
+          "description": "Die zu entfernende Anmeldeinformations-ID."
+        }
+      }
+    }
+  }
+}

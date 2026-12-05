@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey/FIDO2 autentifikācijas nodrošinātāja iestatīšana",
+        "description": "Iespējojiet vietējo bezparoles pieteikšanos ar ieejas atslēgām un drošības atslēgām WebAuthn, vienlaikus saglabājot aktīvu standarta lietotājvārda un paroles pieteikšanos. Passkey atbalstu nodrošina seb5594.",
+        "data": {
+          "rp_id": "Paļaujamās puses ID (domēns, piemēram, ha.example.com)",
+          "rp_name": "Paļaujamās puses parādāmais nosaukums",
+          "allowed_origins": "Atļautie izcelsme (ar komatu atdalīti HTTPS izcelsme)",
+          "require_user_verification": "Nepieciešama PIN vai biometriskā informācija (atstājiet izslēgtu tikai pieskāriena drošības atslēgām)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Ievadiet derīgu domēna nosaukumu bez shēmas, ceļa vai porta.",
+      "invalid_origin": "Izcelsmei ir jāizmanto https:// (vai http://localhost vietējai pārbaudei)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey/FIDO2 autentifikācijas nodrošinātājs jau ir konfigurēts."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 iespējas",
+        "data": {
+          "rp_id": "Paļaujamās puses ID (domēns)",
+          "rp_name": "Paļaujamās puses parādāmais nosaukums",
+          "allowed_origins": "Atļautie izcelsme (ar komatu atdalīti HTTPS izcelsme)",
+          "require_user_verification": "Nepieciešama PIN vai biometriskā informācija"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Norādiet reģistrētās piekļuves atslēgas",
+      "description": "Uzskaita reģistrētās FIDO2 / WebAuthn piekļuves atslēgas un YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant lietotāja ID",
+          "description": "Izvēles filtrs pēc Home Assistant lietotāja ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Atsaukt piekļuves atslēgu / YubiKey",
+      "description": "Dzēš reģistrēto ieejas atslēgu vai YubiKey pēc tās akreditācijas datu ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Akreditācijas datu ID",
+          "description": "Noņemamais akreditācijas datu ID."
+        }
+      }
+    }
+  }
+}

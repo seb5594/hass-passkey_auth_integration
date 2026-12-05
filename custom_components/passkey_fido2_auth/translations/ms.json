@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Persediaan Pembekal Pengesahan",
+        "description": "Dayakan log masuk tanpa kata laluan asli dengan kunci laluan dan kunci keselamatan WebAuthn sambil mengekalkan nama pengguna dan log masuk kata laluan standard aktif. Sokongan Passkey disediakan oleh seb5594.",
+        "data": {
+          "rp_id": "ID Pihak Bergantung (domain, cth. ha.example.com)",
+          "rp_name": "Nama paparan Parti bergantung",
+          "allowed_origins": "Asal yang dibenarkan (asal HTTPS yang dipisahkan koma)",
+          "require_user_verification": "Memerlukan PIN atau biometrik (tinggalkan untuk kunci keselamatan sentuh sahaja)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Masukkan nama domain yang sah tanpa skema, laluan atau port.",
+      "invalid_origin": "Asal mesti menggunakan https:// (atau http://localhost untuk ujian tempatan)."
+    },
+    "abort": {
+      "single_instance_allowed": "Pembekal Pengesahan Passkey / FIDO2 telah dikonfigurasikan."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pilihan Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID Pihak Bergantung (domain)",
+          "rp_name": "Nama paparan Parti bergantung",
+          "allowed_origins": "Asal yang dibenarkan (asal HTTPS yang dipisahkan koma)",
+          "require_user_verification": "Memerlukan PIN atau biometrik"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Senaraikan kunci laluan berdaftar",
+      "description": "Menyenaraikan kunci laluan FIDO2 / WebAuthn dan YubiKeys yang didaftarkan.",
+      "fields": {
+        "user_id": {
+          "name": "ID pengguna Home Assistant",
+          "description": "Penapis pilihan mengikut ID pengguna Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Batalkan kunci laluan / YubiKey",
+      "description": "Memadamkan kunci laluan berdaftar atau YubiKey dengan ID kelayakannya.",
+      "fields": {
+        "credential_id": {
+          "name": "ID Tauliah",
+          "description": "ID kelayakan untuk dialih keluar."
+        }
+      }
+    }
+  }
+}

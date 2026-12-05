@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pengaturan Penyedia Otentikasi Passkey / FIDO2",
+        "description": "Aktifkan login asli tanpa kata sandi dengan kunci sandi dan kunci keamanan WebAuthn sambil menjaga login nama pengguna dan kata sandi standar tetap aktif. Dukungan Passkey disediakan oleh seb5594.",
+        "data": {
+          "rp_id": "ID Pihak Pengandal (domain, misalnya ha.example.com)",
+          "rp_name": "Nama tampilan Partai Pengandal",
+          "allowed_origins": "Asal yang diizinkan (asal HTTPS yang dipisahkan koma)",
+          "require_user_verification": "Memerlukan PIN atau biometrik (biarkan kunci keamanan hanya sentuh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Masukkan nama domain yang valid tanpa skema, jalur, atau port.",
+      "invalid_origin": "Asal harus menggunakan https:// (atau http://localhost untuk pengujian lokal)."
+    },
+    "abort": {
+      "single_instance_allowed": "Penyedia Otentikasi Passkey / FIDO2 sudah dikonfigurasi."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opsi Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID Pihak Pengandal (domain)",
+          "rp_name": "Nama tampilan Partai Pengandal",
+          "allowed_origins": "Asal yang diizinkan (asal HTTPS yang dipisahkan koma)",
+          "require_user_verification": "Memerlukan PIN atau biometrik"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Daftar kunci sandi terdaftar",
+      "description": "Mencantumkan kunci sandi FIDO2 / WebAuthn dan YubiKeys yang terdaftar.",
+      "fields": {
+        "user_id": {
+          "name": "ID pengguna Home Assistant",
+          "description": "Filter opsional berdasarkan ID pengguna Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Cabut kunci sandi / YubiKey",
+      "description": "Menghapus kunci sandi terdaftar atau YubiKey berdasarkan ID kredensialnya.",
+      "fields": {
+        "credential_id": {
+          "name": "ID Kredensial",
+          "description": "ID kredensial yang akan dihapus."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "הגדרת ספק אישור Passkey / FIDO2",
+        "description": "אפשר התחברות מקורית ללא סיסמה עם מפתחות סיסמה ומפתחות אבטחה WebAuthn תוך שמירה על שם משתמש וסיסמה רגילים פעילים. תמיכה ב-Passkey מסופקת על ידי seb5594.",
+        "data": {
+          "rp_id": "מזהה צד מסתמך (דומיין, למשל ha.example.com)",
+          "rp_name": "שם תצוגה של צד מסתמך",
+          "allowed_origins": "מקורות מותרים (מקורות HTTPS מופרדים בפסיק)",
+          "require_user_verification": "דרוש PIN או ביומטריה (הפסק למפתחות אבטחה למגע בלבד)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "הזן שם דומיין חוקי ללא סכמה, נתיב או יציאה.",
+      "invalid_origin": "Origins חייב להשתמש ב-https:// (או ב-http://localhost לבדיקה מקומית)."
+    },
+    "abort": {
+      "single_instance_allowed": "ספק האימות Passkey / FIDO2 כבר מוגדר."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "אפשרויות Passkey / FIDO2",
+        "data": {
+          "rp_id": "מזהה צד מסתמך (דומיין)",
+          "rp_name": "שם תצוגה של צד מסתמך",
+          "allowed_origins": "מקורות מותרים (מקורות HTTPS מופרדים בפסיק)",
+          "require_user_verification": "דרוש PIN או ביומטריה"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "רשימת מפתחות רשומים",
+      "description": "רשימת מפתחות רשומים FIDO2 / WebAuthn ו-YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "מזהה משתמש Home Assistant",
+          "description": "מסנן אופציונלי לפי מזהה משתמש Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "בטל את מפתח הסיסמה / YubiKey",
+      "description": "מוחק מפתח סיסמה רשום או YubiKey לפי מזהה האישור שלו.",
+      "fields": {
+        "credential_id": {
+          "name": "מזהה אישור",
+          "description": "מזהה האישור להסרה."
+        }
+      }
+    }
+  }
+}

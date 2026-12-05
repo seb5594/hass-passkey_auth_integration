@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "การตั้งค่าผู้ให้บริการการตรวจสอบสิทธิ์ Passkey / FIDO2",
+        "description": "เปิดใช้งานการเข้าสู่ระบบแบบไร้รหัสผ่านด้วยรหัสผ่านและคีย์ความปลอดภัย WebAuthn ในขณะที่ยังคงใช้งานชื่อผู้ใช้และรหัสผ่านมาตรฐานในการเข้าสู่ระบบ รองรับ Passkey โดย seb5594",
+        "data": {
+          "rp_id": "รหัสฝ่ายที่เกี่ยวข้อง (โดเมน เช่น ha.example.com)",
+          "rp_name": "ชื่อที่แสดงของฝ่ายที่เกี่ยวข้อง",
+          "allowed_origins": "ต้นทางที่อนุญาต (ต้นทาง HTTPS ที่คั่นด้วยเครื่องหมายจุลภาค)",
+          "require_user_verification": "ต้องใช้ PIN หรือไบโอเมตริกซ์ (ยกเว้นสำหรับคีย์ความปลอดภัยแบบสัมผัสเท่านั้น)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "ป้อนชื่อโดเมนที่ถูกต้องโดยไม่มีรูปแบบ เส้นทาง หรือพอร์ต",
+      "invalid_origin": "ต้นทางต้องใช้ https:// (หรือ http://localhost สำหรับการทดสอบในพื้นที่)"
+    },
+    "abort": {
+      "single_instance_allowed": "ผู้ให้บริการตรวจสอบสิทธิ์ Passkey / FIDO2 ได้รับการกำหนดค่าแล้ว"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "ตัวเลือก Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID ฝ่ายที่เกี่ยวข้อง (โดเมน)",
+          "rp_name": "ชื่อที่แสดงของฝ่ายที่เกี่ยวข้อง",
+          "allowed_origins": "ต้นทางที่อนุญาต (ต้นทาง HTTPS ที่คั่นด้วยเครื่องหมายจุลภาค)",
+          "require_user_verification": "ต้องใช้ PIN หรือไบโอเมตริกซ์"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "แสดงรายการรหัสผ่านที่ลงทะเบียน",
+      "description": "แสดงรายการรหัสผ่าน FIDO2 / WebAuthn และ YubiKeys ที่ลงทะเบียนไว้",
+      "fields": {
+        "user_id": {
+          "name": "ID ผู้ใช้ Home Assistant",
+          "description": "ตัวกรองเสริมตาม ID ผู้ใช้ Home Assistant"
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "เพิกถอนรหัสผ่าน / YubiKey",
+      "description": "ลบพาสคีย์ที่ลงทะเบียนหรือ YubiKey ด้วยรหัสประจำตัว",
+      "fields": {
+        "credential_id": {
+          "name": "รหัสประจำตัว",
+          "description": "ID หนังสือรับรองที่จะลบ"
+        }
+      }
+    }
+  }
+}

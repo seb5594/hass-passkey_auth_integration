@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Oppsett av autorisasjonsleverandør",
+        "description": "Aktiver innfødt passordløs pålogging med passord og WebAuthn sikkerhetsnøkler mens du holder standard brukernavn og passord pålogging aktiv. Passkey-støtte levert av seb5594.",
+        "data": {
+          "rp_id": "Relying Party ID (domene, f.eks. ha.example.com)",
+          "rp_name": "Visningsnavn for tillitspart",
+          "allowed_origins": "Tillatte opprinnelser (kommaseparert HTTPS-opprinnelse)",
+          "require_user_verification": "Krev PIN eller biometri (ikke for berøringsnøkler)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Skriv inn et gyldig domenenavn uten skjema, bane eller port.",
+      "invalid_origin": "Origins må bruke https:// (eller http://localhost for lokal testing)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth Provider er allerede konfigurert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 alternativer",
+        "data": {
+          "rp_id": "Relying Party ID (domene)",
+          "rp_name": "Visningsnavn for tillitspart",
+          "allowed_origins": "Tillatte opprinnelser (kommaseparert HTTPS-opprinnelse)",
+          "require_user_verification": "Krever PIN eller biometri"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Liste registrerte passord",
+      "description": "Viser registrerte FIDO2 / WebAuthn-passnøkler og YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant bruker-ID",
+          "description": "Valgfritt filter etter Home Assistant bruker-ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Tilbakekall passord / YubiKey",
+      "description": "Sletter en registrert passord eller YubiKey etter legitimasjons-ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Legitimasjons-ID",
+          "description": "Legitimasjons-IDen som skal fjernes."
+        }
+      }
+    }
+  }
+}

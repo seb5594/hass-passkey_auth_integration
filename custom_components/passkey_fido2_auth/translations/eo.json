@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Agordo de Aŭtprovizanto",
+        "description": "Ebligu denaskan senpasvortan ensaluton per pasvortoj kaj sekurecŝlosiloj WebAuthn dum vi konservas norman salutnomon kaj pasvortan ensaluton aktivaj. Passkey-subteno provizita de seb5594.",
+        "data": {
+          "rp_id": "ID de Fidinda Partio (domajno, ekz. ha.example.com)",
+          "rp_name": "Viza nomo de la Fidinda Partio",
+          "allowed_origins": "Permesitaj originoj (komo-separataj HTTPS-originoj)",
+          "require_user_verification": "Postuli PIN aŭ biometrikon (forlasu por nur tuŝaj sekurecŝlosiloj)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Enigu validan domajnan nomon sen skemo, vojo aŭ haveno.",
+      "invalid_origin": "Originoj devas uzi https:// (aŭ http://localhost por loka testado)."
+    },
+    "abort": {
+      "single_instance_allowed": "La Aŭtoprovizanto Passkey / FIDO2 jam estas agordita."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 opcioj",
+        "data": {
+          "rp_id": "ID de Fidinda Partio (domajno)",
+          "rp_name": "Viza nomo de la Fidinda Partio",
+          "allowed_origins": "Permesitaj originoj (komo-separataj HTTPS-originoj)",
+          "require_user_verification": "Postulu PIN aŭ biometrikon"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Listigu registritajn pasŝlosilojn",
+      "description": "Enlistigas registritajn FIDO2 / WebAuthn pasvortojn kaj YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant uzantidentigilo",
+          "description": "Laŭvola filtrilo de Home Assistant uzantidentigilo."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Revoki pasŝlosilon / YubiKey",
+      "description": "Forigas registritan pasŝlosilon aŭ YubiKey per ĝia akreditidentigilo.",
+      "fields": {
+        "credential_id": {
+          "name": "Akreditaĵo ID",
+          "description": "La identigilo por forigi."
+        }
+      }
+    }
+  }
+}

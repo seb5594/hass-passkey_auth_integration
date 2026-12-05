@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Поставување на провајдер за автификација Passkey / FIDO2",
+        "description": "Овозможете оригинално најавување без лозинка со клучеви за пристап и безбедносни клучеви WebAuthn додека ги одржувате активни најавата за стандардното корисничко име и лозинка. Поддршка за Passkey обезбедена од seb5594.",
+        "data": {
+          "rp_id": "ID на потпрена страна (домен, на пр. ha.example.com)",
+          "rp_name": "Приказно име на засегнатата страна",
+          "allowed_origins": "Дозволено потекло (почеток на HTTPS разделено со запирка)",
+          "require_user_verification": "Потребна е PIN или биометрика (оставете за безбедносните клучеви само на допир)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Внесете важечко име на домен без шема, патека или порта.",
+      "invalid_origin": "Origins мора да користи https:// (или http://localhost за локално тестирање)."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 Auth Provider е веќе конфигуриран."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Опции за Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID на потпрена страна (домен)",
+          "rp_name": "Приказно име на засегнатата страна",
+          "allowed_origins": "Дозволено потекло (почеток на HTTPS разделено со запирка)",
+          "require_user_verification": "Потребна е PIN или биометрика"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Наведете ги регистрираните клучеви за пристап",
+      "description": "Ги наведува регистрираните клучеви за пристап FIDO2 / WebAuthn и YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "ИД на корисникот Home Assistant",
+          "description": "Изборен филтер од кориснички ID на Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Отповикнете лозинка / YubiKey",
+      "description": "Бришење регистрирана лозинка или YubiKey според неговиот ID на акредитиви.",
+      "fields": {
+        "credential_id": {
+          "name": "Лична карта",
+          "description": "Идентификаторот за акредитација за отстранување."
+        }
+      }
+    }
+  }
+}

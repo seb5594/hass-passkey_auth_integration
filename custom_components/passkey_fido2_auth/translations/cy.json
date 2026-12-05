@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Auth Provider Setup",
+        "description": "Galluogi mewngofnodi brodorol heb gyfrinair gyda passkeys ac allweddi diogelwch WebAuthn tra'n cadw mewngofnodi enw defnyddiwr a chyfrinair safonol yn weithredol. Cefnogaeth Passkey a ddarperir gan seb5594.",
+        "data": {
+          "rp_id": "ID Parti Dibynnol (parth, e.e. ha.example.com)",
+          "rp_name": "Enw arddangos Parti Dibynnol",
+          "allowed_origins": "Tarddiad a ganiateir (tarddiad HTTPS wedi'i wahanu gan goma)",
+          "require_user_verification": "Angen PIN neu fiometreg (gadewch i ffwrdd ar gyfer allweddi diogelwch cyffwrdd yn unig)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Rhowch enw parth dilys heb gynllun, llwybr neu borth.",
+      "invalid_origin": "Rhaid i wreiddiau ddefnyddio https:// (neu http://localhost ar gyfer profion lleol)."
+    },
+    "abort": {
+      "single_instance_allowed": "Mae'r Darparwr Awd Passkey / FIDO2 eisoes wedi'i ffurfweddu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opsiynau Passkey/FIDO2",
+        "data": {
+          "rp_id": "ID Parti Dibynnol (parth)",
+          "rp_name": "Enw arddangos Parti Dibynnol",
+          "allowed_origins": "Tarddiad a ganiateir (tarddiad HTTPS wedi'i wahanu gan goma)",
+          "require_user_verification": "Angen PIN neu fiometreg"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Rhestrwch allweddi sydd wedi'u cofrestru",
+      "description": "Rhestrau cofrestredig passkeys FIDO2/WebAuthn a YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "ID defnyddiwr Home Assistant",
+          "description": "Hidlydd dewisol gan ID defnyddiwr Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Diddymu passkey / YubiKey",
+      "description": "Yn dileu cyfrinair cofrestredig neu YubiKey trwy ei ID credential.",
+      "fields": {
+        "credential_id": {
+          "name": "ID credential",
+          "description": "Yr ID credential i'w ddileu."
+        }
+      }
+    }
+  }
+}

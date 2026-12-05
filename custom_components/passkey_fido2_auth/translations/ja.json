@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 認証プロバイダーのセットアップ",
+        "description": "標準のユーザー名とパスワードのログインをアクティブにしたまま、パスキーと WebAuthn セキュリティ キーを使用したネイティブのパスワードレス ログインを有効にします。 Passkey サポートは seb5594 によって提供されます。",
+        "data": {
+          "rp_id": "証明書利用者 ID (ドメイン、例: ha.example.com)",
+          "rp_name": "証明書利用者の表示名",
+          "allowed_origins": "許可されたオリジン (カンマ区切りの HTTPS オリジン)",
+          "require_user_verification": "PIN または生体認証が必要です (タッチ専用セキュリティ キーの場合は省略します)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "スキーム、パス、ポートを指定せずに有効なドメイン名を入力します。",
+      "invalid_origin": "オリジンは https:// (またはローカル テストの場合は http://localhost) を使用する必要があります。"
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey / FIDO2 認証プロバイダーはすでに構成されています。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 オプション",
+        "data": {
+          "rp_id": "証明書利用者 ID (ドメイン)",
+          "rp_name": "証明書利用者の表示名",
+          "allowed_origins": "許可されたオリジン (カンマ区切りの HTTPS オリジン)",
+          "require_user_verification": "PIN または生体認証が必要"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "登録されているパスキーを一覧表示する",
+      "description": "登録されている FIDO2 / WebAuthn パスキーおよび YubiKeys を一覧表示します。",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant ユーザー ID",
+          "description": "Home Assistant ユーザー ID によるオプションのフィルター。"
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "パスキーの取り消し / YubiKey",
+      "description": "登録されたパスキーまたは YubiKey を資格情報 ID に基づいて削除します。",
+      "fields": {
+        "credential_id": {
+          "name": "資格情報ID",
+          "description": "削除する資格情報 ID。"
+        }
+      }
+    }
+  }
+}
