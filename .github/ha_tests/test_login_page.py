@@ -11,8 +11,6 @@ from time import perf_counter
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock
 
-import pytest
-
 import custom_components.passkey_fido2_auth as integration
 from homeassistant.auth.models import Credentials
 from homeassistant.components import frontend
@@ -43,8 +41,8 @@ def _entry(hass) -> MockConfigEntry:
     return entry
 
 
-async def _setup_integration(hass) -> MockConfigEntry:
-    """Set up dependencies before registering the public login views."""
+async def _setup_http_auth_dependencies(hass) -> None:
+    """Initialize only services required by the auth API and integration."""
     # The matrix harness marks manifest dependencies as loaded. Initialize only
     # the runtime services used by the integration: setting up the full frontend
     # also starts onboarding analytics and unrelated external integrations.
@@ -62,6 +60,14 @@ async def _setup_integration(hass) -> MockConfigEntry:
         else:
             components.discard(component)
         assert await async_setup_component(hass, component, {})
+
+
+async def _setup_integration(
+    hass, *, dependencies_ready: bool = False
+) -> MockConfigEntry:
+    """Set up dependencies before registering the public login views."""
+    if not dependencies_ready:
+        await _setup_http_auth_dependencies(hass)
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     extra_modules = hass.data["frontend_extra_module_url"]
@@ -248,19 +254,17 @@ async def test_auth_provider_links_passkeys_to_the_existing_user(hass) -> None:
     assert await hass.auth.async_get_user_by_credentials(credentials) is user
 
 
-async def test_passkey_oauth_pkce_flow_returns_a_token_for_the_existing_user(
+async def test_passkey_login_flow_links_the_existing_user_and_supports_pkce(
     hass, hass_client, monkeypatch
 ) -> None:
-    """Exercise the standard Core flow, PKCE exchange, and account mapping end to end."""
+    """Exercise native login on all Core versions and OAuth PKCE where available."""
     await _setup_integration(hass)
     from custom_components.passkey_fido2_auth.application import webauthn_service
 
     client = await hass_client()
     metadata_response = await client.get("/.well-known/oauth-authorization-server")
-    assert metadata_response.status == 200
-    metadata = await metadata_response.json()
-    if "S256" not in metadata.get("code_challenge_methods_supported", []):
-        pytest.skip("This Home Assistant Core release does not support S256 PKCE")
+    metadata = await metadata_response.json() if metadata_response.status == 200 else {}
+    pkce_supported = "S256" in metadata.get("code_challenge_methods_supported", [])
 
     user = await hass.auth.async_create_user("Passkey OAuth User")
     repository = hass.data[DOMAIN][DATA_REPOSITORY]
@@ -293,15 +297,19 @@ async def test_passkey_oauth_pkce_flow_returns_a_token_for_the_existing_user(
     ).rstrip(b"=").decode("ascii")
     client_id = str(client.make_url("/"))
     redirect_uri = str(client.make_url("/?auth_callback=1"))
+    flow_payload = {
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "handler": [DOMAIN, None],
+    }
+    if pkce_supported:
+        flow_payload.update(
+            code_challenge=challenge,
+            code_challenge_method="S256",
+        )
     flow_response = await client.post(
         "/auth/login_flow",
-        json={
-            "client_id": client_id,
-            "redirect_uri": redirect_uri,
-            "handler": [DOMAIN, None],
-            "code_challenge": challenge,
-            "code_challenge_method": "S256",
-        },
+        json=flow_payload,
     )
     assert flow_response.status == 200
     flow = await flow_response.json()
@@ -319,20 +327,27 @@ async def test_passkey_oauth_pkce_flow_returns_a_token_for_the_existing_user(
     assert login_result["type"] == "create_entry"
     assert verification_threads and verification_threads[0] != threading.get_ident()
 
-    token_response = await client.post(
-        "/auth/token",
-        data={
-            "client_id": client_id,
-            "grant_type": "authorization_code",
-            "code": login_result["result"],
-            "code_verifier": verifier,
-        },
+    provider = hass.auth.get_auth_provider(DOMAIN, None)
+    assert provider is not None
+    assert any(
+        credential.data.get("user_id") == user.id
+        for credential in await provider.async_credentials()
     )
-    assert token_response.status == 200
-    tokens = await token_response.json()
-    access_token = await hass.auth.async_validate_access_token(tokens["access_token"])
-    assert access_token is not None
-    assert access_token.user.id == user.id
+    if pkce_supported:
+        token_response = await client.post(
+            "/auth/token",
+            data={
+                "client_id": client_id,
+                "grant_type": "authorization_code",
+                "code": login_result["result"],
+                "code_verifier": verifier,
+            },
+        )
+        assert token_response.status == 200
+        tokens = await token_response.json()
+        access_token = await hass.auth.async_validate_access_token(tokens["access_token"])
+        assert access_token is not None
+        assert access_token.user.id == user.id
 
 
 async def test_passkey_registration_verification_uses_executor(hass, monkeypatch) -> None:
@@ -410,6 +425,7 @@ async def test_setup_and_login_options_meet_performance_budgets(
     hass, hass_client, capsys
 ) -> None:
     """Compare native/Core login baselines and enforce non-crypto latency budgets."""
+    await _setup_http_auth_dependencies(hass)
     client = await hass_client()
     client_id = str(client.make_url("/"))
     baseline_login_flow_samples: list[float] = []
@@ -426,9 +442,8 @@ async def test_setup_and_login_options_meet_performance_budgets(
         assert response.status == 200
         baseline_flow = await response.json()
         baseline_login_flow_samples.append((perf_counter() - started) * 1000)
-        await client.delete(f"/auth/login_flow/{baseline_flow['flow_id']}")
 
-    entry = await _setup_integration(hass)
+    entry = await _setup_integration(hass, dependencies_ready=True)
     asset_url = "/passkey_fido2_auth_static/passkey-auth-redirect.js"
     setup_samples: list[float] = []
 
@@ -458,7 +473,6 @@ async def test_setup_and_login_options_meet_performance_budgets(
         assert response.status == 200
         passkey_flow = await response.json()
         login_flow_samples.append((perf_counter() - started) * 1000)
-        await client.delete(f"/auth/login_flow/{passkey_flow['flow_id']}")
 
     baseline_login_flow_p95 = sorted(baseline_login_flow_samples)[
         ceil(len(baseline_login_flow_samples) * 0.95) - 1
