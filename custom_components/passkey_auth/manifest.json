@@ -1,12 +1,19 @@
 {
   "domain": "passkey_auth",
-  "name": "Passkey / WebAuthn Auth Provider",
-  "codeowners": ["@seb5594"],
+  "name": "Passkey / FIDO2 / WebAuthn Auth Provider",
+  "codeowners": [
+    "@seb5594"
+  ],
   "config_flow": true,
-  "dependencies": ["auth", "http", "frontend"],
-  "documentation": "https://github.com/seb5594/hass-passkey-auth-integration",
+  "dependencies": [
+    "auth",
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/seb5594/hass-passkey_auth_integration",
+  "integration_type": "service",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/seb5594/hass-passkey-auth-integration/issues",
-  "requirements": ["webauthn>=2.1.0"],
-  "version": "0.1.0"
+  "issue_tracker": "https://github.com/seb5594/hass-passkey_auth_integration/issues",
+  "requirements": ["webauthn >= 3"],
+  "version": "2026.12.05"
 }
