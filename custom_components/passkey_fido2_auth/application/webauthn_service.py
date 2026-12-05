@@ -163,7 +163,7 @@ class WebAuthnService:
             public_key=bytes_to_base64url(verification.credential_public_key),
             user_id=user_id,
             username=username,
-            label=label.strip() or "YubiKey / Passkey",
+            label=label.strip()[:80] or "Passkey",
             sign_count=verification.sign_count,
             transports=[str(t) for t in raw_transports],
             aaguid=str(verification.aaguid),

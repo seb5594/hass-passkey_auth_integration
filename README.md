@@ -1,23 +1,27 @@
 <!-- header:begin (generated from project metadata) -->
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/seb5594/hass-passkey_auth_integration/main/custom_components/passkey_fido2_auth/brand/logo.png" alt="Passkey / FIDO2 / WebAuthn Auth Provider" width="324" height="160">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-passkey_fido2_auth_integration/main/custom_components/passkey_fido2_auth/brand/logo.png" alt="Passkey / FIDO2 / WebAuthn Auth Provider" width="324" height="160">
   <br>
   Passkey / FIDO2 / WebAuthn Auth Provider
 </h1>
 
 <p align="center">
-  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-passkey_auth_integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
-  <a href="https://github.com/seb5594/hass-passkey_auth_integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202025.12.4&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-passkey_auth_integration/releases/tag/2026.12.05"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-passkey_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_auth_integration/2026.12.05/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-passkey_auth_integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-passkey_auth_integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-passkey_fido2_auth_integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202025.12.4&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.05.dev1"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.dev1&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.05.dev1/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-passkey_fido2_auth_integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=16%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
-  <a href="https://github.com/seb5594/hass-passkey_auth_integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-passkey_auth_integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-passkey_fido2_auth_integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
   <a href="https://paypal.me/seb5594"><img src="https://img.shields.io/static/v1?label=Support&amp;message=PayPal&amp;color=0070BA&amp;logo=paypal&amp;logoColor=white&amp;style=for-the-badge" alt="PayPal" height="24"></a>
   <a href="https://buymeacoffee.com/seb5594"><img src="https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg" alt="Buy me a beer" height="24"></a><br>
-  <a href="https://github.com/seb5594/hass-passkey_auth_integration#license"><img src="https://img.shields.io/github/license/seb5594/hass-passkey_auth_integration?label=license&amp;style=flat" alt="license" height="20"></a>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration#license"><img src="https://img.shields.io/github/license/seb5594/hass-passkey_fido2_auth_integration?label=license&amp;style=flat" alt="license" height="20"></a>
 </p>
 <!-- header:end -->
+
+[![Status: Pre-release](https://img.shields.io/badge/Status-Pre--release-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
+
+> **Pre-release: `2026.12.05.dev1`** — This development build is for testing and may change before a stable release.
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
@@ -38,7 +42,7 @@ Home Assistant setup and service labels are translated into German, Spanish, Fre
 
 ## Requirements
 
-- Home Assistant **2024.7.0 or newer** (the minimum declared in `hacs.json`).
+- Home Assistant **2025.12.4 or newer** (the minimum declared in `hacs.json`).
 - A browser with WebAuthn support.
 - A secure browser context: use HTTPS with a trusted certificate. `http://localhost` is allowed for local development by browsers, but plain HTTP on a LAN address is not a secure WebAuthn context.
 - The RP ID must be the hostname used to open Home Assistant. Each allowed origin must include its scheme and, when non-default, port; separate multiple origins with commas.
@@ -46,7 +50,7 @@ Home Assistant setup and service labels are translated into German, Spanish, Fre
 ## Install with HACS
 
 1. In Home Assistant, open **HACS → Integrations → ⋮ → Custom repositories**.
-2. Add [`seb5594/hass-passkey_auth_integration`](https://github.com/seb5594/hass-passkey_auth_integration) and select **Integration**.
+2. Add [`seb5594/hass-passkey_fido2_auth_integration`](https://github.com/seb5594/hass-passkey_fido2_auth_integration) and select **Integration**.
 3. Install **Passkey / FIDO2 / WebAuthn Auth Provider** and restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration** and select **Passkey / WebAuthn Auth Provider**.
 5. Set the **Relying Party ID** to the host name (for example `ha.example.com`), the **Allowed origins** to the exact browser origin (for example `https://ha.example.com`), and choose whether a PIN or biometric verification is required.
@@ -57,23 +61,21 @@ For a manual install, copy `custom_components/passkey_fido2_auth` into the Home 
 
 The integration domain changed to `passkey_fido2_auth`. Remove the old **Passkey / WebAuthn Auth Provider** config entry, update the HACS repository, restart Home Assistant, and add **Passkey / WebAuthn Auth Provider** again. The first setup reads credentials from `.storage/passkey_auth.credentials` and copies them into `.storage/passkey_fido2_auth.credentials`; Home Assistant user IDs and registered passkeys are retained. The old config entry's settings are not migrated, so enter the RP ID, display name, and allowed origins again.
 
-## Register a passkey or security key
+## Register a passkey in the Companion App
 
-Sign in using the built-in Home Assistant username and password provider, then open the Home Assistant frontend in a WebAuthn-capable browser. The integration exposes `window.haPasskeyAuth.registerNewPasskey(label)` for enrollment. For example, from the browser's developer console:
+Sign in to the Home Assistant Companion App and open **Passkeys** from the sidebar. Give the key a recognizable name and tap **Add a passkey**. Follow the system prompt, for example with Face ID, a fingerprint, your device PIN, or a security key.
 
-```javascript
-await window.haPasskeyAuth.registerNewPasskey("YubiKey NFC");
-```
+The list shows passkeys for the currently signed-in Home Assistant user. You can remove a key from the same screen. Password sign-in remains available as a fallback.
 
-Approve the browser's registration prompt and touch or tap the authenticator. The label is optional; the default is `YubiKey Security Key NFC`. The helper is available only after the integration's frontend script has loaded in the signed-in Home Assistant frontend.
+The passkey prompt works only when the Companion App's embedded browser provides WebAuthn. If the panel reports that it is unavailable, open Home Assistant at the same HTTPS address in an up-to-date system browser such as Chrome or Safari. The integration cannot enable WebAuthn support that the app itself does not provide.
 
 ## Sign in with a passkey
 
 1. Open the Home Assistant sign-in page over the configured HTTPS origin.
 2. Select **Passkey / YubiKey (WebAuthn)** in Home Assistant's authentication-provider selector.
-3. Select the passkey button injected by the integration, then approve the browser prompt or touch your key.
+3. Follow the browser's passkey prompt or confirm your security key.
 
-If the page does not show the button, select the passkey provider first and continue through its login form. You can always switch back to the built-in Home Assistant provider and use your password.
+**Pre-release note:** Home Assistant currently serves its `/auth/authorize` sign-in page separately and does not load integration-added frontend scripts on that page. As a result, the provider can appear in the list without starting the browser passkey prompt. Restarting Core does not fix this. Username and password sign-in remain available.
 
 ## Services
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from aiohttp import web
-
 from homeassistant.components.http import HomeAssistantView
 
 from .application import WebAuthnService
@@ -106,11 +105,13 @@ class PasskeyRegisterVerifyView(HomeAssistantView):
         user = request["hass_user"]
         body: dict[str, Any] = await request.json()
         challenge_id = str(body.get("challenge_id", ""))
-        label = str(body.get("label", "YubiKey Security Key NFC"))
+        label = str(body.get("label", "Passkey")).strip()[:80] or "Passkey"
         credential_json = body.get("credential")
 
         if not isinstance(credential_json, dict):
-            return web.json_response({"error": "Missing credential payload"}, status=400)
+            return web.json_response(
+                {"error": "Missing credential payload"}, status=400
+            )
 
         try:
             stored = self._webauthn.complete_registration(

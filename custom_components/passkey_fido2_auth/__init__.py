@@ -35,7 +35,7 @@ def _register_dynamic_auth_provider(
 
     provider = PasskeyAuthProvider(
         hass=hass,
-        store=hass.auth._store,  # noqa: SLF001
+        store=hass.auth._store,
         config={"type": PROVIDER_TYPE},
         repository=repository,
         webauthn_service=webauthn_service,
@@ -59,7 +59,7 @@ def _unregister_dynamic_auth_provider(hass: HomeAssistant) -> None:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Passkey / WebAuthn Auth Provider from a ConfigEntry."""
     import voluptuous as vol
-
+    from homeassistant.components import panel_custom
     from homeassistant.components.frontend import add_extra_js_url
     from homeassistant.components.http import StaticPathConfig
     from homeassistant.core import SupportsResponse
@@ -79,6 +79,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         DATA_WEBAUTHN,
         DEFAULT_RP_NAME,
         DOMAIN,
+        PANEL_NAME,
+        PANEL_URL_PATH,
         STATIC_BASE_URL,
     )
     from .http_views import (
@@ -99,7 +101,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ]
     require_uv = bool(cfg.get(CONF_REQUIRE_USER_VERIFICATION, False))
 
-    repository: CredentialRepository = domain_data.get(DATA_REPOSITORY) or CredentialRepository(hass)
+    repository: CredentialRepository = domain_data.get(
+        DATA_REPOSITORY
+    ) or CredentialRepository(hass)
     await repository.async_load()
 
     webauthn_service = WebAuthnService(
@@ -130,18 +134,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     if not domain_data.get(DATA_VIEWS_REGISTERED):
         hass.http.register_view(PasskeyLoginOptionsView(webauthn_service, repository))
-        hass.http.register_view(PasskeyRegisterOptionsView(webauthn_service, repository))
+        hass.http.register_view(
+            PasskeyRegisterOptionsView(webauthn_service, repository)
+        )
         hass.http.register_view(PasskeyRegisterVerifyView(webauthn_service, repository))
         hass.http.register_view(PasskeyCredentialsListView(repository))
         domain_data[DATA_VIEWS_REGISTERED] = True
 
+    await panel_custom.async_register_panel(
+        hass,
+        frontend_url_path=PANEL_URL_PATH,
+        webcomponent_name=PANEL_NAME,
+        module_url=f"{STATIC_BASE_URL}/passkey-manager-panel.js",
+        sidebar_title="Passkeys",
+        sidebar_icon="mdi:key-chain",
+        require_admin=False,
+        config_panel_domain=DOMAIN,
+    )
+
     async def handle_list_credentials(call: ServiceCall) -> ServiceResponse:
         user_id = call.data.get("user_id")
-        creds = (
-            repository.list_for_user(user_id)
-            if user_id
-            else repository.list_all()
-        )
+        creds = repository.list_for_user(user_id) if user_id else repository.list_all()
         return {
             "credentials": [c.to_public_dict() for c in creds],
             "attribution": ATTRIBUTION_TEXT,
@@ -177,9 +190,12 @@ async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload Passkey / WebAuthn Auth Provider cleanly."""
-    from .const import DOMAIN
+    from homeassistant.components import frontend
+
+    from .const import DOMAIN, PANEL_URL_PATH
 
     _unregister_dynamic_auth_provider(hass)
+    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
     hass.services.async_remove(DOMAIN, "list_credentials")
     hass.services.async_remove(DOMAIN, "revoke_credential")
     return True

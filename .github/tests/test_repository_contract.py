@@ -36,6 +36,46 @@ def test_repository_has_all_published_translation_locales() -> None:
     assert {"de", "en", "es", "fr", "it", "nl", "pl", "pt-BR"} <= locales
 
 
+def test_companion_panel_translations_are_complete_and_consistent() -> None:
+    messages = json.loads(
+        (COMPONENT / "frontend" / "passkey-panel-translations.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    expected_locales = {"de", "en", "es", "fr", "it", "nl", "pl", "pt-BR"}
+    english_keys = set(messages["en"])
+
+    assert expected_locales <= set(messages)
+    assert {
+        "title",
+        "intro",
+        "add_passkey",
+        "unsupported",
+        "confirm_remove",
+    } <= english_keys
+    for locale, translation in messages.items():
+        assert set(translation) == english_keys, locale
+        assert all(
+            isinstance(value, str) and value for value in translation.values()
+        ), locale
+
+
+def test_companion_panel_is_registered_for_regular_users() -> None:
+    manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
+    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
+    panel = (COMPONENT / "frontend" / "passkey-manager-panel.js").read_text(
+        encoding="utf-8"
+    )
+
+    assert "panel_custom" in manifest["dependencies"]
+    assert "require_admin=False" in setup
+    assert "passkey-manager-panel.js" in setup
+    assert 'customElements.define("ha-passkey-fido2-auth-panel"' in panel
+    assert '"/register/options"' in panel
+    assert '"/register/verify"' in panel
+    assert '"/credentials"' in panel
+
+
 def _key_shape(value: object) -> object:
     if isinstance(value, dict):
         return {key: _key_shape(child) for key, child in value.items()}
@@ -85,4 +125,4 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert f'PROVIDER_TYPE = "{COMPONENT.name}"' in constants
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
-    assert hacs["filename"] == f'{COMPONENT.name}.zip'
+    assert hacs["filename"] == f"{COMPONENT.name}.zip"

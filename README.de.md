@@ -1,9 +1,12 @@
 # Home Assistant Passkey Auth
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.7.0%2B-18BCF2.svg)](https://www.home-assistant.io/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.12.4%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![WebAuthn](https://img.shields.io/badge/Authentifizierung-WebAuthn%20%2F%20FIDO2-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
+[![Status: Vorabversion](https://img.shields.io/badge/Status-Vorabversion-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
+
+> **Vorabversion: `2026.12.05.dev1`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -24,7 +27,7 @@ Die Texte für Einrichtung und Dienste sind neben Englisch in Deutsch, Spanisch,
 
 ## Voraussetzungen
 
-- Home Assistant **2024.7.0 oder neuer** (Mindestversion laut `hacs.json`).
+- Home Assistant **2025.12.4 oder neuer** (Mindestversion laut `hacs.json`).
 - Ein Browser mit WebAuthn-Unterstützung.
 - Ein sicherer Browserkontext: Home Assistant muss über HTTPS mit einem vertrauenswürdigen Zertifikat aufgerufen werden. `http://localhost` ist für lokale Entwicklung zulässig; eine unverschlüsselte LAN-Adresse ist kein sicherer WebAuthn-Kontext.
 - Die RP-ID muss dem Hostnamen entsprechen, über den Home Assistant geöffnet wird. Jeder erlaubte Origin muss das Schema und bei Bedarf den Port enthalten. Mehrere Origins werden durch Kommas getrennt.
@@ -32,7 +35,7 @@ Die Texte für Einrichtung und Dienste sind neben Englisch in Deutsch, Spanisch,
 ## Installation mit HACS
 
 1. Öffne in Home Assistant **HACS → Integrationen → ⋮ → Benutzerdefinierte Repositories**.
-2. Füge [`seb5594/hass-passkey_auth_integration`](https://github.com/seb5594/hass-passkey_auth_integration) hinzu und wähle **Integration** als Kategorie.
+2. Füge [`seb5594/hass-passkey_fido2_auth_integration`](https://github.com/seb5594/hass-passkey_fido2_auth_integration) hinzu und wähle **Integration** als Kategorie.
 3. Installiere **Passkey / FIDO2 / WebAuthn Auth Provider** und starte Home Assistant neu.
 4. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **Passkey / WebAuthn Auth Provider**.
 5. Trage als **Relying Party ID** den Hostnamen ein (zum Beispiel `ha.example.com`), als **Allowed origins** den genauen Browser-Origin (zum Beispiel `https://ha.example.com`) und wähle, ob eine PIN oder biometrische Verifikation erforderlich ist.
@@ -43,23 +46,21 @@ Für eine manuelle Installation kopierst du `custom_components/passkey_fido2_aut
 
 Die Integrations-Domain wurde in `passkey_fido2_auth` umbenannt. Entferne den alten Config-Entry **Passkey / WebAuthn Auth Provider**, aktualisiere das HACS-Repository, starte Home Assistant neu und füge die Integration erneut hinzu. Bei der ersten Einrichtung werden Zugangsdaten aus `.storage/passkey_auth.credentials` gelesen und nach `.storage/passkey_fido2_auth.credentials` kopiert. Home-Assistant-Benutzer-IDs und registrierte Passkeys bleiben erhalten. Die Einstellungen des alten Config-Entries werden nicht übernommen; gib RP-ID, Anzeigenamen und erlaubte Origins erneut ein.
 
-## Passkey oder Sicherheitsschlüssel registrieren
+## Passkey in der Companion App registrieren
 
-Melde dich zuerst über den eingebauten Home-Assistant-Anbieter mit Benutzername und Passwort an. Öffne die Home-Assistant-Oberfläche anschließend in einem WebAuthn-fähigen Browser. Die Integration stellt für die Registrierung `window.haPasskeyAuth.registerNewPasskey(label)` bereit. Zum Beispiel in der Entwicklerkonsole des Browsers:
+Melde dich in der Home-Assistant-Companion-App an und öffne in der Seitenleiste **Passkeys**. Gib dem Schlüssel einen leicht erkennbaren Namen und tippe auf **Passkey hinzufügen**. Folge anschließend der Systemabfrage, zum Beispiel mit Face ID, Fingerabdruck, Geräte-PIN oder einem Sicherheitsschlüssel.
 
-```javascript
-await window.haPasskeyAuth.registerNewPasskey("YubiKey NFC");
-```
+Die Liste zeigt nur Passkeys des aktuell angemeldeten Home-Assistant-Benutzers. Du kannst einen Eintrag dort auch entfernen. Ein Passwort-Login bleibt als Fallback verfügbar.
 
-Bestätige die Registrierungsanfrage im Browser und berühre oder tippe deinen Schlüssel an. Das Label ist optional; der Standardname lautet `YubiKey Security Key NFC`. Die Registrierungshilfe ist erst verfügbar, wenn das Frontend-Skript in der angemeldeten Home-Assistant-Oberfläche geladen wurde.
+Die Passkey-Abfrage funktioniert nur, wenn der eingebettete Browser der Companion App WebAuthn unterstützt. Falls die Oberfläche diese Funktion als nicht verfügbar meldet, öffne Home Assistant über dieselbe HTTPS-Adresse in einem aktuellen Systembrowser wie Chrome oder Safari. Die Integration kann fehlende WebAuthn-Unterstützung der App selbst nicht aktivieren.
 
 ## Mit einem Passkey anmelden
 
 1. Öffne die Home-Assistant-Anmeldeseite über den eingerichteten HTTPS-Origin.
 2. Wähle im Anbieter-Auswahlfeld **Passkey / YubiKey (WebAuthn)**.
-3. Klicke auf die von der Integration ergänzte Passkey-Schaltfläche und bestätige die Browserabfrage oder berühre deinen Schlüssel.
+3. Folge der Passkey-Abfrage im Browser oder bestätige den Sicherheitsschlüssel.
 
-Falls die Schaltfläche nicht erscheint, wähle zuerst den Passkey-Anbieter und fahre über dessen Anmeldeformular fort. Du kannst jederzeit zum eingebauten Home-Assistant-Anbieter wechseln und dein Passwort verwenden.
+**Vorabversionshinweis:** Home Assistant lädt Erweiterungsskripte derzeit nicht auf seiner separaten `/auth/authorize`-Anmeldeseite. Daher kann der Anbieter in der Liste erscheinen, ohne dass der Browser die Passkey-Abfrage startet. Ein Core-Neustart behebt das nicht. Die Anmeldung mit Benutzername und Passwort bleibt verfügbar.
 
 ## Dienste
 
