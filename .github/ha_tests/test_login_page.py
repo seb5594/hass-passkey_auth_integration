@@ -30,9 +30,18 @@ async def _setup_integration(hass) -> MockConfigEntry:
     """Set up dependencies before registering the public login views."""
     # The matrix harness marks manifest dependencies loaded to avoid hardware
     # setup; HTTP and Frontend need their real setup code for this test.
-    for component in ("http", "frontend"):
-        if component in hass.config.components:
-            hass.config.components.remove(component)
+    components = hass.config.components
+    for component in ("http", "frontend", "auth"):
+        # Newer Core tracks platforms in _ComponentSet and disallows discard()
+        # and removing a name that was only added to its aggregate set.
+        all_components = getattr(components, "_all_components", None)
+        top_level_components = getattr(components, "_top_level_components", None)
+        if all_components is not None and top_level_components is not None:
+            all_components.discard(component)
+            top_level_components.discard(component)
+            set.discard(components, component)
+        else:
+            components.discard(component)
         assert await async_setup_component(hass, component, {})
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
