@@ -27,11 +27,13 @@ def _entry(hass) -> MockConfigEntry:
 
 
 async def _setup_integration(hass) -> MockConfigEntry:
-    """Set up HTTP before this integration registers its unauthenticated views."""
+    """Set up dependencies before registering the public login views."""
     # The matrix harness marks manifest dependencies loaded to avoid hardware
-    # setup; HTTP must actually run because the integration registers views.
-    hass.config.components.discard("http")
-    assert await async_setup_component(hass, "http", {})
+    # setup; HTTP and Frontend need their real setup code for this test.
+    for component in ("http", "frontend"):
+        if component in hass.config.components:
+            hass.config.components.remove(component)
+        assert await async_setup_component(hass, component, {})
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     return entry
