@@ -191,5 +191,9 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
 
 def test_compatibility_workflow_opts_into_five_year_and_backward_probes() -> None:
     settings = json.loads((ROOT / ".github" / "ha-compatibility.json").read_text())
+    workflow = (ROOT / ".github" / "workflows" / "compat.yml").read_text()
+    probe_job = workflow.split("\n  probe-backwards:\n", maxsplit=1)[1]
+    probe_job_settings = probe_job.split("    steps:\n", maxsplit=1)[0]
 
     assert settings == {"five_year": True, "probe_backwards": True}
+    assert "CFLAGS: -Wno-error=incompatible-pointer-types" in probe_job_settings

@@ -135,6 +135,9 @@ jobs:
     name: Probe older releases until the first failure
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    env:
+      # Old ruamel-yaml releases need this GCC warning demoted to build on current runners.
+      CFLAGS: -Wno-error=incompatible-pointer-types
     outputs:
       expected: ${{ steps.probe.outputs.expected }}
     steps:
