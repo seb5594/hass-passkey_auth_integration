@@ -1,7 +1,7 @@
 {
   "name": "Passkey / FIDO2 / WebAuthn Auth Provider",
   "render_readme": true,
-  "homeassistant": "2024.7.0",
+  "homeassistant": "2025.8.0",
   "zip_release": true,
   "filename": "passkey_fido2_auth.zip"
 }
