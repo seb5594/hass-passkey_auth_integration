@@ -1,10 +1,22 @@
 <!-- header:begin (generated from project metadata) -->
-# Home Assistant Passkey Auth
+<h1 align="center">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-passkey_auth_integration/main/custom_components/passkey_fido2_auth/brand/logo.png" alt="Passkey / FIDO2 / WebAuthn Auth Provider" width="324" height="160">
+  <br>
+  Passkey / FIDO2 / WebAuthn Auth Provider
+</h1>
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.7.0%2B-18BCF2.svg)](https://www.home-assistant.io/)
-[![WebAuthn](https://img.shields.io/badge/Authentication-WebAuthn%20%2F%20FIDO2-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-passkey_auth_integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
+  <a href="https://github.com/seb5594/hass-passkey_auth_integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202025.12.4&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_auth_integration/releases/tag/2026.12.05"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-passkey_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_auth_integration/2026.12.05/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_auth_integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-passkey_auth_integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
+  <img src="https://img.shields.io/static/v1?label=tests&amp;message=16%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
+  <a href="https://github.com/seb5594/hass-passkey_auth_integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-passkey_auth_integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
+  <a href="https://paypal.me/seb5594"><img src="https://img.shields.io/static/v1?label=Support&amp;message=PayPal&amp;color=0070BA&amp;logo=paypal&amp;logoColor=white&amp;style=for-the-badge" alt="PayPal" height="24"></a>
+  <a href="https://buymeacoffee.com/seb5594"><img src="https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg" alt="Buy me a beer" height="24"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_auth_integration#license"><img src="https://img.shields.io/github/license/seb5594/hass-passkey_auth_integration?label=license&amp;style=flat" alt="license" height="20"></a>
+</p>
 <!-- header:end -->
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
@@ -97,3 +109,21 @@ The Compatibility workflow runs both suites for its Home Assistant matrix. A loc
 MIT licensed. Developed and maintained by [Sebastian Schmidt (@seb5594)](https://github.com/seb5594).
 
 > Passkey support provided by [seb5594](https://github.com/seb5594).
+
+<!-- support:begin (generated, shared text) -->
+## Say thanks ☕
+
+I spend a lot of my free time building these projects because I genuinely enjoy turning new Home Assistant ideas into something useful and sharing them with the community. Many of the smart home gadgets I buy end up here sooner or later – preferably local and cloud-free! As much as I enjoy it, there is still a lot of time and work behind each project.
+
+If you like one of my projects or it makes your everyday life a little easier, a GitHub star ⭐, feedback or a hot drink for my next sleepless night would mean a lot to me. Every bit of support keeps me motivated to bring more ideas to life!
+
+[![PayPal](https://img.shields.io/static/v1?label=Support&message=PayPal&color=0070BA&logo=paypal&logoColor=white&style=for-the-badge)](https://paypal.me/seb5594) [![Buy me a beer](https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg)](https://buymeacoffee.com/seb5594)
+<!-- support:end -->
+
+<!-- license:begin (generated from the license file) -->
+## License
+
+[![license](https://img.shields.io/static/v1?label=license&message=MIT&color=5B6770&style=flat)](LICENSE)
+
+Published under the [MIT License](LICENSE).
+<!-- license:end -->
