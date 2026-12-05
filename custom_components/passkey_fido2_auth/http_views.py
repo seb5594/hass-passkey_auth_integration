@@ -21,7 +21,7 @@ from .infrastructure import CredentialRepository
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
-    from .application import WebAuthnService
+    from .webauthn_loader import LazyWebAuthnService
 
 
 class PasskeyLoginOptionsView(HomeAssistantView):
@@ -33,13 +33,14 @@ class PasskeyLoginOptionsView(HomeAssistantView):
 
     def __init__(
         self,
-        webauthn_service: WebAuthnService,
+        webauthn_service: LazyWebAuthnService,
         repository: CredentialRepository,
     ) -> None:
         self._webauthn = webauthn_service
         self._repo = repository
 
     async def post(self, request: web.Request) -> web.Response:
+        await self._repo.async_load()
         creds = self._repo.list_all()
         if not creds:
             return web.json_response(
@@ -53,7 +54,8 @@ class PasskeyLoginOptionsView(HomeAssistantView):
             )
 
         try:
-            challenge_id, options = self._webauthn.begin_authentication(creds)
+            webauthn = await self._webauthn.async_get()
+            challenge_id, options = webauthn.begin_authentication(creds)
         except PasskeyDomainError:
             return web.json_response(
                 {
@@ -154,7 +156,7 @@ class PasskeyRegisterOptionsView(HomeAssistantView):
 
     def __init__(
         self,
-        webauthn_service: WebAuthnService,
+        webauthn_service: LazyWebAuthnService,
         repository: CredentialRepository,
     ) -> None:
         self._webauthn = webauthn_service
@@ -162,10 +164,12 @@ class PasskeyRegisterOptionsView(HomeAssistantView):
 
     async def post(self, request: web.Request) -> web.Response:
         user = request["hass_user"]
+        await self._repo.async_load()
         existing = self._repo.list_for_user(user.id)
         username = user.name or user.id
         try:
-            challenge_id, options = self._webauthn.begin_registration(
+            webauthn = await self._webauthn.async_get()
+            challenge_id, options = webauthn.begin_registration(
                 user_id=user.id,
                 username=username,
                 display_name=username,
@@ -199,7 +203,7 @@ class PasskeyRegisterVerifyView(HomeAssistantView):
     def __init__(
         self,
         hass: HomeAssistant,
-        webauthn_service: WebAuthnService,
+        webauthn_service: LazyWebAuthnService,
         repository: CredentialRepository,
     ) -> None:
         self._hass = hass
@@ -219,8 +223,9 @@ class PasskeyRegisterVerifyView(HomeAssistantView):
             )
 
         try:
+            webauthn = await self._webauthn.async_get()
             stored = await self._hass.async_add_executor_job(
-                self._webauthn.complete_registration,
+                webauthn.complete_registration,
                 challenge_id,
                 user.id,
                 user.name or user.id,
@@ -252,6 +257,7 @@ class PasskeyCredentialsListView(HomeAssistantView):
 
     async def get(self, request: web.Request) -> web.Response:
         user = request["hass_user"]
+        await self._repo.async_load()
         creds = [c.to_public_dict() for c in self._repo.list_for_user(user.id)]
         return web.json_response(
             {

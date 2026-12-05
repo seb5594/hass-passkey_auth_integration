@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timezone
 from typing import Any
 
@@ -21,8 +22,26 @@ class CredentialRepository:
             hass, STORAGE_VERSION, LEGACY_STORAGE_KEY
         )
         self._credentials: dict[str, StoredPasskeyCredential] = {}
+        self._loaded = False
+        self._load_lock = asyncio.Lock()
+
+    @property
+    def is_loaded(self) -> bool:
+        """Whether credential storage has been read into memory."""
+        return self._loaded
 
     async def async_load(self) -> None:
+        """Load persisted credentials once, on first use rather than HA startup."""
+        if self._loaded:
+            return
+
+        async with self._load_lock:
+            if self._loaded:
+                return
+
+            await self._async_load()
+
+    async def _async_load(self) -> None:
         raw = await self._store.async_load()
         migrated = False
         if not raw or "credentials" not in raw:
@@ -32,10 +51,12 @@ class CredentialRepository:
                 migrated = True
         self._credentials.clear()
         if not raw or "credentials" not in raw:
+            self._loaded = True
             return
         for item in raw["credentials"]:
             cred = StoredPasskeyCredential.from_dict(item)
             self._credentials[cred.credential_id] = cred
+        self._loaded = True
         if migrated:
             await self.async_save()
 
@@ -55,10 +76,12 @@ class CredentialRepository:
         return self._credentials.get(credential_id)
 
     async def async_add(self, credential: StoredPasskeyCredential) -> None:
+        await self.async_load()
         self._credentials[credential.credential_id] = credential
         await self.async_save()
 
     async def async_update_usage(self, credential_id: str, new_sign_count: int) -> None:
+        await self.async_load()
         cred = self._credentials.get(credential_id)
         if cred is None:
             return
@@ -67,6 +90,7 @@ class CredentialRepository:
         await self.async_save()
 
     async def async_remove(self, credential_id: str, user_id: str | None = None) -> bool:
+        await self.async_load()
         cred = self._credentials.get(credential_id)
         if cred is None:
             return False
