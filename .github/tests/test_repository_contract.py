@@ -176,6 +176,10 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
 
     assert manifest["domain"] == COMPONENT.name
     assert manifest["config_flow"] is True
+    assert manifest["requirements"] == [
+        "webauthn >= 1.2.0, < 2.0; python_version < '3.12'",
+        "webauthn >= 2.1.0, < 3.0; python_version >= '3.12'",
+    ]
     assert f'DOMAIN = "{COMPONENT.name}"' in constants
     assert f'PROVIDER_TYPE = "{COMPONENT.name}"' in constants
     assert hacs["homeassistant"]
