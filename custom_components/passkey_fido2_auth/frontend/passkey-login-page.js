@@ -130,7 +130,7 @@
       });
       const [, loginOptions] = await Promise.all([
         loginFlow,
-        window.haPasskeyAuth.loadPasskeyLoginOptions(),
+        window.haPasskeyAuth.loadPasskeyLoginOptions(setStatus),
       ]);
       const assertion = await window.haPasskeyAuth.completePasskeyLogin(
         loginOptions,

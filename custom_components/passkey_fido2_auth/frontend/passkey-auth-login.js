@@ -145,7 +145,7 @@
     };
   }
 
-  async function loadPasskeyLoginOptions() {
+  async function loadPasskeyLoginOptions(statusCb = () => {}) {
     if (!window.PublicKeyCredential) {
       throw new Error("WebAuthn is not supported in this browser or requires HTTPS.");
     }
@@ -181,7 +181,7 @@
   }
 
   async function triggerPasskeyLogin(statusCb) {
-    const loginOptions = await loadPasskeyLoginOptions();
+    const loginOptions = await loadPasskeyLoginOptions(statusCb);
     return completePasskeyLogin(loginOptions, statusCb);
   }
 
