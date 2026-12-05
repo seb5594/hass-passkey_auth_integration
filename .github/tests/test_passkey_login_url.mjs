@@ -20,7 +20,7 @@ const loginPageScript = await readFile(
 
 function loadHelpers() {
   const window = {};
-  vm.runInNewContext(frontendScript, { window, URLSearchParams, URL });
+  vm.runInNewContext(frontendScript, { window, URLSearchParams, URL, btoa });
   return window.haPasskeyAuth;
 }
 
@@ -58,8 +58,24 @@ test("uses the standalone defaults when no OAuth parameters are present", () => 
 
   assert.equal(context.clientId, "https://ha.example/");
   assert.equal(context.redirectUri, "https://ha.example/?auth_callback=1");
+  assert.deepEqual(JSON.parse(atob(context.state)), {
+    hassUrl: "https://ha.example",
+    clientId: "https://ha.example/",
+  });
   assert.equal(context.storeToken, true);
   assert.equal(context.codeChallenge, undefined);
+
+  const callback = new URL(
+    loadHelpers().buildCallbackUrl(
+      context.redirectUri,
+      "issued-code",
+      context.state,
+      context.storeToken,
+    ),
+  );
+  assert.equal(callback.searchParams.get("state"), context.state);
+  assert.equal(callback.searchParams.get("code"), "issued-code");
+  assert.equal(callback.searchParams.get("storeToken"), "true");
 });
 
 test("forwards the original OAuth client and PKCE values to Home Assistant", () => {
@@ -88,7 +104,7 @@ test("forwards the original OAuth client and PKCE values to Home Assistant", () 
 test("omits response_type because authorization-code is the Core default", () => {
   const helpers = loadHelpers();
   const context = helpers.getAuthorizationContext(
-    "?client_id=https%3A%2F%2Fha.example%2F&response_type=code",
+    "?client_id=https%3A%2F%2Fha.example%2F&response_type=code&state=oauth-state",
     "https://ha.example",
   );
   const request = helpers.buildLoginFlowRequest(context, "passkey_fido2_auth");
@@ -114,6 +130,19 @@ test("requires OAuth state whenever PKCE is enabled", () => {
   const helpers = loadHelpers();
   const context = helpers.getAuthorizationContext(
     "?client_id=https%3A%2F%2Fha.example%2F&code_challenge=trNLd_Z5BU1TVa_g2Uh-QqVHVFcuHDCOme7Hf9jnD7c&code_challenge_method=S256",
+    "https://ha.example",
+  );
+
+  assert.throws(
+    () => helpers.buildLoginFlowRequest(context, "passkey_fido2_auth"),
+    /oauth_state_missing/,
+  );
+});
+
+test("rejects OAuth authorization URLs without state even when PKCE is absent", () => {
+  const helpers = loadHelpers();
+  const context = helpers.getAuthorizationContext(
+    "?client_id=https%3A%2F%2Fha.example%2F&redirect_uri=https%3A%2F%2Fha.example%2F%3Fauth_callback%3D1",
     "https://ha.example",
   );
 

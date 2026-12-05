@@ -26,12 +26,25 @@
     const defaultClientId = `${origin}/`;
     const clientId = params.get("client_id") || defaultClientId;
     const requestedStoreToken = params.get("storeToken");
+    const hasOAuthParameters = [
+      "client_id",
+      "redirect_uri",
+      "state",
+      "code_challenge",
+      "code_challenge_method",
+      "response_type",
+    ].some((key) => params.has(key));
+    const requestedState = params.get("state");
 
     return {
       clientId,
       redirectUri:
         params.get("redirect_uri") || `${origin}/?auth_callback=1`,
-      state: params.get("state"),
+      state:
+        requestedState ||
+        (hasOAuthParameters
+          ? null
+          : btoa(JSON.stringify({ hassUrl: origin, clientId }))),
       codeChallenge: params.get("code_challenge") || undefined,
       codeChallengeMethod: params.get("code_challenge_method") || undefined,
       responseType: params.get("response_type") || undefined,
@@ -53,6 +66,10 @@
       handler: [providerType, null],
     };
 
+    if (!context.state) {
+      throw new Error("oauth_state_missing");
+    }
+
     // Home Assistant Core versions in our compatibility window do not all
     // accept response_type on /auth/login_flow. Authorization-code is the
     // endpoint's default, so validate the input above and omit that field.
@@ -64,9 +81,6 @@
         context.codeChallengeMethod !== "S256"
       ) {
         throw new Error("invalid_pkce_parameters");
-      }
-      if (!context.state) {
-        throw new Error("oauth_state_missing");
       }
       request.code_challenge = context.codeChallenge;
       request.code_challenge_method = context.codeChallengeMethod;
