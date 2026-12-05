@@ -215,11 +215,19 @@ test("starts WebAuthn from the provider-selection click and preserves OAuth/PKCE
     assert.ok(document.getElementById("ha-passkey-auth-spinner"));
     assert.equal(
       document.getElementById("ha-passkey-auth-logo").src,
-      "/passkey_fido2_auth_static/passkey-login-logo.png",
+      "/passkey_fido2_auth_static/logo.png",
+    );
+    assert.deepEqual(
+      document.getElementById("ha-passkey-auth-card").children.map((child) => child.id),
+      ["ha-passkey-auth-spinner", "ha-passkey-auth-logo", "ha-passkey-auth-status"],
     );
     assert.match(
       document.getElementById("ha-passkey-auth-loading-style").textContent,
       /backdrop-filter:\s*blur\(9px\)/,
+    );
+    assert.match(
+      document.getElementById("ha-passkey-auth-loading-style").textContent,
+      /#ha-passkey-auth-logo\s*\{[^}]*width:\s*min\(100%,\s*320px\)[^}]*height:\s*auto/s,
     );
     return originalGet(...args);
   };

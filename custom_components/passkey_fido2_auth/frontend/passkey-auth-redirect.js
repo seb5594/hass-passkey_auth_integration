@@ -124,7 +124,7 @@
       }
       #ha-passkey-auth-card {
         display: flex;
-        width: min(100%, 360px);
+        width: min(100%, 420px);
         box-sizing: border-box;
         flex-direction: column;
         align-items: center;
@@ -150,8 +150,9 @@
         animation: ha-passkey-auth-spin .9s linear infinite;
       }
       #ha-passkey-auth-logo {
-        width: 64px;
-        height: 64px;
+        display: block;
+        width: min(100%, 320px);
+        height: auto;
         object-fit: contain;
       }
       #ha-passkey-auth-status {
@@ -180,13 +181,12 @@
 
     const logo = document.createElement("img");
     logo.id = "ha-passkey-auth-logo";
-    logo.src = `${STATIC_BASE}/passkey-login-logo.png`;
+    logo.src = `${STATIC_BASE}/logo.png`;
     logo.alt = "";
-    spinner.append(logo);
 
     const status = document.createElement("p");
     status.id = "ha-passkey-auth-status";
-    card.append(spinner, status);
+    card.append(spinner, logo, status);
     overlay.append(card);
     document.body.append(overlay);
 

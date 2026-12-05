@@ -300,8 +300,8 @@ def test_standard_provider_selection_uses_overlay_and_keeps_direct_page() -> Non
     assert "fallbackToDedicatedPage" not in bridge
     assert "clearLoadingOverlay" in bridge
     assert "backdrop-filter: blur(9px)" in bridge
-    assert "passkey-login-logo.png" in bridge
-    assert (COMPONENT / "frontend" / "passkey-login-logo.png").is_file()
+    assert "logo.png" in bridge
+    assert (COMPONENT / "frontend" / "logo.png").is_file()
     assert '"passkey_error"' in page
     assert 'LOGIN_PAGE_PATH = f"/auth/{DOMAIN}"' in constants
     assert 'id="passkey-login"' in login_page
