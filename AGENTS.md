@@ -31,7 +31,7 @@ Unlike MFA-only modules (`AuthModule`), `passkey_fido2_auth` implements a **firs
 ## 3. Non-Negotiable Technical & Security Rules
 
 - **Preserve Password Login:** Never remove or shadow the built-in `("homeassistant", None)` provider. Both providers must coexist in `hass.auth._providers`.
-- **Alpine / musl Compatibility:** Only pure-Python packages or wheels available on Alpine Linux (`webauthn>=3`) may be declared in `manifest.json`.
+- **Alpine / musl Compatibility:** Only pure-Python packages or wheels available on Alpine Linux (`webauthn>=2.1.0,<3.0`) may be declared in `manifest.json`.
 - **Modern HA APIs:**
   - Always use `await hass.http.async_register_static_paths([StaticPathConfig(...)])` (never deprecated `register_static_path`).
   - Always pass `step_id=...` explicitly in `LoginFlow` and `ConfigFlow` results.
