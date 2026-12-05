@@ -110,13 +110,23 @@ async def test_homeassistant_password_login_uses_passkey_as_native_second_factor
     user = await hass.auth.async_create_user("Passkey MFA flow user")
     repository = hass.data[DOMAIN][DATA_REPOSITORY]
     await repository.async_add(_stored_credential(user))
+    if hass.data[DOMAIN][DATA_MFA_MODULE] is None:
+        pytest.skip("This Core release has no compatible dynamic MFA module API")
+
     module = hass.auth.get_auth_mfa_module(DOMAIN)
     passkey_provider = hass.auth.get_auth_provider(DOMAIN, None)
     password_provider = hass.auth.get_auth_provider("homeassistant", None)
-    if hass.data[DOMAIN][DATA_MFA_MODULE] is None:
-        pytest.skip("This Core release has no compatible dynamic MFA module API")
     assert module is not None
     assert passkey_provider is not None
+    if password_provider is None:
+        from homeassistant.auth.providers import auth_provider_from_config
+
+        password_provider = await auth_provider_from_config(
+            hass, hass.auth._store, {"type": "homeassistant"}
+        )
+        hass.auth._providers[(password_provider.type, password_provider.id)] = (
+            password_provider
+        )
     assert password_provider is not None
 
     await password_provider.async_add_auth("mfa-flow-user", "correct horse")
@@ -125,37 +135,40 @@ async def test_homeassistant_password_login_uses_passkey_as_native_second_factor
     )
     await hass.auth.async_link_user(user, password_credentials)
     await hass.auth.async_enable_user_mfa(user, DOMAIN, {})
-    monkeypatch.setattr(
-        passkey_provider,
-        "async_verify_assertion",
-        AsyncMock(return_value=user.id),
-    )
+    try:
+        monkeypatch.setattr(
+            passkey_provider,
+            "async_verify_assertion",
+            AsyncMock(return_value=user.id),
+        )
 
-    flow_result = await hass.auth.login_flow.async_init(
-        ("homeassistant", None),
-        context={"redirect_uri": "https://ha.example.com/?auth_callback=1"},
-    )
-    flow_result = await hass.auth.login_flow.async_configure(
-        flow_result["flow_id"],
-        {"username": "mfa-flow-user", "password": "correct horse"},
-    )
+        flow_result = await hass.auth.login_flow.async_init(
+            ("homeassistant", None),
+            context={"redirect_uri": "https://ha.example.com/?auth_callback=1"},
+        )
+        flow_result = await hass.auth.login_flow.async_configure(
+            flow_result["flow_id"],
+            {"username": "mfa-flow-user", "password": "correct horse"},
+        )
 
-    assert flow_result["type"] == "form"
-    assert flow_result["step_id"] == "mfa"
-    assert flow_result["description_placeholders"]["mfa_module_id"] == DOMAIN
+        assert flow_result["type"] == "form"
+        assert flow_result["step_id"] == "mfa"
+        assert flow_result["description_placeholders"]["mfa_module_id"] == DOMAIN
 
-    payload = json.dumps(
-        {
-            "challenge_id": "challenge-from-the-browser",
-            "assertion": {"id": "bWZhLXRlc3QtY3JlZGVudGlhbA"},
-        }
-    )
-    flow_result = await hass.auth.login_flow.async_configure(
-        flow_result["flow_id"], {"passkey_response": payload}
-    )
+        payload = json.dumps(
+            {
+                "challenge_id": "challenge-from-the-browser",
+                "assertion": {"id": "bWZhLXRlc3QtY3JlZGVudGlhbA"},
+            }
+        )
+        flow_result = await hass.auth.login_flow.async_configure(
+            flow_result["flow_id"], {"passkey_response": payload}
+        )
 
-    assert flow_result["type"] == "create_entry"
-    assert await module.async_validate(user.id, {"passkey_response": payload})
-    assert not await module.async_validate(
-        "another-user", {"passkey_response": payload}
-    )
+        assert flow_result["type"] == "create_entry"
+        assert await module.async_validate(user.id, {"passkey_response": payload})
+        assert not await module.async_validate(
+            "another-user", {"passkey_response": payload}
+        )
+    finally:
+        await hass.auth.async_disable_user_mfa(user, DOMAIN)
