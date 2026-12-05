@@ -22,5 +22,5 @@
     "webauthn >= 2.1.0, < 3.0; python_version >= '3.12' and python_version < '3.14'",
     "webauthn >= 2.8.0, < 4.0; python_version >= '3.14'"
   ],
-  "version": "2026.12.06.dev1"
+  "version": "2026.12.05.dev29"
 }
