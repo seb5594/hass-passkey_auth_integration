@@ -122,7 +122,6 @@ async def test_auth_provider_starts_a_native_home_assistant_login_flow(
             "client_id": client_id,
             "redirect_uri": client_id,
             "handler": [DOMAIN, None],
-            "response_type": "code",
         },
     )
 

@@ -181,3 +181,9 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
+
+
+def test_compatibility_workflow_opts_into_five_year_and_backward_probes() -> None:
+    settings = json.loads((ROOT / ".github" / "ha-compatibility.json").read_text())
+
+    assert settings == {"five_year": True, "probe_backwards": True}
