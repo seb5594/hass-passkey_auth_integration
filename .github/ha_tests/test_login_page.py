@@ -408,7 +408,8 @@ async def test_passkey_registration_verification_uses_executor(
 
     user = await hass.auth.async_create_user("Passkey Registration User")
     repository = hass.data[DOMAIN][DATA_REPOSITORY]
-    service = await hass.data[DOMAIN][DATA_WEBAUTHN].async_get()
+    service_loader = hass.data[DOMAIN][DATA_WEBAUTHN]
+    service = await service_loader.async_get()
     challenge_id, _ = service.begin_registration(
         user_id=user.id,
         username=user.name or "Passkey Registration User",
@@ -442,7 +443,7 @@ async def test_passkey_registration_verification_uses_executor(
     )
 
     response = await PasskeyRegisterVerifyView(
-        hass, service, repository
+        hass, service_loader, repository
     ).post(request)
 
     assert response.status == 200
