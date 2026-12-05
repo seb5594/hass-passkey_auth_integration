@@ -10,6 +10,13 @@ const frontendScript = await readFile(
   ),
   "utf8",
 );
+const loginPageScript = await readFile(
+  new URL(
+    "../../custom_components/passkey_fido2_auth/frontend/passkey-login-page.js",
+    import.meta.url,
+  ),
+  "utf8",
+);
 
 function loadHelpers() {
   const window = {};
@@ -58,7 +65,7 @@ test("uses the standalone defaults when no OAuth parameters are present", () => 
 test("forwards the original OAuth client and PKCE values to Home Assistant", () => {
   const helpers = loadHelpers();
   const context = helpers.getAuthorizationContext(
-    "?client_id=https%3A%2F%2Fha.example%2F&redirect_uri=https%3A%2F%2Fha.example%2F%3Fauth_callback%3D1&response_type=code&code_challenge=trNLd_Z5BU1TVa_g2Uh-QqVHVFcuHDCOme7Hf9jnD7c&code_challenge_method=S256",
+    "?client_id=https%3A%2F%2Fha.example%2F&redirect_uri=https%3A%2F%2Fha.example%2F%3Fauth_callback%3D1&response_type=code&state=encoded-oauth-state&code_challenge=trNLd_Z5BU1TVa_g2Uh-QqVHVFcuHDCOme7Hf9jnD7c&code_challenge_method=S256",
     "https://ha.example",
   );
 
@@ -93,13 +100,26 @@ test("omits response_type because authorization-code is the Core default", () =>
 test("rejects malformed or unsupported PKCE parameters instead of downgrading", () => {
   const helpers = loadHelpers();
   const context = helpers.getAuthorizationContext(
-    "?client_id=https%3A%2F%2Fha.example%2F&code_challenge=short&code_challenge_method=S256",
+    "?client_id=https%3A%2F%2Fha.example%2F&state=oauth-state&code_challenge=short&code_challenge_method=S256",
     "https://ha.example",
   );
 
   assert.throws(
     () => helpers.buildLoginFlowRequest(context, "passkey_fido2_auth"),
     /invalid_pkce_parameters/,
+  );
+});
+
+test("requires OAuth state whenever PKCE is enabled", () => {
+  const helpers = loadHelpers();
+  const context = helpers.getAuthorizationContext(
+    "?client_id=https%3A%2F%2Fha.example%2F&code_challenge=trNLd_Z5BU1TVa_g2Uh-QqVHVFcuHDCOme7Hf9jnD7c&code_challenge_method=S256",
+    "https://ha.example",
+  );
+
+  assert.throws(
+    () => helpers.buildLoginFlowRequest(context, "passkey_fido2_auth"),
+    /oauth_state_missing/,
   );
 });
 
@@ -166,4 +186,153 @@ test("does not retain a stale storeToken flag for opt-out callbacks", () => {
   );
 
   assert.equal(new URL(callback).searchParams.has("storeToken"), false);
+});
+
+test("starts both authentication requests together, preserves state, and cleans up failures", async () => {
+  const button = {
+    disabled: false,
+    addEventListener(_type, handler) {
+      this.click = handler;
+    },
+  };
+  const status = { textContent: "" };
+  const error = { hidden: true, textContent: "" };
+  const redirect = { url: null };
+  const calls = [];
+  let resolveFlow;
+  let resolveOptions;
+  let rejectOptions;
+  let flowCount = 0;
+  const deletedFlowIds = [];
+  const messages = {
+    en: {
+      login_starting: "Preparing passkey sign-in…",
+      login_touch: "Follow the device prompt.",
+      login_submitting: "Checking your passkey…",
+      login_error: "Passkey sign-in failed.",
+    },
+  };
+  const context = {
+    window: {
+      isSecureContext: true,
+      PublicKeyCredential: function PublicKeyCredential() {},
+      location: {
+        search:
+          "?response_type=code&client_id=https%3A%2F%2Fha.example%2F&redirect_uri=https%3A%2F%2Fha.example%2F%3Fauth_callback%3D1&state=oauth-state&code_challenge=trNLd_Z5BU1TVa_g2Uh-QqVHVFcuHDCOme7Hf9jnD7c&code_challenge_method=S256",
+        origin: "https://ha.example",
+        replace(url) {
+          redirect.url = url;
+        },
+      },
+    },
+    document: {
+      getElementById(id) {
+        return {
+          "passkey-login": button,
+          "login-status": status,
+          "login-error": error,
+        }[id];
+      },
+      documentElement: { lang: "" },
+      querySelectorAll() {
+        return [];
+      },
+    },
+    navigator: {
+      language: "en",
+      credentials: {
+        async get({ publicKey }) {
+          assert.ok(publicKey.challenge instanceof ArrayBuffer);
+          const bytes = (value) => new Uint8Array(value).buffer;
+          return {
+            id: "credential-id",
+            rawId: bytes([1, 2, 3]),
+            type: "public-key",
+            response: {
+              clientDataJSON: bytes([1]),
+              authenticatorData: bytes([2]),
+              signature: bytes([3]),
+              userHandle: null,
+            },
+          };
+        },
+      },
+    },
+    URL,
+    URLSearchParams,
+    Uint8Array,
+    ArrayBuffer,
+    atob,
+    btoa,
+    encodeURIComponent,
+    fetch(url, init) {
+      calls.push({ url, init });
+      if (url.endsWith("passkey-panel-translations.json")) {
+        return Promise.resolve({ ok: true, json: async () => messages });
+      }
+      if (url === "/auth/login_flow") {
+        return new Promise((resolve) => {
+          const flowId = `flow-${++flowCount}`;
+          resolveFlow = () => resolve({
+            ok: true,
+            json: async () => ({ flow_id: flowId }),
+          });
+        });
+      }
+      if (url === "/api/passkey_fido2_auth/login/options") {
+        return new Promise((resolve, reject) => {
+          resolveOptions = () => resolve({
+            ok: true,
+            json: async () => ({
+              challenge_id: "challenge-1",
+              publicKey: { challenge: "AQID", allowCredentials: [] },
+            }),
+          });
+          rejectOptions = reject;
+        });
+      }
+      if (url === "/auth/login_flow/flow-1") {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ type: "create_entry", result: "issued-code" }),
+        });
+      }
+      if (init.method === "DELETE" && url.startsWith("/auth/login_flow/")) {
+        deletedFlowIds.push(url);
+        return Promise.resolve({ ok: true });
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    },
+  };
+  vm.runInNewContext(frontendScript, context);
+  vm.runInNewContext(loginPageScript, context);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  const signIn = button.click();
+  assert.equal(status.textContent, "Preparing passkey sign-in…");
+  assert.deepEqual(
+    calls
+      .filter((call) => call.url !== "/passkey_fido2_auth_static/passkey-panel-translations.json")
+      .map((call) => call.url),
+    ["/auth/login_flow", "/api/passkey_fido2_auth/login/options"],
+  );
+
+  resolveFlow();
+  resolveOptions();
+  await signIn;
+
+  const callback = new URL(redirect.url);
+  assert.equal(callback.searchParams.get("code"), "issued-code");
+  assert.equal(callback.searchParams.get("state"), "oauth-state");
+
+  button.disabled = false;
+  const failedSignIn = button.click();
+  rejectOptions(new Error("request_timeout"));
+  await failedSignIn;
+  assert.equal(error.hidden, false);
+  assert.equal(button.disabled, false);
+
+  resolveFlow();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(deletedFlowIds, ["/auth/login_flow/flow-2"]);
 });

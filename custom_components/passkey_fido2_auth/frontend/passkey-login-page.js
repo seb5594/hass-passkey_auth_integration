@@ -87,12 +87,6 @@
     });
     const result = await response.json();
     if (!response.ok || result.type !== "create_entry" || !result.result) {
-      if (flow.flow_id) {
-        fetch(`/auth/login_flow/${encodeURIComponent(flow.flow_id)}`, {
-          method: "DELETE",
-          credentials: "same-origin",
-        }).catch(() => {});
-      }
       throw new Error(result.errors?.base || "invalid_auth");
     }
     const target = window.haPasskeyAuth.buildCallbackUrl(
@@ -102,6 +96,15 @@
       login.storeToken,
     );
     window.location.replace(target);
+  }
+
+  function deleteHomeAssistantLoginFlow(login) {
+    const flowId = login?.flow?.flow_id;
+    if (!flowId) return;
+    fetch(`/auth/login_flow/${encodeURIComponent(flowId)}`, {
+      method: "DELETE",
+      credentials: "same-origin",
+    }).catch(() => {});
   }
 
   async function signIn() {
@@ -117,19 +120,27 @@
 
     button.disabled = true;
     let login;
+    let loginAttemptFailed = false;
     try {
-      login = await createHomeAssistantLoginFlow();
       setStatus("login_starting");
-      const assertion = await window.haPasskeyAuth.triggerPasskeyLogin(setStatus);
+      const loginFlow = createHomeAssistantLoginFlow().then((createdLogin) => {
+        login = createdLogin;
+        if (loginAttemptFailed) deleteHomeAssistantLoginFlow(login);
+        return createdLogin;
+      });
+      const [, loginOptions] = await Promise.all([
+        loginFlow,
+        window.haPasskeyAuth.loadPasskeyLoginOptions(),
+      ]);
+      const assertion = await window.haPasskeyAuth.completePasskeyLogin(
+        loginOptions,
+        setStatus,
+      );
       setStatus("login_submitting");
       await submitHomeAssistantLoginFlow(login, assertion);
     } catch (err) {
-      if (login?.flow?.flow_id) {
-        fetch(`/auth/login_flow/${encodeURIComponent(login.flow.flow_id)}`, {
-          method: "DELETE",
-          credentials: "same-origin",
-        }).catch(() => {});
-      }
+      loginAttemptFailed = true;
+      deleteHomeAssistantLoginFlow(login);
       showError(err?.message || "login_error");
       button.disabled = false;
     }

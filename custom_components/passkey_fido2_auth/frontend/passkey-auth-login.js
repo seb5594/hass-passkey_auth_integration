@@ -65,6 +65,9 @@
       ) {
         throw new Error("invalid_pkce_parameters");
       }
+      if (!context.state) {
+        throw new Error("oauth_state_missing");
+      }
       request.code_challenge = context.codeChallenge;
       request.code_challenge_method = context.codeChallengeMethod;
     }
@@ -142,7 +145,7 @@
     };
   }
 
-  async function triggerPasskeyLogin(statusCb) {
+  async function loadPasskeyLoginOptions() {
     if (!window.PublicKeyCredential) {
       throw new Error("WebAuthn is not supported in this browser or requires HTTPS.");
     }
@@ -156,18 +159,30 @@
       throw new Error(optData.error || "login_options_failed");
     }
 
+    return {
+      challengeId: optData.challenge_id,
+      publicKey: optData.publicKey,
+    };
+  }
+
+  async function completePasskeyLogin(loginOptions, statusCb = () => {}) {
     statusCb("login_touch");
     const assertion = await navigator.credentials.get({
-      publicKey: prepareGetOptions(optData.publicKey),
+      publicKey: prepareGetOptions(loginOptions.publicKey),
     });
     if (!assertion) {
       throw new Error("No credential returned by authenticator.");
     }
 
     return {
-      challenge_id: optData.challenge_id,
+      challenge_id: loginOptions.challengeId,
       assertion: JSON.stringify(serializeAssertion(assertion)),
     };
+  }
+
+  async function triggerPasskeyLogin(statusCb) {
+    const loginOptions = await loadPasskeyLoginOptions();
+    return completePasskeyLogin(loginOptions, statusCb);
   }
 
   async function registerNewPasskey(label) {
@@ -220,6 +235,8 @@
   // Expose helper globally for custom Lovelace cards / profile enrollment dialogs
   window.haPasskeyAuth = {
     triggerPasskeyLogin,
+    loadPasskeyLoginOptions,
+    completePasskeyLogin,
     registerNewPasskey,
     getAuthorizationContext,
     buildLoginFlowRequest,
