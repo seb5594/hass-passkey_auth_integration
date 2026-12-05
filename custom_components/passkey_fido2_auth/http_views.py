@@ -135,7 +135,9 @@ class PasskeyAndroidAssetLinksView(HomeAssistantView):
                     "namespace": "android_app",
                     "package_name": package_name,
                     "sha256_cert_fingerprints": (
-                        fingerprints if package_name.endswith(".minimal") else fingerprints[:1]
+                        fingerprints
+                        if package_name.endswith(".minimal")
+                        else fingerprints[:1]
                     ),
                 },
             }
@@ -252,8 +254,11 @@ class PasskeyCredentialsListView(HomeAssistantView):
     name = "api:passkey_fido2_auth:credentials"
     requires_auth = True
 
-    def __init__(self, repository: CredentialRepository) -> None:
+    def __init__(
+        self, repository: CredentialRepository, mfa_module: Any | None = None
+    ) -> None:
         self._repo = repository
+        self._mfa_module = mfa_module
 
     async def get(self, request: web.Request) -> web.Response:
         user = request["hass_user"]
@@ -271,7 +276,21 @@ class PasskeyCredentialsListView(HomeAssistantView):
         user = request["hass_user"]
         body: dict[str, Any] = await request.json()
         credential_id = str(body.get("credential_id", ""))
-        removed = await self._repo.async_remove(credential_id, user_id=user.id)
+        if self._mfa_module is not None:
+            result = await self._mfa_module.async_remove_credential(
+                credential_id, user_id=user.id
+            )
+            if result == "protected":
+                return web.json_response(
+                    {
+                        "error": "last_passkey_required_for_mfa",
+                        "message": "Disable Passkey / WebAuthn MFA or register another passkey before removing this one.",
+                    },
+                    status=409,
+                )
+            removed = result == "removed"
+        else:
+            removed = await self._repo.async_remove(credential_id, user_id=user.id)
         if not removed:
             return web.json_response({"error": "Credential not found"}, status=404)
         return web.json_response({"status": "deleted"})

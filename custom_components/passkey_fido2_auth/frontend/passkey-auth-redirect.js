@@ -326,6 +326,210 @@
     }
   }
 
+  function isPasskeyMfaStep(flow) {
+    const step = flow?.step;
+    return (
+      step?.type === "form" &&
+      step.step_id === "mfa" &&
+      step.description_placeholders?.mfa_module_id === DOMAIN
+    );
+  }
+
+  function mfaButtonLabel() {
+    for (const locale of localeCandidates()) {
+      const label = translations[locale]?.mfa_action
+        || translations[locale]?.login_action;
+      if (label) return label;
+    }
+    return String(navigator.language || "en").toLowerCase().startsWith("de")
+      ? "Mit Passkey bestätigen"
+      : "Verify with a passkey";
+  }
+
+  function mfaErrorText() {
+    for (const locale of localeCandidates()) {
+      const message = translations[locale]?.mfa_error
+        || translations[locale]?.login_invalid;
+      if (message) return message;
+    }
+    return String(navigator.language || "en").toLowerCase().startsWith("de")
+      ? "Der Passkey wurde nicht bestätigt. Versuche es erneut oder nutze eine andere MFA-Methode."
+      : "The passkey was not accepted. Try again or use another MFA method.";
+  }
+
+  async function submitPasskeyMfa(flow, button, feedback) {
+    if (busy) return;
+    busy = true;
+    button.disabled = true;
+    feedback.textContent = "";
+    void loadTranslations();
+
+    try {
+      if (
+        !window.isSecureContext ||
+        typeof window.PublicKeyCredential === "undefined" ||
+        typeof navigator.credentials?.get !== "function"
+      ) {
+        throw new Error("login_unsupported");
+      }
+
+      const step = flow.step;
+      if (!isPasskeyMfaStep(flow) || !step.flow_id) {
+        throw new Error("mfa_flow_unavailable");
+      }
+
+      const options = await auth.loadPasskeyLoginOptions(setStatus);
+      const assertion = await auth.completePasskeyLogin(options, setStatus);
+      setStatus("login_submitting");
+
+      const response = await fetch(
+        `/auth/login_flow/${encodeURIComponent(step.flow_id)}`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            client_id: flow.clientId,
+            passkey_response: JSON.stringify({
+              challenge_id: assertion.challenge_id,
+              assertion: JSON.parse(assertion.assertion),
+            }),
+          }),
+        },
+      );
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "mfa_verification_failed");
+
+      if (result.type === "create_entry" && result.result) {
+        const context = auth.getAuthorizationContext(
+          window.location.search,
+          window.location.origin,
+        );
+        const storeToken = typeof flow._storeToken === "boolean"
+          ? flow._storeToken
+          : context.storeToken;
+        const callbackUrl = auth.buildCallbackUrl(
+          flow.redirectUri || context.redirectUri,
+          result.result,
+          flow.oauth2State ?? context.state,
+          storeToken,
+        );
+        clearLoadingOverlay();
+        window.location.replace(callbackUrl);
+        return;
+      }
+
+      if (result.type === "form") {
+        // Keep Home Assistant's built-in MFA flow active so its error and retry
+        // state remain authoritative after an invalid or mismatched passkey.
+        flow.step = result;
+        return;
+      }
+      if (result.type === "abort") {
+        flow.step = result;
+        return;
+      }
+      throw new Error("mfa_verification_failed");
+    } catch (error) {
+      clearLoadingOverlay();
+      if (!(["NotAllowedError", "AbortError"].includes(error?.name))) {
+        feedback.textContent = mfaErrorText();
+      }
+    } finally {
+      busy = false;
+      button.disabled = false;
+      updateNativeMfaUi();
+    }
+  }
+
+  function updateNativeMfaUi() {
+    const flow = document.querySelector("ha-authorize ha-auth-flow");
+    // ha-auth-flow uses createRenderRoot() { return this }, so Core's form is
+    // rendered in the element itself rather than in a shadow root.
+    const root = flow?.shadowRoot || flow;
+    if (!root) return;
+
+    const action = root.querySelector(".action");
+    const form = root.querySelector("ha-auth-form");
+    if (!action || !form) return;
+
+    const step = flow.step;
+    const button = action.querySelector("#ha-passkey-mfa-action");
+    const feedback = action.querySelector("#ha-passkey-mfa-feedback");
+    const nativeSubmit = action.querySelector("ha-button:not(#ha-passkey-mfa-action)");
+    if (!isPasskeyMfaStep(flow)) {
+      form.style.display = "";
+      if (nativeSubmit) nativeSubmit.style.display = "";
+      button?.remove();
+      feedback?.remove();
+      return;
+    }
+
+    // Core's native MFA form only supports text and selector inputs. WebAuthn
+    // needs a browser credential prompt, so replace that form with a native HA
+    // button while submitting the assertion to this same Core flow.
+    form.style.display = "none";
+    if (nativeSubmit) nativeSubmit.style.display = "none";
+
+    const passkeyButton = button || document.createElement("ha-button");
+    passkeyButton.id = "ha-passkey-mfa-action";
+    passkeyButton.setAttribute("appearance", "filled");
+    passkeyButton.textContent = mfaButtonLabel();
+    if (!button) {
+      passkeyButton.addEventListener("click", () => {
+        const currentFeedback = action.querySelector("#ha-passkey-mfa-feedback");
+        if (currentFeedback) {
+          return submitPasskeyMfa(flow, passkeyButton, currentFeedback);
+        }
+      });
+      action.append(passkeyButton);
+    }
+
+    const errorMessage = feedback || document.createElement("p");
+    errorMessage.id = "ha-passkey-mfa-feedback";
+    errorMessage.setAttribute("role", "status");
+    errorMessage.style.cssText =
+      "margin:12px 0 0;color:var(--error-color,#db4437);text-align:center";
+    if (step.errors && Object.keys(step.errors).length > 0) {
+      errorMessage.textContent = mfaErrorText();
+    }
+    if (!feedback) action.append(errorMessage);
+  }
+
+  function observeNativeMfaUi() {
+    if (typeof MutationObserver !== "function" || !document.documentElement) {
+      return;
+    }
+
+    let observedFlow = null;
+    let flowObserver = null;
+
+    const attach = () => {
+      const flow = document.querySelector("ha-authorize ha-auth-flow");
+      if (!flow || flow === observedFlow) {
+        updateNativeMfaUi();
+        return;
+      }
+      observedFlow = flow;
+      flowObserver?.disconnect();
+      flowObserver = new MutationObserver(updateNativeMfaUi);
+      flowObserver.observe(flow.shadowRoot || flow, {
+        childList: true,
+        subtree: true,
+      });
+      updateNativeMfaUi();
+    };
+
+    new MutationObserver(attach).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+    attach();
+    void loadTranslations().then(updateNativeMfaUi);
+  }
+
+  observeNativeMfaUi();
+
   document.addEventListener(
     "pick-auth-provider",
     (event) => {

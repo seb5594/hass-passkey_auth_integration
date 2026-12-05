@@ -21,7 +21,7 @@
 
 > **Stable release: `2026.12.05.1`**
 
-> **Beta pre-release: `2026.12.05.2b29`. The proven stable release remains `2026.12.05.1`; this build is for testing.**
+> **Pre-release: `2026.12.05.2.dev31`. The stable release remains `2026.12.05.1`; this build is for testing.**
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
@@ -63,7 +63,7 @@ For a manual install, copy `custom_components/passkey_fido2_auth` into the Home 
 
 Sign in to the Home Assistant Companion App and open **Passkeys** from the sidebar. Give the key a recognizable name and tap **Add a passkey**. When the browser asks where to save it, choose Bitwarden, the device's built-in passkey manager, or a security key. Bitwarden documents its supported platforms and setup in [Autofill Passkeys](https://bitwarden.com/help/storing-passkeys/).
 
-The **Passkeys** panel shows only passkeys for the currently signed-in Home Assistant user. You can remove a key from the same screen. Home Assistant does not currently provide a supported API for integrations to add custom sections to **Profile → Security**, so the integration manages passkeys through this dedicated panel.
+The **Passkeys** panel shows only passkeys for the currently signed-in Home Assistant user. You can remove a key from the same screen. Home Assistant does not provide a public integration API for passkey management inside **Profile → Security**, so passkeys are managed through this panel; the optional MFA method appears separately in the native security settings.
 
 The panel, sign-in page, and setup flow include complete messages for all 65 locale codes currently listed by Home Assistant Core. Newly added translations were machine-generated and should be reviewed by native speakers.
 
@@ -82,6 +82,21 @@ Save that URL as a bookmark on each device. The page keeps its explicit **Contin
 If an app starts the normal OAuth flow at `/auth/authorize?…`, replace only `/auth/authorize` with `/auth/passkey_fido2_auth` and keep the entire query string. The passkey page preserves `client_id`, `redirect_uri`, `state`, and PKCE parameters, then returns to the original callback after authentication. The Companion App must support WebAuthn in its embedded WebView to show the system passkey prompt there.
 
 WebAuthn requires a secure context. If your browser or the Android Companion App's embedded WebView reports WebAuthn as unavailable, open the same URL in an up-to-date system browser such as Chrome or Safari.
+
+## Use a passkey as a second factor (MFA)
+
+To require a passkey in addition to the password, enable Passkey / WebAuthn as an MFA method for Home Assistant's built-in password provider. This feature has been checked against Home Assistant Core 2026.12.0. Older Core versions may hide it when their private MFA manager differs. The passwordless Passkey provider remains a separate option.
+
+1. Sign in with your username and password, then register at least one passkey in the **Passkeys** sidebar panel.
+2. Open **Profile → Security → Multi-factor authentication**.
+3. Enable **Passkey / WebAuthn**. Home Assistant checks that your account already has a registered passkey.
+4. Sign out and sign in again. After the password step, Home Assistant's MFA flow prompts for the passkey. If you enabled multiple MFA methods, choose **Passkey / WebAuthn**.
+
+The passkey prompt starts on Home Assistant's authorization page. Cancelling leaves the same login flow open so you can retry or choose another enabled MFA method. The separate passwordless **Passkey** provider remains available as well.
+
+**Core integration detail:** Home Assistant Core 2026.12.0 loads MFA modules only from `homeassistant.auth.mfa_modules.<type>` and has no public registration API for custom integrations. The integration therefore adds its module to Core's existing private MFA-manager mapping and adds the browser passkey control to `/auth/authorize`. The relevant Core code is [`mfa_modules`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/mfa_modules/__init__.py) and [`MfaLoginFlow`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/providers/__init__.py). This adapter is guarded against Core changes, but it relies on a private interface; on unsupported Core versions the separate passwordless passkey provider remains available while the MFA option is omitted.
+
+Disable Passkey MFA for every user in **Profile → Security** before removing the integration or reloading its configuration. While MFA is active, the integration also prevents removal of that user's last registered passkey. Keep another MFA method, such as TOTP, and an active recovery session in case a passkey is lost.
 
 ## Services
 
@@ -107,6 +122,7 @@ This repository follows the [`seb5594/hass-workflows`](https://github.com/seb559
 
 - `.github/tests/` contains the fast unit and repository-contract suite.
 - `.github/ha_tests/` contains tests booted against a real Home Assistant core.
+- `.github/tests_support/` contains shared reporting and test helpers for both suites.
 - `.github/workflows/compat.yml` tests the latest stable Core release in every available month across a rolling five-year window. On the default branch, it then probes older months one at a time until the first failing release and updates the verified minimum.
 - `.github/workflows/ci.yml` delegates linting, HACS checks, packaging, releases, and README badge refresh to the shared workflow engine.
 

@@ -25,6 +25,7 @@ PANEL_URL_PATH = "passkey-fido2-auth"
 PANEL_NAME = "ha-passkey-fido2-auth-panel"
 
 DATA_PROVIDER = "auth_provider"
+DATA_MFA_MODULE = "mfa_module"
 DATA_REPOSITORY = "credential_repository"
 DATA_WEBAUTHN = "webauthn_service"
 DATA_STATIC_REGISTERED = "static_registered"

@@ -8,7 +8,7 @@
 
 > **Stabile Veröffentlichung: `2026.12.05.1`**
 
-> **Beta-Vorabversion: `2026.12.05.2b29`. Die bewährte stabile Version bleibt `2026.12.05.1`; dieser Build ist zum Testen.**
+> **Vorabversion: `2026.12.05.2.dev31`. Die stabile Version bleibt `2026.12.05.1`; dieser Build ist zum Testen.**
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -50,7 +50,7 @@ Für eine manuelle Installation kopierst du `custom_components/passkey_fido2_aut
 
 Melde dich in der Home-Assistant-Companion-App an und öffne in der Seitenleiste **Passkeys**. Gib dem Schlüssel einen leicht erkennbaren Namen und tippe auf **Passkey hinzufügen**. Wenn der Browser fragt, wo der Passkey gespeichert werden soll, wähle Bitwarden, den integrierten Passkey-Manager deines Geräts oder einen Sicherheitsschlüssel. Bitwarden beschreibt unterstützte Plattformen und die Einrichtung in der Anleitung [Passkeys speichern und automatisch ausfüllen](https://bitwarden.com/help/storing-passkeys/).
 
-Das Seitenleisten-Panel **Passkeys** zeigt nur Passkeys des aktuell angemeldeten Home-Assistant-Benutzers. Du kannst Einträge dort auch entfernen. Home Assistant bietet Integrationen derzeit keine unterstützte Schnittstelle, um eigene Bereiche zu **Profil → Sicherheit** hinzuzufügen. Deshalb verwaltet dieses Panel die Passkeys.
+Das Seitenleisten-Panel **Passkeys** zeigt nur Passkeys des aktuell angemeldeten Home-Assistant-Benutzers. Du kannst Einträge dort auch entfernen. Home Assistant stellt keine öffentliche Integrations-API bereit, um Passkey-Verwaltung in **Profil → Sicherheit** einzubauen. Passkeys werden deshalb in diesem Panel verwaltet; die optionale MFA-Anmeldung erscheint separat in den nativen Sicherheitseinstellungen.
 
 Das Panel, die Anmeldeseite und der Einrichtungsdialog enthalten vollständige Texte für alle 65 Sprachcodes, die Home Assistant Core derzeit aufführt. Die neu ergänzten Übersetzungen wurden maschinell erstellt und sollten von Muttersprachlern geprüft werden.
 
@@ -69,6 +69,21 @@ Speichere diese Adresse auf jedem Gerät als Lesezeichen. Die Seite behält ihre
 Wenn eine App den normalen OAuth-Ablauf unter `/auth/authorize?…` startet, ersetze nur `/auth/authorize` durch `/auth/passkey_fido2_auth` und behalte die gesamte Query-Zeichenfolge bei. Die Passkey-Seite erhält `client_id`, `redirect_uri`, `state` und PKCE und kehrt nach der Anmeldung zum ursprünglichen Callback zurück. Für die Systemabfrage in der Companion App muss deren eingebettetes WebView WebAuthn unterstützen.
 
 WebAuthn benötigt einen sicheren Kontext. Wenn dein Browser oder das eingebettete WebView der Android-Companion-App WebAuthn als nicht verfügbar meldet, öffne dieselbe Adresse in einem aktuellen Systembrowser wie Chrome oder Safari.
+
+## Passkey als zweite Anmeldestufe (MFA)
+
+Wenn du zusätzlich zum Passwort eine zweite Anmeldestufe möchtest, kannst du Passkey-WebAuthn als MFA für den eingebauten Home-Assistant-Passwortanbieter aktivieren. Diese Funktion wurde mit Home Assistant Core 2026.12.0 geprüft. Ältere Core-Versionen zeigen sie möglicherweise nicht an, wenn sich deren privater MFA-Manager unterscheidet. Der passwortlose Passkey-Anbieter bleibt eine separate Option.
+
+1. Melde dich mit Benutzername und Passwort an und registriere zuerst mindestens einen Passkey im Seitenleisten-Panel **Passkeys**.
+2. Öffne **Profil → Sicherheit → Multi-Faktor-Authentifizierung**.
+3. Aktiviere **Passkey / WebAuthn**. Home Assistant prüft dabei, dass für dein Konto bereits ein Passkey registriert ist.
+4. Melde dich ab und wieder an. Nach dem Passwort fragt Home Assistants MFA-Ablauf nach dem Passkey. Wenn du mehrere MFA-Methoden aktiviert hast, wähle **Passkey / WebAuthn**.
+
+Der Passkey-Dialog startet direkt auf Home Assistants Autorisierungsseite. Beim Abbrechen bleibt diese Anmeldung geöffnet; du kannst den Passkey erneut versuchen oder eine andere aktivierte MFA-Methode auswählen. Der separate passwortlose **Passkey**-Anbieter bleibt zusätzlich verfügbar.
+
+**Technischer Hinweis:** Home Assistant Core 2026.12.0 lädt MFA-Module ausschließlich über `homeassistant.auth.mfa_modules.<typ>` und bietet benutzerdefinierten Integrationen dafür keine öffentliche Registrierungs-API. Die Integration hängt ihr Modul daher zur Laufzeit über den vorhandenen internen MFA-Manager ein und ergänzt den nativen MFA-Dialog auf `/auth/authorize`. Die relevanten Core-Stellen sind [`mfa_modules`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/mfa_modules/__init__.py) und [`MfaLoginFlow`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/providers/__init__.py). Diese Anbindung ist gegen Core-Änderungen abgesichert, bleibt aber eine private Schnittstelle; auf nicht unterstützten Core-Versionen bleibt der separate passwortlose Passkey-Anbieter nutzbar, während die MFA-Option nicht erscheint.
+
+Aktive Passkey-MFA muss in **Profil → Sicherheit** für alle Benutzer deaktiviert werden, bevor du die Integration entfernst oder ihre Konfiguration neu lädst. Solange MFA aktiv ist, verhindert die Integration auch das Entfernen des letzten registrierten Passkeys dieses Benutzers. Halte mindestens eine weitere MFA-Methode, zum Beispiel TOTP, und einen angemeldeten Wiederherstellungszugang bereit, falls ein Passkey verloren geht.
 
 ## Dienste
 
@@ -94,6 +109,7 @@ Dieses Repository folgt dem Integrationsschema von [`seb5594/hass-workflows`](ht
 
 - `.github/tests/` enthält schnelle Unit- und Repository-Vertragstests.
 - `.github/ha_tests/` enthält Tests mit einem echten Home-Assistant-Core.
+- `.github/tests_support/` enthält gemeinsame Mess- und Testhilfen beider Test-Suiten.
 - `.github/workflows/compat.yml` prüft den jeweils neuesten stabilen Core-Release jedes verfügbaren Monats in einem gleitenden Fünfjahreszeitraum. Auf dem Standard-Branch testet der Workflow anschließend ältere Monate einzeln bis zum ersten fehlgeschlagenen Release und aktualisiert die verifizierte Mindestversion.
 - `.github/workflows/ci.yml` delegiert Linting, HACS-Prüfungen, Paketbau, Releases und die Aktualisierung der README-Badges an die gemeinsame Workflow-Engine.
 

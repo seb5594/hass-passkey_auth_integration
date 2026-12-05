@@ -33,7 +33,7 @@ const ENGLISH = {
   confirm: "Remove passkey",
   cancel: "Keep it",
   delete_success: "Passkey removed.",
-  delete_error: "Could not remove this passkey. Refresh the list and try again.",
+  delete_error: "Could not remove this passkey. If Passkey MFA is enabled, disable it or add another passkey first.",
   session_error: "Your Home Assistant session is not ready. Sign in again and reopen this page.",
   support: "Passkey support provided by seb5594",
 };

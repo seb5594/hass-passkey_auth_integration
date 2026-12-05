@@ -18,23 +18,48 @@ const bridgeSource = readFileSync(
   "utf8",
 );
 
-function loadBridge(path, href, fetch) {
+function loadBridge(path, href, fetch, setupNativeFlow = null) {
   const listeners = new Map();
   const elements = [];
+  function findDescendant(element, selector) {
+    for (const child of element.children) {
+      const matches = selector.startsWith("#")
+        ? child.id === selector.slice(1)
+        : selector === ".action"
+          ? child.className === "action"
+          : selector === "ha-auth-form"
+            ? child.tagName === "HA-AUTH-FORM"
+            : selector === "ha-button:not(#ha-passkey-mfa-action)"
+              ? child.tagName === "HA-BUTTON" && child.id !== "ha-passkey-mfa-action"
+              : false;
+      if (matches) return child;
+      const nested = findDescendant(child, selector);
+      if (nested) return nested;
+    }
+    return null;
+  }
   function createElement(tagName) {
     const element = {
       tagName: String(tagName).toUpperCase(),
       id: "",
+      className: "",
       style: {},
       attributes: {},
       children: [],
       parent: null,
+      eventListeners: new Map(),
       textContent: "",
       append(...children) {
         for (const child of children) {
           child.parent = this;
           this.children.push(child);
         }
+      },
+      querySelector(selector) {
+        return findDescendant(this, selector);
+      },
+      addEventListener(name, callback) {
+        this.eventListeners.set(name, callback);
       },
       remove() {
         if (!this.parent) return;
@@ -66,6 +91,9 @@ function loadBridge(path, href, fetch) {
   };
   const body = createElement("body");
   const head = createElement("head");
+  const nativeFlow = setupNativeFlow
+    ? setupNativeFlow({ createElement })
+    : null;
   const document = {
     body,
     head,
@@ -75,6 +103,9 @@ function loadBridge(path, href, fetch) {
     },
     getElementById(id) {
       return elements.find((element) => element.id === id && element.parent) || null;
+    },
+    querySelector(selector) {
+      return selector === "ha-authorize ha-auth-flow" ? nativeFlow : null;
     },
     createElement(tagName) {
       return createElement(tagName);
@@ -120,11 +151,18 @@ function loadBridge(path, href, fetch) {
     atob,
     btoa,
     encodeURIComponent,
+    MutationObserver: class MutationObserver {
+      constructor(callback) {
+        this.callback = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
   };
 
   vm.runInNewContext(helperSource, context);
   vm.runInNewContext(bridgeSource, context);
-  return { window, location, listeners, document, navigator };
+  return { window, location, listeners, document, navigator, nativeFlow };
 }
 
 function jsonResponse(body, ok = true) {
@@ -369,4 +407,112 @@ test("installs the provider event handler only once", () => {
   });
 
   assert.equal(bridge.listeners.size, 1);
+});
+
+function setupCoreMfaFlow({ createElement }) {
+  const flow = createElement("ha-auth-flow");
+  flow.clientId = "https://ha.example/";
+  flow.redirectUri = "https://ha.example/?auth_callback=1&source=mobile";
+  flow.oauth2State = "encoded-state+/=";
+  flow._storeToken = true;
+  flow.step = {
+    type: "form",
+    step_id: "mfa",
+    flow_id: "mfa-flow-1",
+    description_placeholders: { mfa_module_id: "passkey_fido2_auth" },
+    data_schema: [],
+  };
+
+  const form = createElement("ha-auth-form");
+  const action = createElement("div");
+  action.className = "action";
+  const next = createElement("ha-button");
+  next.id = "native-next";
+  action.append(next);
+  flow.append(form, action);
+  return flow;
+}
+
+test("renders a native passkey action in Core's light-DOM MFA flow", async () => {
+  const requestBodies = [];
+  const fetch = async (url, init = {}) => {
+    if (url.endsWith("passkey-panel-translations.json")) {
+      return jsonResponse({ en: { mfa_action: "Verify with a passkey" } });
+    }
+    if (url === "/api/passkey_fido2_auth/login/options") {
+      return jsonResponse({
+        challenge_id: "mfa-challenge-1",
+        publicKey: { challenge: "AQID", allowCredentials: [] },
+      });
+    }
+    if (url === "/auth/login_flow/mfa-flow-1") {
+      requestBodies.push(JSON.parse(init.body));
+      return jsonResponse({ type: "create_entry", result: "mfa-auth-code" });
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  };
+  const bridge = loadBridge(
+    "/auth/authorize",
+    authorizationUrl(),
+    fetch,
+    setupCoreMfaFlow,
+  );
+  const flow = bridge.nativeFlow;
+  const action = flow.querySelector(".action");
+  const form = flow.querySelector("ha-auth-form");
+  const next = action.querySelector("ha-button:not(#ha-passkey-mfa-action)");
+  const button = action.querySelector("#ha-passkey-mfa-action");
+
+  assert.ok(button);
+  assert.equal(button.textContent, "Verify with a passkey");
+  assert.equal(form.style.display, "none");
+  assert.equal(next.style.display, "none");
+
+  await button.eventListeners.get("click")();
+
+  assert.equal(requestBodies.length, 1);
+  assert.equal(requestBodies[0].client_id, "https://ha.example/");
+  const passkeyResponse = JSON.parse(requestBodies[0].passkey_response);
+  assert.equal(passkeyResponse.challenge_id, "mfa-challenge-1");
+  assert.equal(passkeyResponse.assertion.id, "credential-id");
+  const callback = new URL(bridge.location.replaced);
+  assert.equal(callback.searchParams.get("code"), "mfa-auth-code");
+  assert.equal(callback.searchParams.get("state"), "encoded-state+/=");
+  assert.equal(callback.searchParams.get("storeToken"), "true");
+});
+
+test("keeps the native MFA screen available when WebAuthn is cancelled", async () => {
+  const fetch = async (url) => {
+    if (url.endsWith("passkey-panel-translations.json")) {
+      return jsonResponse({ en: { mfa_action: "Verify with a passkey" } });
+    }
+    if (url === "/api/passkey_fido2_auth/login/options") {
+      return jsonResponse({
+        challenge_id: "mfa-challenge-2",
+        publicKey: { challenge: "AQID", allowCredentials: [] },
+      });
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  };
+  const bridge = loadBridge(
+    "/auth/authorize",
+    authorizationUrl(),
+    fetch,
+    setupCoreMfaFlow,
+  );
+  bridge.navigator.credentials.get = async () => {
+    const error = new Error("Prompt cancelled");
+    error.name = "NotAllowedError";
+    throw error;
+  };
+  const action = bridge.nativeFlow.querySelector(".action");
+  const button = action.querySelector("#ha-passkey-mfa-action");
+
+  await button.eventListeners.get("click")();
+
+  assert.equal(bridge.nativeFlow.step.step_id, "mfa");
+  assert.ok(action.querySelector("#ha-passkey-mfa-action"));
+  assert.equal(action.querySelector("ha-button:not(#ha-passkey-mfa-action)").style.display, "none");
+  assert.equal(bridge.document.getElementById("ha-passkey-auth-overlay"), null);
+  assert.equal(bridge.location.replaced, null);
 });

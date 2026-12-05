@@ -36,11 +36,7 @@ def _inject_authorize_script(
         f'<script src="{helper_url}" data-passkey-fido2-auth-helper></script>\n'
         f'<script src="{script_url}" {marker}></script>\n'
     )
-    return (
-        html_document[:closing_body]
-        + scripts
-        + html_document[closing_body:]
-    )
+    return html_document[:closing_body] + scripts + html_document[closing_body:]
 
 
 async def _async_register_static_frontend(
@@ -273,10 +269,82 @@ def _unregister_dynamic_auth_provider(hass: HomeAssistant) -> None:
     providers.pop((PROVIDER_TYPE, None), None)
 
 
+def _register_dynamic_mfa_module(
+    hass: HomeAssistant,
+    repository: CredentialRepository,
+    auth_provider: PasskeyAuthProvider,
+) -> Any | None:
+    """Expose the WebAuthn module through Core's native MFA manager.
+
+    Home Assistant currently builds MFA modules from a fixed ``homeassistant.auth``
+    import path and has no custom-integration registration API. Like the provider
+    bridge above, this guarded adapter uses the manager's existing module mapping.
+    """
+    from .const import DOMAIN
+
+    modules = getattr(hass.auth, "_mfa_modules", None)
+    if not isinstance(modules, dict):
+        _LOGGER.warning(
+            "This Home Assistant Core version does not expose the MFA manager; "
+            "native passkey MFA is unavailable"
+        )
+        return None
+
+    existing = modules.get(DOMAIN)
+    try:
+        from .mfa_provider import PasskeyMfaAuthModule
+    except (ImportError, AttributeError, TypeError):
+        _LOGGER.warning(
+            "This Home Assistant Core version does not provide the native MFA "
+            "module API; passwordless passkey login remains available",
+            exc_info=True,
+        )
+        return None
+
+    if existing is not None:
+        if isinstance(existing, PasskeyMfaAuthModule):
+            return existing
+        _LOGGER.error(
+            "Cannot register passkey MFA because module ID %s is already in use",
+            DOMAIN,
+        )
+        return None
+
+    try:
+        module = PasskeyMfaAuthModule(
+            hass,
+            {"type": DOMAIN, "name": "Passkey / WebAuthn"},
+            repository,
+            auth_provider,
+        )
+    except Exception:
+        _LOGGER.warning(
+            "This Home Assistant Core version cannot initialize native passkey "
+            "MFA; passwordless passkey login remains available",
+            exc_info=True,
+        )
+        return None
+    modules[DOMAIN] = module
+    _LOGGER.info("Registered native Home Assistant Passkey / WebAuthn MFA module")
+    return module
+
+
+def _unregister_dynamic_mfa_module(hass: HomeAssistant) -> None:
+    """Remove only the MFA module instance owned by this integration."""
+    from .const import DATA_MFA_MODULE, DOMAIN
+
+    domain_data = hass.data.get(DOMAIN, {})
+    module = domain_data.pop(DATA_MFA_MODULE, None)
+    modules = getattr(hass.auth, "_mfa_modules", None)
+    if isinstance(modules, dict) and modules.get(DOMAIN) is module:
+        modules.pop(DOMAIN, None)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Passkey / WebAuthn Auth Provider from a ConfigEntry."""
     import voluptuous as vol
     from homeassistant.components import panel_custom
+    from homeassistant.exceptions import HomeAssistantError
     from homeassistant.helpers import config_validation as cv
 
     try:
@@ -290,6 +358,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         CONF_REQUIRE_USER_VERIFICATION,
         CONF_RP_ID,
         CONF_RP_NAME,
+        DATA_MFA_MODULE,
         DATA_PROVIDER,
         DATA_REPOSITORY,
         DATA_STATIC_REGISTERED,
@@ -302,11 +371,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         STATIC_BASE_URL,
     )
     from .http_views import (
-        PasskeyCredentialsListView,
         PasskeyAndroidAssetLinksView,
+        PasskeyCredentialsListView,
         PasskeyFrontendAssetView,
-        PasskeyLoginPageView,
         PasskeyLoginOptionsView,
+        PasskeyLoginPageView,
         PasskeyRegisterOptionsView,
         PasskeyRegisterVerifyView,
     )
@@ -334,6 +403,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     provider = _register_dynamic_auth_provider(hass, repository, webauthn_service)
+    domain_data[DATA_MFA_MODULE] = _register_dynamic_mfa_module(
+        hass, repository, provider
+    )
     domain_data[DATA_REPOSITORY] = repository
     domain_data[DATA_WEBAUTHN] = webauthn_service
     domain_data[DATA_PROVIDER] = provider
@@ -370,7 +442,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.http.register_view(
             PasskeyRegisterVerifyView(hass, webauthn_service, repository)
         )
-        hass.http.register_view(PasskeyCredentialsListView(repository))
+        hass.http.register_view(
+            PasskeyCredentialsListView(repository, domain_data.get(DATA_MFA_MODULE))
+        )
         domain_data[DATA_VIEWS_REGISTERED] = True
 
     await panel_custom.async_register_panel(
@@ -393,7 +467,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         }
 
     async def handle_revoke_credential(call: ServiceCall) -> None:
-        await repository.async_remove(call.data["credential_id"])
+        mfa_module = domain_data.get(DATA_MFA_MODULE)
+        if mfa_module is None:
+            await repository.async_remove(call.data["credential_id"])
+            return
+
+        result = await mfa_module.async_remove_credential(call.data["credential_id"])
+        if result == "protected":
+            raise HomeAssistantError(
+                "Disable Passkey / WebAuthn MFA or register another passkey before revoking this one."
+            )
 
     if SupportsResponse is not None and not hass.services.has_service(
         DOMAIN, "list_credentials"
@@ -426,9 +509,19 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload Passkey / WebAuthn Auth Provider cleanly."""
     from homeassistant.components import frontend
 
-    from .const import DOMAIN, PANEL_URL_PATH
+    from .const import DATA_MFA_MODULE, DOMAIN, PANEL_URL_PATH
+
+    domain_data = hass.data.get(DOMAIN, {})
+    mfa_module = domain_data.get(DATA_MFA_MODULE)
+    if mfa_module is not None and await mfa_module.async_has_enabled_users():
+        _LOGGER.error(
+            "Passkey integration cannot be unloaded while users have Passkey MFA "
+            "enabled. Disable it in each user profile's Security settings first."
+        )
+        return False
 
     _restore_authorize_route(hass)
+    _unregister_dynamic_mfa_module(hass)
     _unregister_dynamic_auth_provider(hass)
     frontend.async_remove_panel(hass, PANEL_URL_PATH)
     hass.services.async_remove(DOMAIN, "list_credentials")

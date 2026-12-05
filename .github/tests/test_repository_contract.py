@@ -9,9 +9,72 @@ from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPONENT = ROOT / "custom_components" / "passkey_fido2_auth"
-HOME_ASSISTANT_CORE_LOCALES = set(
-    "af ar bg bn bs ca cs cy da de el en en-GB eo es es-419 et eu fa fi fr fy ga gl gsw he hi hr hu hy id is it ja ka ko lb lt lv mk ml nb nl nn pl pt pt-BR ro ru sk sl sq sr sr-Latn sv ta te th tr uk ur vi zh-Hans zh-Hant".split()
-)
+HOME_ASSISTANT_CORE_LOCALES = {
+    "af",
+    "ar",
+    "bg",
+    "bn",
+    "bs",
+    "ca",
+    "cs",
+    "cy",
+    "da",
+    "de",
+    "el",
+    "en",
+    "en-GB",
+    "eo",
+    "es",
+    "es-419",
+    "et",
+    "eu",
+    "fa",
+    "fi",
+    "fr",
+    "fy",
+    "ga",
+    "gl",
+    "gsw",
+    "he",
+    "hi",
+    "hr",
+    "hu",
+    "hy",
+    "id",
+    "is",
+    "it",
+    "ja",
+    "ka",
+    "ko",
+    "lb",
+    "lt",
+    "lv",
+    "mk",
+    "ml",
+    "nb",
+    "nl",
+    "nn",
+    "pl",
+    "pt",
+    "pt-BR",
+    "ro",
+    "ru",
+    "sk",
+    "sl",
+    "sq",
+    "sr",
+    "sr-Latn",
+    "sv",
+    "ta",
+    "te",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "zh-Hans",
+    "zh-Hant",
+}
 
 
 def test_strings_are_the_canonical_english_translation() -> None:
@@ -96,9 +159,7 @@ def test_companion_panel_is_registered_for_regular_users() -> None:
 
 
 def test_standalone_login_uses_the_home_assistant_auth_flow() -> None:
-    page = (COMPONENT / "frontend" / "passkey-login.html").read_text(
-        encoding="utf-8"
-    )
+    page = (COMPONENT / "frontend" / "passkey-login.html").read_text(encoding="utf-8")
     script = (COMPONENT / "frontend" / "passkey-login-page.js").read_text(
         encoding="utf-8"
     )
@@ -113,7 +174,7 @@ def test_standalone_login_uses_the_home_assistant_auth_flow() -> None:
     assert "passkey-auth-login.js" in page
     assert "navigator.credentials?.get" in script
     assert 'fetch("/auth/login_flow"' in script
-    assert 'fetch(`/auth/login_flow/${encodeURIComponent(flow.flow_id)}`' in script
+    assert "fetch(`/auth/login_flow/${encodeURIComponent(flow.flow_id)}`" in script
     helpers = (COMPONENT / "frontend" / "passkey-auth-login.js").read_text(
         encoding="utf-8"
     )
@@ -122,7 +183,7 @@ def test_standalone_login_uses_the_home_assistant_auth_flow() -> None:
     assert "buildCallbackUrl" in script
     assert 'params.get("redirect_uri") || `${origin}/?auth_callback=1`' in helpers
     assert 'target.searchParams.set("storeToken", "true")' in helpers
-    assert 'request.response_type' not in helpers
+    assert "request.response_type" not in helpers
     assert 'context.responseType !== "code"' in helpers
 
 
@@ -191,10 +252,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
         "pydantic < 2; python_version < '3.12'",
         "cbor2 < 6; python_version < '3.12'",
         "webauthn >= 2.1.0, < 3.0; python_version >= '3.12' and python_version < '3.14'",
-        (
-            "webauthn >= 2.8.0, < 4.0; "
-            "python_version >= '3.14'"
-        ),
+        ("webauthn >= 2.8.0, < 4.0; python_version >= '3.14'"),
     ]
     assert f'DOMAIN = "{COMPONENT.name}"' in constants
     assert f'PROVIDER_TYPE = "{COMPONENT.name}"' in constants
@@ -208,8 +266,8 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert "passkey-auth-redirect.js" in setup
     assert '"/auth/authorize"' in setup
     assert "webauthn>=2.1.0,<3.0" in dev_requirements
-    assert manifest["version"] == "2026.12.05.2b29"
-    assert "b29" in manifest["version"]
+    assert manifest["version"] == "2026.12.05.2.dev31"
+    assert ".dev31" in manifest["version"]
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
@@ -221,7 +279,7 @@ def test_readme_keeps_stable_release_distinct_from_dev_build() -> None:
 
     for readme in (english, german):
         assert "2026.12.05.1" in readme
-        assert "2026.12.05.2b29" in readme
+        assert "2026.12.05.2.dev31" in readme
 
 
 def test_standard_provider_selection_uses_overlay_and_keeps_direct_page() -> None:
@@ -267,3 +325,32 @@ def test_compatibility_workflow_opts_into_five_year_and_backward_probes() -> Non
 
     assert settings == {"five_year": True, "probe_backwards": True}
     assert "CFLAGS: -Wno-error=incompatible-pointer-types" in probe_job_settings
+
+
+def test_native_mfa_wiring_and_user_documentation() -> None:
+    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
+    mfa = (COMPONENT / "mfa_provider.py").read_text(encoding="utf-8")
+    bridge = (COMPONENT / "frontend" / "passkey-auth-redirect.js").read_text(
+        encoding="utf-8"
+    )
+    english = (ROOT / "README.md").read_text(encoding="utf-8")
+    german = (ROOT / "README.de.md").read_text(encoding="utf-8")
+
+    assert "_mfa_modules" in setup
+    assert "async_is_user_setup" in mfa
+    assert "hmac.compare_digest(authenticated_user_id, user_id)" in mfa
+    assert "mfa_module_id === DOMAIN" in bridge
+    assert "passkey_response: JSON.stringify" in bridge
+    assert "/auth/login_flow/${encodeURIComponent(step.flow_id)}" in bridge
+    assert "second factor (MFA)" in english
+    assert "zweite Anmeldestufe (MFA)" in german
+
+
+def test_test_helpers_live_under_github_and_trigger_compatibility_workflow() -> None:
+    assert (ROOT / ".github" / "tests_support" / "performance_reporting.py").is_file()
+    assert not (ROOT / "tests_support").exists()
+
+    workflow = (ROOT / ".github" / "workflows" / "compat.yml").read_text(
+        encoding="utf-8"
+    )
+    assert workflow.count(".github/tests_support/**") == 2
