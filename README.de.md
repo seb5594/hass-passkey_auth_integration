@@ -14,7 +14,7 @@
 
 **Dokumentation:** [Deutsch](README.de.md) · [English](README.md)
 
-Einrichtung, Dienste, Passkey-Verwaltung und Anmeldeseite sind auf Deutsch, Englisch und in allen 64 Sprachcodes von Home Assistant Core sowie zusätzlich auf Malaiisch verfügbar (65 Sprachen insgesamt). Die ergänzten Texte wurden maschinell übersetzt und können noch sprachliche Fehler enthalten.
+Einrichtung, Dienste, Passkey-Verwaltung und Anmeldeseite sind in allen 65 Sprachcodes verfügbar, die Home Assistant Core derzeit aufführt. Die ergänzten Texte wurden maschinell übersetzt und können noch sprachliche Fehler enthalten.
 
 ## Funktionen
 
@@ -48,7 +48,7 @@ Melde dich in der Home-Assistant-Companion-App an und öffne in der Seitenleiste
 
 Das Seitenleisten-Panel **Passkeys** zeigt nur Passkeys des aktuell angemeldeten Home-Assistant-Benutzers. Du kannst Einträge dort auch entfernen. Home Assistant bietet Integrationen derzeit keine unterstützte Schnittstelle, um eigene Bereiche zu **Profil → Sicherheit** hinzuzufügen. Deshalb verwaltet dieses Panel die Passkeys.
 
-Das Panel, die Anmeldeseite und der Einrichtungsdialog enthalten vollständige Texte für alle 64 Sprachcodes, die Home Assistant Core derzeit aufführt, sowie zusätzlich für Malaiisch (65 Sprachen insgesamt). Die neu ergänzten Übersetzungen wurden maschinell erstellt und sollten von Muttersprachlern geprüft werden.
+Das Panel, die Anmeldeseite und der Einrichtungsdialog enthalten vollständige Texte für alle 65 Sprachcodes, die Home Assistant Core derzeit aufführt. Die neu ergänzten Übersetzungen wurden maschinell erstellt und sollten von Muttersprachlern geprüft werden.
 
 Die Integration stellt unter `/.well-known/assetlinks.json` die Digital-Asset-Links für die Signaturzertifikate der offiziellen Android-Companion-App bereit. Zusätzlich muss die Companion App WebAuthn in ihrem eingebetteten WebView aktivieren. App-Versionen ohne diese Unterstützung benötigen weiterhin einen Systembrowser wie Chrome. WebView-Passkeys setzen voraus, dass die RP-Domain diese Datei direkt über HTTPS ausliefert.
 

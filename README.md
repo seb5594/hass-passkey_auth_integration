@@ -29,7 +29,7 @@ Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security ke
 
 **Documentation:** [Deutsch](README.de.md) · [English](README.md)
 
-Setup, service, passkey-management, and sign-in text is available in English, all 64 Home Assistant Core locale codes, and Malay as an additional language (65 locales total). Newly added translations are machine-generated and may need native-speaker review.
+Setup, service, passkey-management, and sign-in text is translated for all 65 language codes currently listed by Home Assistant Core. Newly added translations are machine-generated and may need native-speaker review.
 
 ## Features
 
@@ -63,7 +63,7 @@ Sign in to the Home Assistant Companion App and open **Passkeys** from the sideb
 
 The **Passkeys** panel shows only passkeys for the currently signed-in Home Assistant user. You can remove a key from the same screen. Home Assistant does not currently provide a supported API for integrations to add custom sections to **Profile → Security**, so the integration manages passkeys through this dedicated panel.
 
-The panel, sign-in page, and setup flow include complete messages for all 64 locale codes currently listed by Home Assistant Core, plus Malay (65 locales total). Newly added translations were machine-generated and should be reviewed by native speakers.
+The panel, sign-in page, and setup flow include complete messages for all 65 locale codes currently listed by Home Assistant Core. Newly added translations were machine-generated and should be reviewed by native speakers.
 
 The integration serves Digital Asset Links at `/.well-known/assetlinks.json` for the official Android Companion signing certificates. The Companion App must also enable WebAuthn in its embedded WebView; releases that do not support this still need a system browser such as Chrome. WebView passkeys require the RP domain to serve this file directly over HTTPS.
 
