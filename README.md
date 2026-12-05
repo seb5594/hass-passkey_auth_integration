@@ -57,25 +57,25 @@ Home Assistant setup and service labels are translated into German, Spanish, Fre
 
 For a manual install, copy `custom_components/passkey_fido2_auth` into the Home Assistant `custom_components` directory, restart Home Assistant, and add the integration from **Devices & services**.
 
-### Upgrade from `passkey_auth`
-
-The integration domain changed to `passkey_fido2_auth`. Remove the old **Passkey / WebAuthn Auth Provider** config entry, update the HACS repository, restart Home Assistant, and add **Passkey / WebAuthn Auth Provider** again. The first setup reads credentials from `.storage/passkey_auth.credentials` and copies them into `.storage/passkey_fido2_auth.credentials`; Home Assistant user IDs and registered passkeys are retained. The old config entry's settings are not migrated, so enter the RP ID, display name, and allowed origins again.
-
 ## Register a passkey in the Companion App
 
 Sign in to the Home Assistant Companion App and open **Passkeys** from the sidebar. Give the key a recognizable name and tap **Add a passkey**. Follow the system prompt, for example with Face ID, a fingerprint, your device PIN, or a security key.
 
-The list shows passkeys for the currently signed-in Home Assistant user. You can remove a key from the same screen. Password sign-in remains available as a fallback.
+The **Passkeys** panel shows only passkeys for the currently signed-in Home Assistant user. You can remove a key from the same screen. Home Assistant does not currently provide a supported API for integrations to add custom sections to **Profile → Security**, so the integration manages passkeys through this dedicated panel.
 
-The passkey prompt works only when the Companion App's embedded browser provides WebAuthn. If the panel reports that it is unavailable, open Home Assistant at the same HTTPS address in an up-to-date system browser such as Chrome or Safari. The integration cannot enable WebAuthn support that the app itself does not provide.
+The main panel and sign-in labels are available for all 65 locales currently listed by Home Assistant Core. Full panel messages are translated in German, English, Spanish, French, Italian, Dutch, Polish, and Brazilian Portuguese; detailed text in other locales falls back to English. The integration setup flow currently has translations in those eight languages.
+
+The integration serves Digital Asset Links at `/.well-known/assetlinks.json` for the official Android Companion signing certificates. The Companion App must also enable WebAuthn in its embedded WebView; releases that do not support this still need a system browser such as Chrome. WebView passkeys require the RP domain to serve this file directly over HTTPS.
 
 ## Sign in with a passkey
 
-1. Open the Home Assistant sign-in page over the configured HTTPS origin.
-2. Select **Passkey / YubiKey (WebAuthn)** in Home Assistant's authentication-provider selector.
-3. Follow the browser's passkey prompt or confirm your security key.
+Home Assistant's standard `/auth/authorize` page does not load JavaScript registered by custom integrations. The provider can therefore appear in its list without starting a browser passkey prompt. Open the integration's dedicated sign-in page instead:
 
-**Pre-release note:** Home Assistant currently serves its `/auth/authorize` sign-in page separately and does not load integration-added frontend scripts on that page. As a result, the provider can appear in the list without starting the browser passkey prompt. Restarting Core does not fix this. Username and password sign-in remain available.
+`https://<your-home-assistant-host>/auth/passkey_fido2_auth`
+
+Save that URL as a bookmark on each device. The page starts the browser's passkey prompt and hands the successful result back to Home Assistant's normal sign-in flow. The Home Assistant password provider remains available at the regular sign-in page.
+
+WebAuthn requires a secure context. If your browser or the Android Companion App's embedded WebView reports WebAuthn as unavailable, open the same URL in an up-to-date system browser such as Chrome or Safari.
 
 ## Services
 
@@ -84,7 +84,7 @@ The passkey prompt works only when the Companion App's embedded browser provides
 | `passkey_fido2_auth.list_credentials` | Optional `user_id` | Returns public metadata for registered credentials. The response omits stored public-key material. Without a user ID, it lists credentials for all users. |
 | `passkey_fido2_auth.revoke_credential` | Required `credential_id` | Deletes the credential with this ID. |
 
-The authenticated HTTP API also provides registration options, registration verification, and the current user's credential list under `/api/passkey_fido2_auth/`. The login options endpoint is unauthenticated so the sign-in page can start a WebAuthn ceremony; it returns no options when no credentials are registered.
+The authenticated HTTP API also provides registration options, registration verification, and the current user's credential list under `/api/passkey_fido2_auth/`. The login options endpoint and dedicated sign-in page are unauthenticated so a browser can start WebAuthn before a Home Assistant session exists. The endpoint returns no options until a passkey is registered.
 
 ## Security and operational notes
 
@@ -101,7 +101,7 @@ This repository follows the [`seb5594/hass-workflows`](https://github.com/seb559
 
 - `.github/tests/` contains the fast unit and repository-contract suite.
 - `.github/ha_tests/` contains tests booted against a real Home Assistant core.
-- `.github/workflows/compat.yml` tests supported Home Assistant releases from the minimum in `hacs.json` and updates the verified minimum after successful default-branch runs.
+- `.github/workflows/compat.yml` tests the latest stable Core release in every available month across a rolling five-year window. On the default branch, it then probes older months one at a time until the first failing release and updates the verified minimum.
 - `.github/workflows/ci.yml` delegates linting, HACS checks, packaging, releases, and README badge refresh to the shared workflow engine.
 
 The Compatibility workflow runs both suites for its Home Assistant matrix. A local pytest run requires the development dependencies and the package requirements from `manifest.json`; use the shared engine's compatibility runner to test against a particular Home Assistant release.

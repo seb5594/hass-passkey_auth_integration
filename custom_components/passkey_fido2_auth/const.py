@@ -20,6 +20,7 @@ STORAGE_VERSION = 1
 
 STATIC_BASE_URL = f"/{DOMAIN}_static"
 API_BASE_PATH = f"/api/{DOMAIN}"
+LOGIN_PAGE_PATH = f"/auth/{DOMAIN}"
 PANEL_URL_PATH = "passkey-fido2-auth"
 PANEL_NAME = "ha-passkey-fido2-auth-panel"
 

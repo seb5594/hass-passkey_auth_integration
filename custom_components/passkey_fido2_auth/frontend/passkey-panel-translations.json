@@ -32,7 +32,18 @@
     "delete_success": "Passkey removed.",
     "delete_error": "Could not remove this passkey. Refresh the list and try again.",
     "session_error": "Your Home Assistant session is not ready. Sign in again and reopen this page.",
-    "support": "Passkey support provided by seb5594"
+    "support": "Passkey support provided by seb5594",
+    "login_title": "Sign in with a passkey",
+    "login_intro": "Use a passkey saved on this device or touch your registered security key.",
+    "login_action": "Continue with passkey",
+    "login_back": "Back to Home Assistant",
+    "login_starting": "Preparing passkey sign-in…",
+    "login_touch": "Follow the prompt from your device or security key.",
+    "login_submitting": "Checking your passkey…",
+    "login_invalid": "This passkey could not sign you in. Try again or use your password.",
+    "login_error": "Passkey sign-in could not be completed. Try again or use your password.",
+    "login_no_credentials": "No passkeys are registered yet. Sign in with your password first and add one from the Passkeys panel.",
+    "login_unsupported": "This browser does not support passkey sign-in here. Try a current browser over HTTPS."
   },
   "de": {
     "title": "Passkeys",
@@ -67,7 +78,11 @@
     "delete_success": "Passkey entfernt.",
     "delete_error": "Der Passkey konnte nicht entfernt werden. Aktualisiere die Liste und versuche es erneut.",
     "session_error": "Deine Home-Assistant-Sitzung ist nicht verfügbar. Melde dich erneut an und öffne diese Seite wieder.",
-    "support": "Passkey-Unterstützung von seb5594"
+    "support": "Passkey-Unterstützung von seb5594",
+    "login_title": "Mit Passkey anmelden",
+    "login_intro": "Verwende einen auf diesem Gerät gespeicherten Passkey oder berühre deinen registrierten Sicherheitsschlüssel.",
+    "login_action": "Mit Passkey fortfahren",
+    "login_back": "Zurück zu Home Assistant"
   },
   "es": {
     "title": "Passkeys",
@@ -102,7 +117,11 @@
     "delete_success": "Passkey eliminada.",
     "delete_error": "No se pudo eliminar la passkey. Actualiza la lista e inténtalo de nuevo.",
     "session_error": "La sesión de Home Assistant no está disponible. Inicia sesión de nuevo y vuelve a abrir esta página.",
-    "support": "Compatibilidad con passkeys de seb5594"
+    "support": "Compatibilidad con passkeys de seb5594",
+    "login_title": "Iniciar sesión con una clave de acceso",
+    "login_intro": "Usa una clave de acceso guardada en este dispositivo o toca tu llave de seguridad registrada.",
+    "login_action": "Continuar con una clave de acceso",
+    "login_back": "Volver a Home Assistant"
   },
   "fr": {
     "title": "Passkeys",
@@ -137,7 +156,11 @@
     "delete_success": "Passkey supprimée.",
     "delete_error": "Impossible de supprimer cette passkey. Actualisez la liste et réessayez.",
     "session_error": "Votre session Home Assistant n’est pas disponible. Reconnectez-vous et rouvrez cette page.",
-    "support": "Prise en charge des passkeys par seb5594"
+    "support": "Prise en charge des passkeys par seb5594",
+    "login_title": "Se connecter avec une passkey",
+    "login_intro": "Utilisez une passkey enregistrée sur cet appareil ou touchez votre clé de sécurité.",
+    "login_action": "Continuer avec une passkey",
+    "login_back": "Retour à Home Assistant"
   },
   "it": {
     "title": "Passkey",
@@ -172,7 +195,11 @@
     "delete_success": "Passkey rimossa.",
     "delete_error": "Impossibile rimuovere la passkey. Aggiorna l’elenco e riprova.",
     "session_error": "La sessione Home Assistant non è disponibile. Accedi di nuovo e riapri la pagina.",
-    "support": "Supporto passkey fornito da seb5594"
+    "support": "Supporto passkey fornito da seb5594",
+    "login_title": "Accedi con una passkey",
+    "login_intro": "Usa una passkey salvata su questo dispositivo o tocca la chiave di sicurezza registrata.",
+    "login_action": "Continua con una passkey",
+    "login_back": "Torna a Home Assistant"
   },
   "nl": {
     "title": "Passkeys",
@@ -207,7 +234,11 @@
     "delete_success": "Passkey verwijderd.",
     "delete_error": "Deze passkey kon niet worden verwijderd. Vernieuw de lijst en probeer het opnieuw.",
     "session_error": "Je Home Assistant-sessie is niet beschikbaar. Meld je opnieuw aan en open deze pagina opnieuw.",
-    "support": "Passkeyondersteuning door seb5594"
+    "support": "Passkeyondersteuning door seb5594",
+    "login_title": "Inloggen met een passkey",
+    "login_intro": "Gebruik een passkey die op dit apparaat is opgeslagen of raak je geregistreerde beveiligingssleutel aan.",
+    "login_action": "Doorgaan met passkey",
+    "login_back": "Terug naar Home Assistant"
   },
   "pl": {
     "title": "Klucze dostępu",
@@ -242,7 +273,11 @@
     "delete_success": "Usunięto klucz dostępu.",
     "delete_error": "Nie można usunąć klucza dostępu. Odśwież listę i spróbuj ponownie.",
     "session_error": "Sesja Home Assistant jest niedostępna. Zaloguj się ponownie i otwórz tę stronę.",
-    "support": "Obsługę kluczy dostępu zapewnia seb5594"
+    "support": "Obsługę kluczy dostępu zapewnia seb5594",
+    "login_title": "Zaloguj się kluczem dostępu",
+    "login_intro": "Użyj klucza dostępu zapisanego na tym urządzeniu lub dotknij zarejestrowanego klucza bezpieczeństwa.",
+    "login_action": "Kontynuuj za pomocą klucza",
+    "login_back": "Wróć do Home Assistant"
   },
   "pt-BR": {
     "title": "Chaves de acesso",
@@ -277,6 +312,352 @@
     "delete_success": "Chave de acesso removida.",
     "delete_error": "Não foi possível remover esta chave. Atualize a lista e tente novamente.",
     "session_error": "Sua sessão do Home Assistant não está disponível. Entre novamente e reabra esta página.",
-    "support": "Suporte a chaves de acesso fornecido por seb5594"
+    "support": "Suporte a chaves de acesso fornecido por seb5594",
+    "login_title": "Entrar com uma chave de acesso",
+    "login_intro": "Use uma chave de acesso salva neste dispositivo ou toque na sua chave de segurança registrada.",
+    "login_action": "Continuar com chave de acesso",
+    "login_back": "Voltar para o Home Assistant"
+  },
+  "af": {
+    "title": "Gangsleutels",
+    "add_passkey": "Voeg 'n gangsleutel by",
+    "login_title": "Meld aan met 'n gangsleutel",
+    "login_action": "Gaan voort met 'n gangsleutel"
+  },
+  "ar": {
+    "title": "مفاتيح المرور",
+    "add_passkey": "إضافة مفتاح مرور",
+    "login_title": "تسجيل الدخول باستخدام مفتاح مرور",
+    "login_action": "المتابعة باستخدام مفتاح مرور"
+  },
+  "bg": {
+    "title": "Ключове за достъп",
+    "add_passkey": "Добавяне на ключ за достъп",
+    "login_title": "Влизане с ключ за достъп",
+    "login_action": "Продължаване с ключ за достъп"
+  },
+  "bn": {
+    "title": "পাসকি",
+    "add_passkey": "পাসকি যোগ করুন",
+    "login_title": "পাসকি দিয়ে সাইন ইন করুন",
+    "login_action": "পাসকি দিয়ে চালিয়ে যান"
+  },
+  "bs": {
+    "title": "Pristupni ključevi",
+    "add_passkey": "Dodajte pristupni ključ",
+    "login_title": "Prijavite se pomoću pristupnog ključa",
+    "login_action": "Nastavite pomoću pristupnog ključa"
+  },
+  "ca": {
+    "title": "Claus d’accés",
+    "add_passkey": "Afegeix una clau d’accés",
+    "login_title": "Inicia la sessió amb una clau d’accés",
+    "login_action": "Continua amb una clau d’accés"
+  },
+  "cs": {
+    "title": "Přístupové klíče",
+    "add_passkey": "Přidat přístupový klíč",
+    "login_title": "Přihlásit se pomocí přístupového klíče",
+    "login_action": "Pokračovat pomocí přístupového klíče"
+  },
+  "cy": {
+    "title": "Allweddi mynediad",
+    "add_passkey": "Ychwanegu allwedd mynediad",
+    "login_title": "Mewngofnodi gydag allwedd mynediad",
+    "login_action": "Parhau gydag allwedd mynediad"
+  },
+  "da": {
+    "title": "Adgangsnøgler",
+    "add_passkey": "Tilføj adgangsnøgle",
+    "login_title": "Log ind med en adgangsnøgle",
+    "login_action": "Fortsæt med adgangsnøgle"
+  },
+  "el": {
+    "title": "Κλειδιά πρόσβασης",
+    "add_passkey": "Προσθήκη κλειδιού πρόσβασης",
+    "login_title": "Σύνδεση με κλειδί πρόσβασης",
+    "login_action": "Συνέχεια με κλειδί πρόσβασης"
+  },
+  "eo": {
+    "title": "Pasŝlosiloj",
+    "add_passkey": "Aldoni pasŝlosilon",
+    "login_title": "Ensaluti per pasŝlosilo",
+    "login_action": "Daŭrigi per pasŝlosilo"
+  },
+  "et": {
+    "title": "Pääsuvõtmed",
+    "add_passkey": "Lisa pääsuvõti",
+    "login_title": "Logi sisse pääsuvõtmega",
+    "login_action": "Jätka pääsuvõtmega"
+  },
+  "eu": {
+    "title": "Gakoak",
+    "add_passkey": "Gehitu gakoa",
+    "login_title": "Hasi saioa gako batekin",
+    "login_action": "Jarraitu gakoarekin"
+  },
+  "fa": {
+    "title": "کلیدهای عبور",
+    "add_passkey": "افزودن کلید عبور",
+    "login_title": "ورود با کلید عبور",
+    "login_action": "ادامه با کلید عبور"
+  },
+  "fi": {
+    "title": "Avaimet",
+    "add_passkey": "Lisää avain",
+    "login_title": "Kirjaudu sisään avaimella",
+    "login_action": "Jatka avaimella"
+  },
+  "fy": {
+    "title": "Wachtwurden",
+    "add_passkey": "Wachtwurd tafoegje",
+    "login_title": "Oanmelde mei in wachtwurd",
+    "login_action": "Trochgean mei wachtwurd"
+  },
+  "ga": {
+    "title": "Eochracha pas",
+    "add_passkey": "Cuir eochair phas leis",
+    "login_title": "Logáil isteach le heochair phas",
+    "login_action": "Lean ar aghaidh le heochair phas"
+  },
+  "gl": {
+    "title": "Chaves de acceso",
+    "add_passkey": "Engadir chave de acceso",
+    "login_title": "Iniciar sesión cunha chave de acceso",
+    "login_action": "Continuar cunha chave de acceso"
+  },
+  "gsw": {
+    "title": "Passkeys",
+    "add_passkey": "Passkey hinzufügen",
+    "login_title": "Mit Passkey anmelden",
+    "login_action": "Mit Passkey fortfahren"
+  },
+  "he": {
+    "title": "מפתחות סיסמה",
+    "add_passkey": "הוספת מפתח סיסמה",
+    "login_title": "התחברות באמצעות מפתח סיסמה",
+    "login_action": "המשך באמצעות מפתח סיסמה"
+  },
+  "hi": {
+    "title": "पासकी",
+    "add_passkey": "पासकी जोड़ें",
+    "login_title": "पासकी से साइन इन करें",
+    "login_action": "पासकी के साथ जारी रखें"
+  },
+  "hr": {
+    "title": "Pristupni kodovi",
+    "add_passkey": "Dodajte pristupni kod",
+    "login_title": "Prijavite se pristupnim kodom",
+    "login_action": "Nastavite s pristupnim kodom"
+  },
+  "hu": {
+    "title": "Jelszavak",
+    "add_passkey": "Jelszó hozzáadása",
+    "login_title": "Bejelentkezés jelszóval",
+    "login_action": "Folytatás jelszóval"
+  },
+  "hy": {
+    "title": "Անցագրեր",
+    "add_passkey": "Ավելացնել անցագիր",
+    "login_title": "Մուտք գործել անցագրով",
+    "login_action": "Շարունակել անցագրով"
+  },
+  "id": {
+    "title": "Kunci sandi",
+    "add_passkey": "Tambahkan kunci sandi",
+    "login_title": "Masuk dengan kunci sandi",
+    "login_action": "Lanjutkan dengan kunci sandi"
+  },
+  "is": {
+    "title": "Aðgangslyklar",
+    "add_passkey": "Bæta við aðgangslykli",
+    "login_title": "Skrá inn með aðgangslykli",
+    "login_action": "Halda áfram með aðgangslykli"
+  },
+  "ja": {
+    "title": "パスキー",
+    "add_passkey": "パスキーを追加",
+    "login_title": "パスキーでサインイン",
+    "login_action": "パスキーで続行"
+  },
+  "ka": {
+    "title": "პასკოდები",
+    "add_passkey": "პასკოდის დამატება",
+    "login_title": "შესვლა პასკოდით",
+    "login_action": "გაგრძელება პასკოდით"
+  },
+  "ko": {
+    "title": "패스키",
+    "add_passkey": "패스키 추가",
+    "login_title": "패스키로 로그인",
+    "login_action": "패스키로 계속하기"
+  },
+  "lb": {
+    "title": "Passschlësselen",
+    "add_passkey": "Passschlëssel derbäisetzen",
+    "login_title": "Mat engem Passschlëssel aloggen",
+    "login_action": "Mat engem Passschlëssel weidergoen"
+  },
+  "lt": {
+    "title": "Prieigos raktai",
+    "add_passkey": "Pridėti prieigos raktą",
+    "login_title": "Prisijungti naudojant prieigos raktą",
+    "login_action": "Tęsti naudojant prieigos raktą"
+  },
+  "lv": {
+    "title": "Piekļuves atslēgas",
+    "add_passkey": "Pievienot piekļuves atslēgu",
+    "login_title": "Pierakstīties ar piekļuves atslēgu",
+    "login_action": "Turpināt ar piekļuves atslēgu"
+  },
+  "mk": {
+    "title": "Клучеви за најава",
+    "add_passkey": "Додајте клуч за најава",
+    "login_title": "Најавете се со клуч за најава",
+    "login_action": "Продолжете со клуч за најава"
+  },
+  "ml": {
+    "title": "പാസ്‌കീകൾ",
+    "add_passkey": "പാസ്‌കീ ചേർക്കുക",
+    "login_title": "പാസ്‌കീ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക",
+    "login_action": "പാസ്‌കീ ഉപയോഗിച്ച് തുടരുക"
+  },
+  "ms": {
+    "title": "Kunci laluan",
+    "add_passkey": "Tambah kunci laluan",
+    "login_title": "Daftar masuk dengan kunci laluan",
+    "login_action": "Teruskan dengan kunci laluan"
+  },
+  "nb": {
+    "title": "Nøkler",
+    "add_passkey": "Legg til nøkkel",
+    "login_title": "Logg inn med nøkkel",
+    "login_action": "Fortsett med nøkkel"
+  },
+  "nn": {
+    "title": "Nøkler",
+    "add_passkey": "Legg til nøkkel",
+    "login_title": "Logg inn med nøkkel",
+    "login_action": "Fortsett med nøkkel"
+  },
+  "pt": {
+    "title": "Chaves de acesso",
+    "add_passkey": "Adicionar chave de acesso",
+    "login_title": "Entrar com uma chave de acesso",
+    "login_action": "Continuar com a chave de acesso"
+  },
+  "ro": {
+    "title": "Chei de acces",
+    "add_passkey": "Adaugă o cheie de acces",
+    "login_title": "Conectează-te cu o cheie de acces",
+    "login_action": "Continuă cu o cheie de acces"
+  },
+  "ru": {
+    "title": "Ключи доступа",
+    "add_passkey": "Добавить ключ доступа",
+    "login_title": "Войти с помощью ключа доступа",
+    "login_action": "Продолжить с помощью ключа доступа"
+  },
+  "sk": {
+    "title": "Prístupové kľúče",
+    "add_passkey": "Pridať prístupový kľúč",
+    "login_title": "Prihlásiť sa pomocou prístupového kľúča",
+    "login_action": "Pokračovať pomocou prístupového kľúča"
+  },
+  "sl": {
+    "title": "Gesla za prijavo",
+    "add_passkey": "Dodaj geslo za prijavo",
+    "login_title": "Prijava z geslom za prijavo",
+    "login_action": "Nadaljuj z geslom za prijavo"
+  },
+  "sr": {
+    "title": "Ključevi za prijavu",
+    "add_passkey": "Dodaj ključ za prijavu",
+    "login_title": "Prijavi se pomoću ključa za prijavu",
+    "login_action": "Nastavi pomoću ključa za prijavu"
+  },
+  "sr-Latn": {
+    "title": "Ključevi za prijavu",
+    "add_passkey": "Dodaj ključ za prijavu",
+    "login_title": "Prijavi se pomoću ključa za prijavu",
+    "login_action": "Nastavi pomoću ključa za prijavu"
+  },
+  "sv": {
+    "title": "Passnycklar",
+    "add_passkey": "Lägg till passnyckel",
+    "login_title": "Logga in med en passnyckel",
+    "login_action": "Fortsätt med passnyckel"
+  },
+  "sq": {
+    "title": "Çelësat e kalimit",
+    "add_passkey": "Shto një çelës kalimi",
+    "login_title": "Hyr me një çelës kalimi",
+    "login_action": "Vazhdo me çelësin e kalimit"
+  },
+  "ta": {
+    "title": "பாஸ் கீகள்",
+    "add_passkey": "பாஸ் கீயைச் சேர்",
+    "login_title": "பாஸ் கீயைப் பயன்படுத்தி உள்நுழைக",
+    "login_action": "பாஸ் கீயைப் பயன்படுத்தித் தொடர்க"
+  },
+  "te": {
+    "title": "పాస్‌కీలు",
+    "add_passkey": "పాస్‌కీని జోడించండి",
+    "login_title": "పాస్‌కీతో సైన్ ఇన్ చేయండి",
+    "login_action": "పాస్‌కీతో కొనసాగండి"
+  },
+  "th": {
+    "title": "รหัสผ่าน",
+    "add_passkey": "เพิ่มรหัสผ่าน",
+    "login_title": "ลงชื่อเข้าใช้ด้วยรหัสผ่าน",
+    "login_action": "ดำเนินการต่อด้วยรหัสผ่าน"
+  },
+  "tr": {
+    "title": "Geçiş anahtarları",
+    "add_passkey": "Geçiş anahtarı ekle",
+    "login_title": "Geçiş anahtarıyla oturum aç",
+    "login_action": "Geçiş anahtarıyla devam et"
+  },
+  "uk": {
+    "title": "Ключі доступу",
+    "add_passkey": "Додати ключ доступу",
+    "login_title": "Увійти за допомогою ключа доступу",
+    "login_action": "Продовжити за допомогою ключа доступу"
+  },
+  "ur": {
+    "title": "پاس کیز",
+    "add_passkey": "پاس کی شامل کریں",
+    "login_title": "پاس کی کے ساتھ سائن ان کریں",
+    "login_action": "پاس کی کے ساتھ جاری رکھیں"
+  },
+  "vi": {
+    "title": "Mã khóa",
+    "add_passkey": "Thêm mã khóa",
+    "login_title": "Đăng nhập bằng mã khóa",
+    "login_action": "Tiếp tục bằng mã khóa"
+  },
+  "zh-Hans": {
+    "title": "通行密钥",
+    "add_passkey": "添加通行密钥",
+    "login_title": "使用通行密钥登录",
+    "login_action": "使用通行密钥继续"
+  },
+  "zh-Hant": {
+    "title": "通行金鑰",
+    "add_passkey": "新增通行金鑰",
+    "login_title": "使用通行金鑰登入",
+    "login_action": "使用通行金鑰繼續"
+  },
+  "es-419": {
+    "title": "Claves de acceso",
+    "add_passkey": "Agregar clave de acceso",
+    "login_title": "Iniciar sesión con una clave de acceso",
+    "login_action": "Continuar con la clave de acceso"
+  },
+  "en-GB": {
+    "title": "Passkeys",
+    "add_passkey": "Add a passkey",
+    "login_title": "Sign in with a passkey",
+    "login_action": "Continue with passkey"
   }
 }

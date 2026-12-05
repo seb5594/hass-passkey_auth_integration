@@ -39,6 +39,8 @@ jobs:
           persist-credentials: false
       - id: releases
         uses: ./.engine/.actions/ha-targets
+        with:
+          five-year: 'true'
       - id: supported
         env:
           HA_TARGETS: ${{ steps.releases.outputs.releases }}
@@ -46,16 +48,8 @@ jobs:
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           import os
-          from pathlib import Path
 
-          from packaging.version import Version
-
-          minimum = Version(json.loads(Path("hacs.json").read_text())["homeassistant"])
-          targets = [target for target in json.loads(os.environ["HA_TARGETS"])
-                     if Version(target["homeassistant"]) >= minimum]
-          for target in targets:
-              if Version(target["homeassistant"]) < Version("2025.4.0"):
-                  target["pins"] = [*target.get("pins", []), "pyOpenSSL<25"]
+          targets = json.loads(os.environ["HA_TARGETS"])
           if not targets:
               raise SystemExit("No Home Assistant releases match the declared minimum")
           print(f"releases={json.dumps(targets, separators=(',', ':'))}")
@@ -91,8 +85,8 @@ jobs:
 
   minimum:
     # Keep the verified floor when a supported target fails or the matrix is incomplete.
-    needs: [releases, test]
-    if: ${{ !cancelled() && needs.releases.result == 'success' && needs.test.result == 'success' && github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    needs: [releases, test, probe-backwards]
+    if: ${{ !cancelled() && needs.releases.result == 'success' && needs.test.result == 'success' && needs.probe-backwards.result == 'success' && github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60 # The boundary search builds a few extra environments.
     permissions:
@@ -114,5 +108,40 @@ jobs:
       - uses: ./.engine/.actions/ha-minimum
         with:
           results: ${{ runner.temp }}/ha-results
-          expected: ${{ needs.releases.outputs.releases }}
+          expected: ${{ needs.probe-backwards.outputs.expected }}
           refine: 'true'
+
+  probe-backwards:
+    needs: [releases, test]
+    if: ${{ needs.releases.result == 'success' && needs.test.result == 'success' && github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    name: Probe older releases until the first failure
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    outputs:
+      expected: ${{ steps.probe.outputs.expected }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: seb5594/hass-workflows
+          ref: ${{ needs.releases.outputs.engine }}
+          token: ${{ secrets.ORCHESTRATION_PAT || github.token }}
+          path: .engine
+          persist-credentials: false
+      - uses: ./.engine/.actions/setup-python
+        with:
+          packages: packaging==26.0 uv==0.13.9
+      - name: Probe one month at a time
+        id: probe
+        env:
+          HA_TARGETS: ${{ needs.releases.outputs.releases }}
+          HASS_PROBE_RESULT_DIR: ${{ runner.temp }}/ha-result
+        run: python .engine/.scripts/ha_matrix.py probe-backwards --matrix-json "$HA_TARGETS"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ha-result-backward-probe
+          path: ${{ runner.temp }}/ha-result
+          if-no-files-found: warn

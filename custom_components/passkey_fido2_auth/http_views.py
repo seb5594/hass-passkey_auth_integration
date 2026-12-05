@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 
 from .application import WebAuthnService
-from .const import API_BASE_PATH, ATTRIBUTION_TEXT, ATTRIBUTION_URL
+from .const import API_BASE_PATH, ATTRIBUTION_TEXT, ATTRIBUTION_URL, LOGIN_PAGE_PATH
 from .domain import PasskeyDomainError
 from .infrastructure import CredentialRepository
 
@@ -49,6 +50,57 @@ class PasskeyLoginOptionsView(HomeAssistantView):
                 "attribution": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
             }
+        )
+
+
+class PasskeyLoginPageView(HomeAssistantView):
+    """Serve the standalone passkey login UI outside HA's fixed auth page."""
+
+    url = LOGIN_PAGE_PATH
+    name = "api:passkey_fido2_auth:login_page"
+    requires_auth = False
+
+    def __init__(self, path: Path) -> None:
+        self._path = path
+
+    async def get(self, request: web.Request) -> web.Response:
+        """Return the same-origin login page for registered passkeys."""
+        return web.FileResponse(self._path)
+
+
+class PasskeyAndroidAssetLinksView(HomeAssistantView):
+    """Associate this Home Assistant domain with official Android Companion builds."""
+
+    url = "/.well-known/assetlinks.json"
+    name = "api:passkey_fido2_auth:android_assetlinks"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        """Publish the Android relationship needed for Credential Manager in WebView."""
+        fingerprints = [
+            "11:19:4B:A8:09:B4:2D:DF:0E:1A:7D:EC:68:42:A5:9C:7F:F1:11:9C:54:82:E9:5F:EB:FF:D5:C6:01:4D:AA:5A",
+            "17:48:52:50:A0:3A:0F:2B:3F:29:2A:05:4F:59:5A:9E:79:4B:EE:F8:0C:F9:10:F7:B3:BB:B8:09:8A:BF:6D:50",
+        ]
+        apps = [
+            "io.homeassistant.companion.android",
+            "io.homeassistant.companion.android.minimal",
+        ]
+        statements = [
+            {
+                "relation": ["delegate_permission/common.get_login_creds"],
+                "target": {
+                    "namespace": "android_app",
+                    "package_name": package_name,
+                    "sha256_cert_fingerprints": (
+                        fingerprints if package_name.endswith(".minimal") else fingerprints[:1]
+                    ),
+                },
+            }
+            for package_name in apps
+        ]
+        return web.json_response(
+            statements,
+            headers={"Cache-Control": "public, max-age=86400"},
         )
 
 

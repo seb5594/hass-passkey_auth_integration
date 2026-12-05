@@ -42,25 +42,25 @@ Die Texte für Einrichtung und Dienste sind neben Englisch in Deutsch, Spanisch,
 
 Für eine manuelle Installation kopierst du `custom_components/passkey_fido2_auth` in das `custom_components`-Verzeichnis von Home Assistant, startest Home Assistant neu und fügst die Integration unter **Geräte & Dienste** hinzu.
 
-### Aktualisierung von `passkey_auth`
-
-Die Integrations-Domain wurde in `passkey_fido2_auth` umbenannt. Entferne den alten Config-Entry **Passkey / WebAuthn Auth Provider**, aktualisiere das HACS-Repository, starte Home Assistant neu und füge die Integration erneut hinzu. Bei der ersten Einrichtung werden Zugangsdaten aus `.storage/passkey_auth.credentials` gelesen und nach `.storage/passkey_fido2_auth.credentials` kopiert. Home-Assistant-Benutzer-IDs und registrierte Passkeys bleiben erhalten. Die Einstellungen des alten Config-Entries werden nicht übernommen; gib RP-ID, Anzeigenamen und erlaubte Origins erneut ein.
-
 ## Passkey in der Companion App registrieren
 
 Melde dich in der Home-Assistant-Companion-App an und öffne in der Seitenleiste **Passkeys**. Gib dem Schlüssel einen leicht erkennbaren Namen und tippe auf **Passkey hinzufügen**. Folge anschließend der Systemabfrage, zum Beispiel mit Face ID, Fingerabdruck, Geräte-PIN oder einem Sicherheitsschlüssel.
 
-Die Liste zeigt nur Passkeys des aktuell angemeldeten Home-Assistant-Benutzers. Du kannst einen Eintrag dort auch entfernen. Ein Passwort-Login bleibt als Fallback verfügbar.
+Das Seitenleisten-Panel **Passkeys** zeigt nur Passkeys des aktuell angemeldeten Home-Assistant-Benutzers. Du kannst Einträge dort auch entfernen. Home Assistant bietet Integrationen derzeit keine unterstützte Schnittstelle, um eigene Bereiche zu **Profil → Sicherheit** hinzuzufügen. Deshalb verwaltet dieses Panel die Passkeys.
 
-Die Passkey-Abfrage funktioniert nur, wenn der eingebettete Browser der Companion App WebAuthn unterstützt. Falls die Oberfläche diese Funktion als nicht verfügbar meldet, öffne Home Assistant über dieselbe HTTPS-Adresse in einem aktuellen Systembrowser wie Chrome oder Safari. Die Integration kann fehlende WebAuthn-Unterstützung der App selbst nicht aktivieren.
+Die wichtigsten Titel und Aktionen im Panel und auf der Anmeldeseite sind für alle 65 Sprachen verfügbar, die Home Assistant Core derzeit aufführt. Vollständige Panel-Texte gibt es auf Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch und brasilianischem Portugiesisch. Detailtexte anderer Sprachen verwenden als Rückfall Englisch. Der Einrichtungsdialog der Integration ist derzeit in diesen acht Sprachen übersetzt.
+
+Die Integration stellt unter `/.well-known/assetlinks.json` die Digital-Asset-Links für die Signaturzertifikate der offiziellen Android-Companion-App bereit. Zusätzlich muss die Companion App WebAuthn in ihrem eingebetteten WebView aktivieren. App-Versionen ohne diese Unterstützung benötigen weiterhin einen Systembrowser wie Chrome. WebView-Passkeys setzen voraus, dass die RP-Domain diese Datei direkt über HTTPS ausliefert.
 
 ## Mit einem Passkey anmelden
 
-1. Öffne die Home-Assistant-Anmeldeseite über den eingerichteten HTTPS-Origin.
-2. Wähle im Anbieter-Auswahlfeld **Passkey / YubiKey (WebAuthn)**.
-3. Folge der Passkey-Abfrage im Browser oder bestätige den Sicherheitsschlüssel.
+Home Assistants normale Anmeldeseite `/auth/authorize` lädt keine JavaScript-Erweiterungen von Integrationen. Der Anbieter kann dort in der Liste erscheinen, ohne eine Passkey-Abfrage zu starten. Öffne stattdessen die eigene Anmeldeseite der Integration:
 
-**Vorabversionshinweis:** Home Assistant lädt Erweiterungsskripte derzeit nicht auf seiner separaten `/auth/authorize`-Anmeldeseite. Daher kann der Anbieter in der Liste erscheinen, ohne dass der Browser die Passkey-Abfrage startet. Ein Core-Neustart behebt das nicht. Die Anmeldung mit Benutzername und Passwort bleibt verfügbar.
+`https://<dein-home-assistant-host>/auth/passkey_fido2_auth`
+
+Speichere diese Adresse auf jedem Gerät als Lesezeichen. Die Seite startet die Passkey-Abfrage des Browsers und übergibt das erfolgreiche Ergebnis an Home Assistants normalen Anmeldeablauf. Der Home-Assistant-Passwortanbieter bleibt auf der üblichen Anmeldeseite verfügbar.
+
+WebAuthn benötigt einen sicheren Kontext. Wenn dein Browser oder das eingebettete WebView der Android-Companion-App WebAuthn als nicht verfügbar meldet, öffne dieselbe Adresse in einem aktuellen Systembrowser wie Chrome oder Safari.
 
 ## Dienste
 
@@ -69,7 +69,7 @@ Die Passkey-Abfrage funktioniert nur, wenn der eingebettete Browser der Companio
 | `passkey_fido2_auth.list_credentials` | Optionales `user_id` | Liefert öffentliche Metadaten registrierter Zugangsdaten. Das gespeicherte öffentliche Schlüsselmaterial ist nicht enthalten. Ohne Benutzer-ID werden Zugangsdaten aller Benutzer ausgegeben. |
 | `passkey_fido2_auth.revoke_credential` | Erforderliche `credential_id` | Löscht die Zugangsdaten mit dieser ID. |
 
-Die authentifizierte HTTP-API stellt außerdem Endpunkte für Registrierungsoptionen, Registrierungsprüfung und die Liste des aktuellen Benutzers unter `/api/passkey_fido2_auth/` bereit. Der Endpunkt für Anmeldeoptionen ist nicht authentifiziert, damit die Anmeldeseite eine WebAuthn-Anfrage starten kann. Solange keine Passkeys registriert sind, gibt er keine Optionen zurück.
+Die authentifizierte HTTP-API stellt außerdem Endpunkte für Registrierungsoptionen, Registrierungsprüfung und die Liste des aktuellen Benutzers unter `/api/passkey_fido2_auth/` bereit. Die Anmeldeseite und der Endpunkt für Anmeldeoptionen sind nicht authentifiziert, damit der Browser WebAuthn starten kann, bevor eine Home-Assistant-Sitzung besteht. Solange keine Passkeys registriert sind, gibt der Endpunkt keine Optionen zurück.
 
 ## Sicherheit und Betrieb
 
@@ -86,7 +86,7 @@ Dieses Repository folgt dem Integrationsschema von [`seb5594/hass-workflows`](ht
 
 - `.github/tests/` enthält schnelle Unit- und Repository-Vertragstests.
 - `.github/ha_tests/` enthält Tests mit einem echten Home-Assistant-Core.
-- `.github/workflows/compat.yml` prüft unterstützte Home-Assistant-Versionen ab der Mindestversion in `hacs.json` und aktualisiert nach erfolgreichen Standard-Branch-Läufen die verifizierte Mindestversion.
+- `.github/workflows/compat.yml` prüft den jeweils neuesten stabilen Core-Release jedes verfügbaren Monats in einem gleitenden Fünfjahreszeitraum. Auf dem Standard-Branch testet der Workflow anschließend ältere Monate einzeln bis zum ersten fehlgeschlagenen Release und aktualisiert die verifizierte Mindestversion.
 - `.github/workflows/ci.yml` delegiert Linting, HACS-Prüfungen, Paketbau, Releases und die Aktualisierung der README-Badges an die gemeinsame Workflow-Engine.
 
 Der Compatibility-Workflow führt beide Testsuiten für seine Home-Assistant-Matrix aus. Für lokale pytest-Läufe werden die Entwicklungsabhängigkeiten und die in `manifest.json` deklarierten Pakete benötigt. Mit dem Kompatibilitäts-Runner der Workflow-Engine kannst du gezielt eine bestimmte Home-Assistant-Version prüfen.

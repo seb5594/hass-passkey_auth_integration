@@ -79,12 +79,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         DATA_WEBAUTHN,
         DEFAULT_RP_NAME,
         DOMAIN,
+        LOGIN_PAGE_PATH,
         PANEL_NAME,
         PANEL_URL_PATH,
         STATIC_BASE_URL,
     )
     from .http_views import (
         PasskeyCredentialsListView,
+        PasskeyAndroidAssetLinksView,
+        PasskeyLoginPageView,
         PasskeyLoginOptionsView,
         PasskeyRegisterOptionsView,
         PasskeyRegisterVerifyView,
@@ -118,8 +121,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     domain_data[DATA_WEBAUTHN] = webauthn_service
     domain_data[DATA_PROVIDER] = provider
 
+    frontend_dir = Path(__file__).parent / "frontend"
     if not domain_data.get(DATA_STATIC_REGISTERED):
-        frontend_dir = Path(__file__).parent / "frontend"
         await hass.http.async_register_static_paths(
             [
                 StaticPathConfig(
@@ -133,6 +136,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         domain_data[DATA_STATIC_REGISTERED] = True
 
     if not domain_data.get(DATA_VIEWS_REGISTERED):
+        hass.http.register_view(
+            PasskeyLoginPageView(frontend_dir / "passkey-login.html")
+        )
+        hass.http.register_view(PasskeyAndroidAssetLinksView())
         hass.http.register_view(PasskeyLoginOptionsView(webauthn_service, repository))
         hass.http.register_view(
             PasskeyRegisterOptionsView(webauthn_service, repository)

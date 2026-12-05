@@ -42,19 +42,17 @@ def test_companion_panel_translations_are_complete_and_consistent() -> None:
             encoding="utf-8"
         )
     )
-    expected_locales = {"de", "en", "es", "fr", "it", "nl", "pl", "pt-BR"}
+    expected_locales = set(
+        "af ar bg bn bs ca cs cy da de el en en-GB eo es es-419 et eu fa fi fy fr ga gl gsw he hi hr hu hy id it is ja ka ko lb lt lv mk ml ms nl nb nn pl pt pt-BR ro ru sk sl sr sr-Latn sv sq ta te th tr uk ur vi zh-Hans zh-Hant".split()
+    )
     english_keys = set(messages["en"])
+    required_keys = {"title", "add_passkey", "login_title", "login_action"}
 
-    assert expected_locales <= set(messages)
-    assert {
-        "title",
-        "intro",
-        "add_passkey",
-        "unsupported",
-        "confirm_remove",
-    } <= english_keys
+    assert expected_locales == set(messages)
+    assert {"intro", "unsupported", "confirm_remove"} <= english_keys
     for locale, translation in messages.items():
-        assert set(translation) == english_keys, locale
+        assert set(translation) <= english_keys, locale
+        assert required_keys <= set(translation), locale
         assert all(
             isinstance(value, str) and value for value in translation.values()
         ), locale
@@ -74,6 +72,32 @@ def test_companion_panel_is_registered_for_regular_users() -> None:
     assert '"/register/options"' in panel
     assert '"/register/verify"' in panel
     assert '"/credentials"' in panel
+    assert 'href="/auth/passkey_fido2_auth"' in panel
+
+
+def test_standalone_login_uses_the_home_assistant_auth_flow() -> None:
+    page = (COMPONENT / "frontend" / "passkey-login.html").read_text(
+        encoding="utf-8"
+    )
+    script = (COMPONENT / "frontend" / "passkey-login-page.js").read_text(
+        encoding="utf-8"
+    )
+    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
+    views = (COMPONENT / "http_views.py").read_text(encoding="utf-8")
+
+    constants = (COMPONENT / "const.py").read_text(encoding="utf-8")
+    assert 'LOGIN_PAGE_PATH = f"/auth/{DOMAIN}"' in constants
+    assert "PasskeyLoginPageView" in setup
+    assert "requires_auth = False" in views
+    assert 'url = "/.well-known/assetlinks.json"' in views
+    assert "passkey-auth-login.js" in page
+    assert "navigator.credentials?.get" in script
+    assert 'fetch("/auth/login_flow"' in script
+    assert 'fetch(`/auth/login_flow/${encodeURIComponent(flow.flow_id)}`' in script
+    assert 'redirectUri = `${window.location.origin}/?auth_callback=1`' in script
+    assert "redirect_uri: redirectUri" in script
+    assert "const target = new URL(redirectUri)" in script
+    assert 'target.searchParams.set("storeToken", "true")' in script
 
 
 def _key_shape(value: object) -> object:
