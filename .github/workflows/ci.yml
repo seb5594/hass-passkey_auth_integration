@@ -1,31 +1,42 @@
-name: Integration CI Pipeline
+name: Home Assistant CI
 
 on:
   push:
-    branches: [ main, dev ]
+    branches: [main, dev]
+    tags: ['[0-9]*']
   pull_request:
+  schedule:
+    - cron: '23 4 * * 1' # Weekly: refreshes badge metrics and README values.
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create the release as a draft for review
+        type: boolean
+        default: false
+
+permissions:
+  actions: read # Lets the README refresh see whether the workflow has run.
+  contents: write
 
 jobs:
-  validate-hacs:
+  pipeline:
+    # Repository secrets are not passed to untrusted fork pull requests.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: hacs/action@main
+      - uses: actions/checkout@v7
         with:
-          category: integration
-
-  unit-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/checkout@v7
         with:
-          python-version: '3.12'
-      - name: Install dependencies
-        run: pip install pytest pytest-asyncio webauthn voluptuous
-      - name: Lint with flake8
-        run: |
-          pip install flake8
-          flake8 custom_components/ tests/ --count --select=E9,F63,F7,F82 --show-source --statistics
-      - name: Run unit tests
-        run: pytest tests/ -v
+          repository: seb5594/hass-workflows
+          ref: main
+          token: ${{ secrets.ORCHESTRATION_PAT }}
+          path: .engine
+          persist-credentials: false
+      - uses: ./.engine/.actions/project
+        with:
+          token: ${{ github.token }}
+          draft: ${{ inputs.draft }}
+          catalog-token: ${{ secrets.ORCHESTRATION_PAT }}
