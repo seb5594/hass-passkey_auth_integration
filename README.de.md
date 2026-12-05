@@ -8,7 +8,7 @@
 
 > **Stabile Veröffentlichung: `2026.12.05.1`**
 
-> **Entwicklungs-Vorabversion: `2026.12.05.2.dev29`. Die bewährte stabile Version bleibt `2026.12.05.1`; dieser Build ist zum Testen.**
+> **Beta-Vorabversion: `2026.12.05.2b29`. Die bewährte stabile Version bleibt `2026.12.05.1`; dieser Build ist zum Testen.**
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
