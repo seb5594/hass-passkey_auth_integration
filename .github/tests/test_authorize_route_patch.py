@@ -16,19 +16,22 @@ from custom_components.passkey_fido2_auth import (
 
 def test_authorize_script_is_injected_once_before_body_close() -> None:
     document = "<html><body>Login</body></html>"
-    url = "/passkey_fido2_auth_static/passkey-auth-redirect.js"
+    helper_url = "/passkey_fido2_auth_static/passkey-auth-login.js"
+    bridge_url = "/passkey_fido2_auth_static/passkey-auth-redirect.js"
 
-    patched = _inject_authorize_script(document, url)
+    patched = _inject_authorize_script(document, helper_url, bridge_url)
 
-    assert patched.count(url) == 1
-    assert patched.index(url) < patched.lower().index("</body>")
-    assert _inject_authorize_script(patched, url) == patched
+    assert patched.count(helper_url) == 1
+    assert patched.count(bridge_url) == 1
+    assert patched.index(helper_url) < patched.index(bridge_url)
+    assert patched.index(bridge_url) < patched.lower().index("</body>")
+    assert _inject_authorize_script(patched, helper_url, bridge_url) == patched
 
 
 def test_authorize_script_leaves_unexpected_documents_untouched() -> None:
     document = "<html><p>No body tag</p></html>"
 
-    assert _inject_authorize_script(document, "/bridge.js") == document
+    assert _inject_authorize_script(document, "/helper.js", "/bridge.js") == document
 
 
 def test_route_patch_caches_file_and_restores_original_handler(tmp_path) -> None:
@@ -69,6 +72,7 @@ def test_route_patch_caches_file_and_restores_original_handler(tmp_path) -> None
         installed = await _async_patch_authorize_route(
             hass,
             router,
+            "/passkey_fido2_auth_static/passkey-auth-login.js",
             "/passkey_fido2_auth_static/passkey-auth-redirect.js",
         )
         assert installed is True
@@ -82,6 +86,7 @@ def test_route_patch_caches_file_and_restores_original_handler(tmp_path) -> None
         assert first.content_type == "text/html"
         assert first.charset == "utf-8"
         assert "Content-Disposition" not in first.headers
+        assert b"passkey-auth-login.js" in first.body
         assert b"passkey-auth-redirect.js" in first.body
         assert first.body.count(b"data-passkey-fido2-auth-bridge") == 1
         assert second.body.count(b"data-passkey-fido2-auth-bridge") == 1
@@ -99,7 +104,7 @@ def test_route_patch_skips_when_core_route_api_is_missing() -> None:
 
     async def run_test() -> None:
         assert await _async_patch_authorize_route(
-            FakeHass(), SimpleNamespace(), "/bridge.js"
+            FakeHass(), SimpleNamespace(), "/helper.js", "/bridge.js"
         ) is False
 
     asyncio.run(run_test())

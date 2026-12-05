@@ -58,6 +58,10 @@
     status.textContent = "";
   }
 
+  const initialError = new URLSearchParams(window.location.search).get(
+    "passkey_error",
+  );
+
   const authorizationContext = window.haPasskeyAuth.getAuthorizationContext(
     window.location.search,
     window.location.origin,
@@ -183,6 +187,7 @@
   }
 
   loadMessages().then(() => {
+    if (initialError) showError(initialError);
     ensureCorePkceSupport().catch((err) => {
       if (err?.message === "oauth_pkce_unsupported") {
         showError(err.message);

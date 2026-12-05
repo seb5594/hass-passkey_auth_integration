@@ -204,24 +204,45 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     setup_entry = setup_entry.split("async def handle_list_credentials", maxsplit=1)[0]
     assert "await repository.async_load()" not in setup_entry
     assert "_async_patch_authorize_route" in setup
+    assert "passkey-auth-login.js" in setup
+    assert "passkey-auth-redirect.js" in setup
     assert '"/auth/authorize"' in setup
     assert "webauthn>=2.1.0,<3.0" in dev_requirements
-    assert manifest["version"] == "2026.12.05.1"
-    assert "dev" not in manifest["version"]
+    assert manifest["version"] == "2026.12.06.dev1"
+    assert ".dev" in manifest["version"]
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
 
 
-def test_release_documentation_has_no_prerelease_badges_or_versions() -> None:
+def test_readme_keeps_stable_release_distinct_from_dev_build() -> None:
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     german = (ROOT / "README.de.md").read_text(encoding="utf-8")
 
     for readme in (english, german):
         assert "2026.12.05.1" in readme
-        assert "Pre-release" not in readme
-        assert "Vorabversion" not in readme
-        assert "2026.12.05.dev28" not in readme
+        assert "2026.12.06.dev1" in readme
+
+
+def test_standard_provider_selection_starts_webauthn_and_keeps_fallback() -> None:
+    bridge = (COMPONENT / "frontend" / "passkey-auth-redirect.js").read_text(
+        encoding="utf-8"
+    )
+    page = (COMPONENT / "frontend" / "passkey-login-page.js").read_text(
+        encoding="utf-8"
+    )
+    login_page = (COMPONENT / "frontend" / "passkey-login.html").read_text(
+        encoding="utf-8"
+    )
+    constants = (COMPONENT / "const.py").read_text(encoding="utf-8")
+
+    assert '"pick-auth-provider"' in bridge
+    assert "completePasskeyLogin" in bridge
+    assert "userActivation" in bridge
+    assert "fallbackToDedicatedPage" in bridge
+    assert '"passkey_error"' in page
+    assert 'LOGIN_PAGE_PATH = f"/auth/{DOMAIN}"' in constants
+    assert 'id="passkey-login"' in login_page
 
 
 def test_compatibility_workflow_opts_into_five_year_and_backward_probes() -> None:

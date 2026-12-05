@@ -20,8 +20,10 @@ _LOGGER = logging.getLogger(__name__)
 _AUTHORIZE_ROUTE_PATCH = "authorize_route_patch"
 
 
-def _inject_authorize_script(html_document: str, script_url: str) -> str:
-    """Add the small provider bridge to the Core authorize document once."""
+def _inject_authorize_script(
+    html_document: str, helper_url: str, script_url: str
+) -> str:
+    """Add the WebAuthn helper and provider bridge to Core's authorize document."""
     marker = "data-passkey-fido2-auth-bridge"
     if marker in html_document:
         return html_document
@@ -30,15 +32,20 @@ def _inject_authorize_script(html_document: str, script_url: str) -> str:
     if closing_body < 0:
         return html_document
 
-    script = f'<script src="{script_url}" {marker}></script>\n'
+    scripts = (
+        f'<script src="{helper_url}" data-passkey-fido2-auth-helper></script>\n'
+        f'<script src="{script_url}" {marker}></script>\n'
+    )
     return (
         html_document[:closing_body]
-        + script
+        + scripts
         + html_document[closing_body:]
     )
 
 
-async def _async_register_static_frontend(hass: HomeAssistant, frontend_dir: Path) -> bool:
+async def _async_register_static_frontend(
+    hass: HomeAssistant, frontend_dir: Path
+) -> bool:
     """Use Home Assistant's asynchronous static asset API when available."""
     from .const import STATIC_BASE_URL
 
@@ -64,9 +71,9 @@ async def _async_register_static_frontend(hass: HomeAssistant, frontend_dir: Pat
 
 
 async def _async_patch_authorize_route(
-    hass: HomeAssistant, router: Any, script_url: str
+    hass: HomeAssistant, router: Any, helper_url: str, script_url: str
 ) -> bool:
-    """Inject a tiny redirect script into only Core's static authorize response.
+    """Inject the passkey helper into only Core's static authorize response.
 
     Core's `/auth/authorize` template is not part of the normal frontend app shell,
     so `add_extra_js_url` does not load there. The guarded route wrapper is a private
@@ -142,7 +149,8 @@ async def _async_patch_authorize_route(
                                 )
                             except OSError:
                                 _LOGGER.debug(
-                                    "Could not read Core authorize page for bridge injection",
+                                    "Could not read Core authorize page for bridge "
+                                    "injection",
                                     exc_info=True,
                                 )
                                 return response
@@ -154,7 +162,7 @@ async def _async_patch_authorize_route(
                     return response
 
                 updated_document = _inject_authorize_script(
-                    html_document, script_url
+                    html_document, helper_url, script_url
                 )
                 if updated_document == html_document:
                     return response
@@ -197,6 +205,7 @@ async def _async_patch_authorize_route(
                 "route": route,
                 "original": original,
                 "wrapper": wrapped,
+                "helper_url": helper_url,
                 "script_url": script_url,
             }
             return True
@@ -339,7 +348,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     router = getattr(getattr(hass.http, "app", None), "router", None)
     if not await _async_patch_authorize_route(
-        hass, router, f"{STATIC_BASE_URL}/passkey-auth-redirect.js"
+        hass,
+        router,
+        f"{STATIC_BASE_URL}/passkey-auth-login.js",
+        f"{STATIC_BASE_URL}/passkey-auth-redirect.js",
     ):
         _LOGGER.warning(
             "Core /auth/authorize route hook is unavailable; use /auth/%s directly",
@@ -383,7 +395,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async def handle_revoke_credential(call: ServiceCall) -> None:
         await repository.async_remove(call.data["credential_id"])
 
-    if SupportsResponse is not None and not hass.services.has_service(DOMAIN, "list_credentials"):
+    if SupportsResponse is not None and not hass.services.has_service(
+        DOMAIN, "list_credentials"
+    ):
         hass.services.async_register(
             DOMAIN,
             "list_credentials",

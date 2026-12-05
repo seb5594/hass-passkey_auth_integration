@@ -21,6 +21,8 @@
 
 > **Stable release: `2026.12.05.1`**
 
+> **Development pre-release: `2026.12.06.dev1`. The proven stable release remains `2026.12.05.1`; this build is for testing.**
+
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
 > Passkey support provided by [seb5594](https://github.com/seb5594).
@@ -33,6 +35,7 @@ Setup, service, passkey-management, and sign-in text is translated for all 65 la
 
 - Native Home Assistant `AuthProvider` with a passkey login flow.
 - Works with platform passkeys (such as Face ID, Touch ID, Android, and Windows Hello) and security keys that support WebAuthn, including YubiKeys over USB or NFC.
+- Works with passkeys saved in Bitwarden. During registration or sign-in, choose Bitwarden in its browser or system passkey prompt; check Bitwarden's excluded-domain settings if it does not offer a credential.
 - Supports discoverable and non-discoverable credentials. User verification is optional by default so touch-only keys can work without a FIDO2 PIN.
 - Preserves Home Assistant's normal username and password login.
 - Stores registered credentials in Home Assistant's `.storage` directory and supports listing and revoking them through integration services.
@@ -58,7 +61,7 @@ For a manual install, copy `custom_components/passkey_fido2_auth` into the Home 
 
 ## Register a passkey in the Companion App
 
-Sign in to the Home Assistant Companion App and open **Passkeys** from the sidebar. Give the key a recognizable name and tap **Add a passkey**. Follow the system prompt, for example with Face ID, a fingerprint, your device PIN, or a security key.
+Sign in to the Home Assistant Companion App and open **Passkeys** from the sidebar. Give the key a recognizable name and tap **Add a passkey**. When the browser asks where to save it, choose Bitwarden, the device's built-in passkey manager, or a security key. Bitwarden documents its supported platforms and setup in [Autofill Passkeys](https://bitwarden.com/help/storing-passkeys/).
 
 The **Passkeys** panel shows only passkeys for the currently signed-in Home Assistant user. You can remove a key from the same screen. Home Assistant does not currently provide a supported API for integrations to add custom sections to **Profile → Security**, so the integration manages passkeys through this dedicated panel.
 
@@ -68,13 +71,13 @@ The integration serves Digital Asset Links at `/.well-known/assetlinks.json` for
 
 ## Sign in with a passkey
 
-Core 2026.12 serves `/auth/authorize` from its own static `authorize.html` template and does not load normal integration frontend modules there. To make the provider usable, the integration adds a tiny redirect script to that one response through a guarded route hook. Selecting the passkey provider then opens the dedicated WebAuthn page while preserving OAuth and PKCE parameters. This hook depends on Core's private aiohttp route handler; if a Core update changes it, open the direct URL below. See the [Core route](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/frontend/__init__.py) and the [pinned authorize template](https://github.com/home-assistant/frontend/blob/20261125.4/src/html/authorize.html.template).
+Core serves `/auth/authorize` from its own static template and does not load normal integration frontend modules there. The integration adds a small, route-local bridge. When you select Passkey, it starts WebAuthn directly from that click and keeps OAuth and PKCE parameters intact, so the extra login-page click is normally unnecessary. If the browser activation expires, the request fails, or the Core hook is unavailable, the dedicated passkey page below remains the fallback. The hook uses Core's private aiohttp route handler, so a future Core change could disable the automatic start without affecting the direct page.
 
 If the redirect is unavailable, open the dedicated passkey page directly:
 
 `https://<your-home-assistant-host>/auth/passkey_fido2_auth`
 
-Save that URL as a bookmark on each device. The page starts the browser's passkey prompt and hands the successful result back to Home Assistant's normal sign-in flow. The Home Assistant password provider remains available at the regular sign-in page.
+Save that URL as a bookmark on each device. The page keeps its explicit **Continue with passkey** button and hands a successful result back to Home Assistant's normal sign-in flow. The Home Assistant password provider remains available at the regular sign-in page.
 
 If an app starts the normal OAuth flow at `/auth/authorize?…`, replace only `/auth/authorize` with `/auth/passkey_fido2_auth` and keep the entire query string. The passkey page preserves `client_id`, `redirect_uri`, `state`, and PKCE parameters, then returns to the original callback after authentication. The Companion App must support WebAuthn in its embedded WebView to show the system passkey prompt there.
 

@@ -4,9 +4,9 @@ const STATIC_BASE = "/passkey_fido2_auth_static";
 
 const ENGLISH = {
   title: "Passkeys",
-  intro: "Add a passkey for this Home Assistant account.",
+  intro: "Choose Bitwarden, your device's passkey manager, or a security key when the browser asks where to save your passkey.",
   device_label: "Name this passkey",
-  device_placeholder: "For example: phone or YubiKey",
+  device_placeholder: "For example: phone, Bitwarden, or YubiKey",
   this_device: "This device",
   add_passkey: "Add a passkey",
   registered_title: "Your passkeys",
@@ -36,6 +36,7 @@ const ENGLISH = {
   delete_error: "Could not remove this passkey. Refresh the list and try again.",
   session_error: "Your Home Assistant session is not ready. Sign in again and reopen this page.",
   support: "Passkey support provided by seb5594",
+  login_intro: "Use a passkey from Bitwarden, this device, or your registered security key. Choose Bitwarden in the browser or system prompt.",
 };
 
 function escapeHtml(value) {

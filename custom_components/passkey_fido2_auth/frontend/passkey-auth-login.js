@@ -235,7 +235,7 @@
       },
       body: JSON.stringify({
         challenge_id: optData.challenge_id,
-        label: label || "YubiKey Security Key NFC",
+        label: label || "Passkey",
         credential: serializeAttestation(attestation),
       }),
     });
