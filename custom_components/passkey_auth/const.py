@@ -1,0 +1,30 @@
+"""Constants for the Passkey / WebAuthn Auth Provider integration."""
+
+from __future__ import annotations
+
+DOMAIN = "passkey_auth"
+PROVIDER_TYPE = "passkey_auth"
+PROVIDER_NAME = "Passkey / YubiKey (WebAuthn)"
+
+CONF_RP_ID = "rp_id"
+CONF_RP_NAME = "rp_name"
+CONF_ALLOWED_ORIGINS = "allowed_origins"
+CONF_REQUIRE_USER_VERIFICATION = "require_user_verification"
+
+DEFAULT_RP_NAME = "Home Assistant"
+CHALLENGE_TTL_SECONDS = 120
+
+STORAGE_KEY = f"{DOMAIN}.credentials"
+STORAGE_VERSION = 1
+
+STATIC_BASE_URL = f"/{DOMAIN}_static"
+API_BASE_PATH = f"/api/{DOMAIN}"
+
+DATA_PROVIDER = "auth_provider"
+DATA_REPOSITORY = "credential_repository"
+DATA_WEBAUTHN = "webauthn_service"
+DATA_STATIC_REGISTERED = "static_registered"
+DATA_VIEWS_REGISTERED = "views_registered"
+
+ATTRIBUTION_TEXT = "Passkey support provided by seb5594"
+ATTRIBUTION_URL = "https://github.com/seb5594"

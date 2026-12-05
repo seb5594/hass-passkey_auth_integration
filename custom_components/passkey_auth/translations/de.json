@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / WebAuthn Auth Provider Einrichtung",
+        "description": "Aktiviere passwortloses Login per YubiKey (USB / NFC) und Passkeys, waehrend Benutzername & Passwort weiterhin aktiv bleiben. Passkey support provided by seb5594.",
+        "data": {
+          "rp_id": "Relying Party ID (Domain, z. B. ha.example.com)",
+          "rp_name": "Anzeigename (Relying Party Name)",
+          "allowed_origins": "Erlaubte HTTPS-Origins (kommagetrennt)",
+          "require_user_verification": "PIN / Biometrie erzwingen (fuer Touch-Only YubiKey NFC deaktiviert lassen)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Bitte eine gueltige Domain ohne https:// oder Port eingeben.",
+      "invalid_origin": "Origins muessen mit https:// (oder http://localhost) beginnen."
+    },
+    "abort": {
+      "single_instance_allowed": "Passkey Auth Provider ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / WebAuthn Optionen",
+        "data": {
+          "rp_id": "Relying Party ID (Domain)",
+          "rp_name": "Anzeigename (Relying Party Name)",
+          "allowed_origins": "Erlaubte HTTPS-Origins (kommagetrennt)",
+          "require_user_verification": "PIN / Biometrie erzwingen"
+        }
+      }
+    }
+  }
+}

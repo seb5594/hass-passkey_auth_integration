@@ -1,0 +1,19 @@
+list_credentials:
+  name: List Registered Passkeys
+  description: Lists all registered FIDO2 / WebAuthn Passkeys and YubiKeys.
+  fields:
+    user_id:
+      name: Home Assistant User ID
+      description: Optional filter by Home Assistant user ID.
+      selector:
+        text:
+
+revoke_credential:
+  name: Revoke Passkey / YubiKey
+  description: Deletes a registered Passkey or YubiKey by its credential ID.
+  fields:
+    credential_id:
+      name: Credential ID
+      required: true
+      selector:
+        text:

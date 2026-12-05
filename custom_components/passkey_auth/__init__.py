@@ -1,0 +1,173 @@
+"""Home Assistant integration entrypoint dynamically registering PasskeyAuthProvider."""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+from typing import Any
+
+import voluptuous as vol
+
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.helpers import config_validation as cv
+
+from .application import WebAuthnService
+from .auth_provider import PasskeyAuthProvider
+from .const import (
+    ATTRIBUTION_TEXT,
+    CONF_ALLOWED_ORIGINS,
+    CONF_REQUIRE_USER_VERIFICATION,
+    CONF_RP_ID,
+    CONF_RP_NAME,
+    DATA_PROVIDER,
+    DATA_REPOSITORY,
+    DATA_STATIC_REGISTERED,
+    DATA_VIEWS_REGISTERED,
+    DATA_WEBAUTHN,
+    DEFAULT_RP_NAME,
+    DOMAIN,
+    PROVIDER_TYPE,
+    STATIC_BASE_URL,
+)
+from .http_views import (
+    PasskeyCredentialsListView,
+    PasskeyLoginOptionsView,
+    PasskeyRegisterOptionsView,
+    PasskeyRegisterVerifyView,
+)
+from .infrastructure import CredentialRepository
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def _register_dynamic_auth_provider(
+    hass: HomeAssistant,
+    repository: CredentialRepository,
+    webauthn_service: WebAuthnService,
+) -> PasskeyAuthProvider:
+    """Attach PasskeyAuthProvider to hass.auth without touching configuration.yaml.
+
+    Preserves the built-in 'homeassistant' username/password provider so users
+    can always fall back to password login.
+    """
+    providers: dict[tuple[str, str | None], Any] = getattr(hass.auth, "_providers", {})
+    key = (PROVIDER_TYPE, None)
+
+    provider = PasskeyAuthProvider(
+        hass=hass,
+        store=hass.auth._store,  # noqa: SLF001
+        config={"type": PROVIDER_TYPE},
+        repository=repository,
+        webauthn_service=webauthn_service,
+    )
+    providers[key] = provider
+    _LOGGER.info(
+        "Registered native PasskeyAuthProvider (%s). %s",
+        webauthn_service.rp_id,
+        ATTRIBUTION_TEXT,
+    )
+    return provider
+
+
+def _unregister_dynamic_auth_provider(hass: HomeAssistant) -> None:
+    providers: dict[tuple[str, str | None], Any] = getattr(hass.auth, "_providers", {})
+    providers.pop((PROVIDER_TYPE, None), None)
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up Passkey / WebAuthn Auth Provider from a ConfigEntry."""
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    cfg = {**entry.data, **entry.options}
+
+    rp_id = str(cfg[CONF_RP_ID]).strip()
+    rp_name = str(cfg.get(CONF_RP_NAME, DEFAULT_RP_NAME)).strip()
+    allowed_origins = [
+        o.strip() for o in str(cfg[CONF_ALLOWED_ORIGINS]).split(",") if o.strip()
+    ]
+    require_uv = bool(cfg.get(CONF_REQUIRE_USER_VERIFICATION, False))
+
+    repository: CredentialRepository = domain_data.get(DATA_REPOSITORY) or CredentialRepository(hass)
+    await repository.async_load()
+
+    webauthn_service = WebAuthnService(
+        rp_id=rp_id,
+        rp_name=rp_name,
+        allowed_origins=allowed_origins,
+        require_user_verification=require_uv,
+    )
+
+    provider = _register_dynamic_auth_provider(hass, repository, webauthn_service)
+    domain_data[DATA_REPOSITORY] = repository
+    domain_data[DATA_WEBAUTHN] = webauthn_service
+    domain_data[DATA_PROVIDER] = provider
+
+    if not domain_data.get(DATA_STATIC_REGISTERED):
+        frontend_dir = Path(__file__).parent / "frontend"
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    url_path=STATIC_BASE_URL,
+                    path=str(frontend_dir),
+                    cache_headers=False,
+                )
+            ]
+        )
+        add_extra_js_url(hass, f"{STATIC_BASE_URL}/passkey-auth-login.js")
+        domain_data[DATA_STATIC_REGISTERED] = True
+
+    if not domain_data.get(DATA_VIEWS_REGISTERED):
+        hass.http.register_view(PasskeyLoginOptionsView(webauthn_service, repository))
+        hass.http.register_view(PasskeyRegisterOptionsView(webauthn_service, repository))
+        hass.http.register_view(PasskeyRegisterVerifyView(webauthn_service, repository))
+        hass.http.register_view(PasskeyCredentialsListView(repository))
+        domain_data[DATA_VIEWS_REGISTERED] = True
+
+    async def handle_list_credentials(call: ServiceCall) -> ServiceResponse:
+        user_id = call.data.get("user_id")
+        creds = (
+            repository.list_for_user(user_id)
+            if user_id
+            else repository.list_all()
+        )
+        return {
+            "credentials": [c.to_public_dict() for c in creds],
+            "attribution": ATTRIBUTION_TEXT,
+        }
+
+    async def handle_revoke_credential(call: ServiceCall) -> None:
+        await repository.async_remove(call.data["credential_id"])
+
+    if not hass.services.has_service(DOMAIN, "list_credentials"):
+        hass.services.async_register(
+            DOMAIN,
+            "list_credentials",
+            handle_list_credentials,
+            schema=vol.Schema({vol.Optional("user_id"): cv.string}),
+            supports_response=SupportsResponse.ONLY,
+        )
+
+    if not hass.services.has_service(DOMAIN, "revoke_credential"):
+        hass.services.async_register(
+            DOMAIN,
+            "revoke_credential",
+            handle_revoke_credential,
+            schema=vol.Schema({vol.Required("credential_id"): cv.string}),
+        )
+
+    entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
+    return True
+
+
+async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload Passkey / WebAuthn Auth Provider cleanly."""
+    _unregister_dynamic_auth_provider(hass)
+    hass.services.async_remove(DOMAIN, "list_credentials")
+    hass.services.async_remove(DOMAIN, "revoke_credential")
+    return True
