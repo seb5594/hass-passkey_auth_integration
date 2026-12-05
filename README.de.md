@@ -1,12 +1,12 @@
 # Home Assistant Passkey Auth
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.12.4%2B-18BCF2.svg)](https://www.home-assistant.io/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2021.10.7%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![WebAuthn](https://img.shields.io/badge/Authentifizierung-WebAuthn%20%2F%20FIDO2-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Status: Vorabversion](https://img.shields.io/badge/Status-Vorabversion-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
 
-> **Vorabversion: `2026.12.05.dev10`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
+> **Vorabversion: `2026.12.05.dev11`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -27,7 +27,7 @@ Einrichtung, Dienste, Passkey-Verwaltung und Anmeldeseite sind auf Deutsch, Engl
 
 ## Voraussetzungen
 
-- Home Assistant **2025.12.4 oder neuer** (Mindestversion laut `hacs.json`).
+- Home Assistant **2021.10.7 oder neuer** (niedrigste bestandene monatliche Kompatibilitätsprüfung).
 - Ein Browser mit WebAuthn-Unterstützung.
 - Ein sicherer Browserkontext: Home Assistant muss über HTTPS mit einem vertrauenswürdigen Zertifikat aufgerufen werden. `http://localhost` ist für lokale Entwicklung zulässig; eine unverschlüsselte LAN-Adresse ist kein sicherer WebAuthn-Kontext.
 - Die RP-ID muss dem Hostnamen entsprechen, über den Home Assistant geöffnet wird. Jeder erlaubte Origin muss das Schema und bei Bedarf den Port enthalten. Mehrere Origins werden durch Kommas getrennt.
