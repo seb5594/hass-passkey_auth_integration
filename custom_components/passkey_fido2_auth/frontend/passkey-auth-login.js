@@ -83,7 +83,7 @@
       throw new Error("WebAuthn is not supported in this browser or requires HTTPS.");
     }
     statusCb("Contacting Home Assistant Passkey service...");
-    const optResp = await fetch("/api/passkey_auth/login/options", {
+    const optResp = await fetch("/api/passkey_fido2_auth/login/options", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
     });
@@ -115,7 +115,7 @@
       throw new Error("Must be logged in to Home Assistant to register a Passkey.");
     }
 
-    const optResp = await fetch("/api/passkey_auth/register/options", {
+    const optResp = await fetch("/api/passkey_fido2_auth/register/options", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -134,7 +134,7 @@
       throw new Error("Authenticator cancelled registration.");
     }
 
-    const verResp = await fetch("/api/passkey_auth/register/verify", {
+    const verResp = await fetch("/api/passkey_fido2_auth/register/verify", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

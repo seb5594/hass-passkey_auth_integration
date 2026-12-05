@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfiguracja dostawcy uwierzytelniania Passkey / FIDO2",
+        "description": "Włącz natywne logowanie bez hasła za pomocą kluczy dostępu i kluczy bezpieczeństwa WebAuthn. Standardowe logowanie nazwą użytkownika i hasłem pozostanie dostępne. Passkey support provided by seb5594.",
+        "data": {
+          "rp_id": "Identyfikator strony ufającej (domena, np. ha.example.com)",
+          "rp_name": "Wyświetlana nazwa strony ufającej",
+          "allowed_origins": "Dozwolone źródła (adresy HTTPS oddzielone przecinkami)",
+          "require_user_verification": "Wymagaj PIN-u lub biometrii (wyłącz dla kluczy wymagających tylko dotknięcia)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Wpisz prawidłową nazwę domeny bez schematu, ścieżki ani portu.",
+      "invalid_origin": "Źródła muszą używać https:// (lub http://localhost do testów lokalnych)."
+    },
+    "abort": {
+      "single_instance_allowed": "Dostawca uwierzytelniania Passkey / FIDO2 jest już skonfigurowany."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje Passkey / FIDO2",
+        "data": {
+          "rp_id": "Identyfikator strony ufającej (domena)",
+          "rp_name": "Wyświetlana nazwa strony ufającej",
+          "allowed_origins": "Dozwolone źródła (adresy HTTPS oddzielone przecinkami)",
+          "require_user_verification": "Wymagaj PIN-u lub biometrii"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Wyświetl zarejestrowane klucze dostępu",
+      "description": "Wyświetla zarejestrowane klucze FIDO2 / WebAuthn i YubiKey.",
+      "fields": {
+        "user_id": {
+          "name": "Identyfikator użytkownika Home Assistant",
+          "description": "Opcjonalny filtr według identyfikatora użytkownika Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Unieważnij klucz dostępu / YubiKey",
+      "description": "Usuwa zarejestrowany klucz dostępu lub YubiKey na podstawie identyfikatora.",
+      "fields": {
+        "credential_id": {
+          "name": "Identyfikator poświadczenia",
+          "description": "Identyfikator poświadczenia do usunięcia."
+        }
+      }
+    }
+  }
+}

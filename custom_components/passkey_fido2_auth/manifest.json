@@ -1,5 +1,5 @@
 {
-  "domain": "passkey_auth",
+  "domain": "passkey_fido2_auth",
   "name": "Passkey / FIDO2 / WebAuthn Auth Provider",
   "codeowners": [
     "@seb5594"

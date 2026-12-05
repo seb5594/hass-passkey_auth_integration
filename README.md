@@ -1,92 +1,97 @@
-# 🔐 Home Assistant Passkey / FIDO2 / WebAuthn Auth Provider
+# Home Assistant Passkey Auth
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![WebAuthn / FIDO2](https://img.shields.io/badge/Auth-FIDO2%20%2F%20WebAuthn-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
-[![YubiKey Ready](https://img.shields.io/badge/Hardware-YubiKey%20NFC%20%26%20USB-ffcc15.svg)](https://www.yubico.com/)
-[![Maintainer](https://img.shields.io/badge/Developer-seb5594-181c26.svg)](https://github.com/seb5594)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.7.0%2B-18BCF2.svg)](https://www.home-assistant.io/)
+[![WebAuthn](https://img.shields.io/badge/Authentication-WebAuthn%20%2F%20FIDO2-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A **native Home Assistant Authentication Provider** custom integration enabling **passwordless login** via **FIDO2 / WebAuthn Passkeys**, **YubiKey Security Key NFC**, **YubiKey 5 NFC**, Touch ID, Face ID, and Windows Hello — with **zero `configuration.yaml` hacking** for beginners.
+Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
-> *Passkey support provided by [seb5594](https://github.com/seb5594)*
+> Passkey support provided by [seb5594](https://github.com/seb5594).
 
----
+**Documentation:** [Deutsch](README.de.md) · [English](README.md)
 
-## Why This Integration Exists
+Home Assistant setup and service labels are translated into German, Spanish, French, Italian, Dutch, Polish, and Brazilian Portuguese, with English as the source language.
 
-Community approaches such as `ha-webauthn-mfa` hook into Home Assistant's Multi-Factor Authentication (`AuthModule`) layer, meaning users **still have to type their username and password first**.
+## Features
 
-This integration takes a fundamentally different approach:
-1. It registers a genuine **`PasskeyAuthProvider`** (`homeassistant.auth.providers.AuthProvider`) dynamically at startup alongside Home Assistant's built-in `homeassistant` (username + password) provider.
-2. It injects a lightweight frontend login bridge into Home Assistant's login screen and user profile / setup flow so you can **sign in directly with your YubiKey (USB or NFC) or device Passkey** — while keeping standard username & password login active as a reliable fallback!
+- Native Home Assistant `AuthProvider` with a passkey login flow.
+- Works with platform passkeys (such as Face ID, Touch ID, Android, and Windows Hello) and security keys that support WebAuthn, including YubiKeys over USB or NFC.
+- Supports discoverable and non-discoverable credentials. User verification is optional by default so touch-only keys can work without a FIDO2 PIN.
+- Preserves Home Assistant's normal username and password login.
+- Stores registered credentials in Home Assistant's `.storage` directory and supports listing and revoking them through integration services.
+- Uses one-time, short-lived challenges and verifies WebAuthn responses on the Home Assistant server.
 
----
+## Requirements
 
-## Tested & Primary Hardware Targets
+- Home Assistant **2024.7.0 or newer** (the minimum declared in `hacs.json`).
+- A browser with WebAuthn support.
+- A secure browser context: use HTTPS with a trusted certificate. `http://localhost` is allowed for local development by browsers, but plain HTTP on a LAN address is not a secure WebAuthn context.
+- The RP ID must be the hostname used to open Home Assistant. Each allowed origin must include its scheme and, when non-default, port; separate multiple origins with commas.
 
-- **YubiKey Security Key NFC** (USB-A / USB-C + NFC tap on mobile devices)
-- **YubiKey 5 NFC / 5C NFC** (Hardware security key + backup key)
-- **Platform Passkeys** (Apple Face ID / Touch ID, Android Passkeys, Windows Hello)
+## Install with HACS
 
-Both **Discoverable Credentials (Resident Keys)** and **Non-Resident FIDO2 Credentials** are supported, ensuring full compatibility even with older security keys that have limited resident-key slots.
+1. In Home Assistant, open **HACS → Integrations → ⋮ → Custom repositories**.
+2. Add [`seb5594/hass-passkey_auth_integration`](https://github.com/seb5594/hass-passkey_auth_integration) and select **Integration**.
+3. Install **Passkey / FIDO2 / WebAuthn Auth Provider** and restart Home Assistant.
+4. Open **Settings → Devices & services → Add integration** and select **Passkey / WebAuthn Auth Provider**.
+5. Set the **Relying Party ID** to the host name (for example `ha.example.com`), the **Allowed origins** to the exact browser origin (for example `https://ha.example.com`), and choose whether a PIN or biometric verification is required.
 
----
+For a manual install, copy `custom_components/passkey_fido2_auth` into the Home Assistant `custom_components` directory, restart Home Assistant, and add the integration from **Devices & services**.
 
-## Prerequisites
+### Upgrade from `passkey_auth`
 
-1. **HTTPS / Secure Context (WebAuthn Browser Requirement):**
-   Web browsers strictly require a **secure context** (`https://...` or `http://localhost`) for `navigator.credentials.create()` and `navigator.credentials.get()`. Make sure you access Home Assistant over HTTPS (e.g. Nabu Casa, reverse proxy with valid TLS certificate, or local TLS).
-2. **Home Assistant 2024.7.0 or newer.**
+The integration domain changed to `passkey_fido2_auth`. Remove the old **Passkey / WebAuthn Auth Provider** config entry, update the HACS repository, restart Home Assistant, and add **Passkey / WebAuthn Auth Provider** again. The first setup reads credentials from `.storage/passkey_auth.credentials` and copies them into `.storage/passkey_fido2_auth.credentials`; Home Assistant user IDs and registered passkeys are retained. The old config entry's settings are not migrated, so enter the RP ID, display name, and allowed origins again.
 
----
+## Register a passkey or security key
 
-## Installation (HACS)
+Sign in using the built-in Home Assistant username and password provider, then open the Home Assistant frontend in a WebAuthn-capable browser. The integration exposes `window.haPasskeyAuth.registerNewPasskey(label)` for enrollment. For example, from the browser's developer console:
 
-1. Open **HACS** in Home Assistant → **Integrations** → **⋮ (top right)** → **Custom repositories**.
-2. Add `https://github.com/seb5594/hass-passkey-auth-integration` with category **Integration**.
-3. Click **Install** on **Passkey / WebAuthn Auth Provider** and restart Home Assistant.
-4. Go to **Settings → Devices & Services → Add Integration → Passkey / WebAuthn Auth Provider**.
-5. Confirm your **Relying Party ID (RP ID)** (must match the domain you use to access Home Assistant, e.g. `ha.example.com`) and **Relying Party Name**.
+```javascript
+await window.haPasskeyAuth.registerNewPasskey("YubiKey NFC");
+```
 
----
+Approve the browser's registration prompt and touch or tap the authenticator. The label is optional; the default is `YubiKey Security Key NFC`. The helper is available only after the integration's frontend script has loaded in the signed-in Home Assistant frontend.
 
-## Registering Your YubiKey / Passkey
+## Sign in with a passkey
 
-1. Log in to Home Assistant with your normal username & password (or open the Passkey Registration Card / Options Flow).
-2. Open the **Passkey Management Panel / Modal** (or call service `passkey_auth.open_registration`).
-3. Give your key a friendly name (e.g. `"YubiKey Security Key NFC"` or `"YubiKey 5 NFC Backup"`).
-4. Tap **Register Passkey / YubiKey**, insert your key or hold it to your phone's NFC antenna, and touch the gold contact!
+1. Open the Home Assistant sign-in page over the configured HTTPS origin.
+2. Select **Passkey / YubiKey (WebAuthn)** in Home Assistant's authentication-provider selector.
+3. Select the passkey button injected by the integration, then approve the browser prompt or touch your key.
 
----
-
-## Signing In Passwordlessly
-
-1. On the Home Assistant login screen, switch the authentication provider dropdown at the bottom from **Home Assistant** to **Passkey / YubiKey (WebAuthn)** (or click the injected **"Sign in with Passkey / YubiKey"** button).
-2. Touch your YubiKey via USB or tap it via NFC.
-3. You are logged in immediately without typing a password!
-4. Need emergency access? Simply switch back to **Home Assistant** on the login screen and sign in with your classic username & password.
-
----
+If the page does not show the button, select the passkey provider first and continue through its login form. You can always switch back to the built-in Home Assistant provider and use your password.
 
 ## Services
 
-| Service | Description |
-| :--- | :--- |
-| `passkey_auth.list_credentials` | Returns all registered Passkeys / YubiKeys for a Home Assistant user (without sensitive public-key material). |
-| `passkey_auth.revoke_credential` | Removes a registered Passkey / YubiKey by `credential_id`. |
+| Service | Fields | Description |
+| --- | --- | --- |
+| `passkey_fido2_auth.list_credentials` | Optional `user_id` | Returns public metadata for registered credentials. The response omits stored public-key material. Without a user ID, it lists credentials for all users. |
+| `passkey_fido2_auth.revoke_credential` | Required `credential_id` | Deletes the credential with this ID. |
 
----
+The authenticated HTTP API also provides registration options, registration verification, and the current user's credential list under `/api/passkey_fido2_auth/`. The login options endpoint is unauthenticated so the sign-in page can start a WebAuthn ceremony; it returns no options when no credentials are registered.
 
-## Security Architecture
+## Security and operational notes
 
-- **True `AuthProvider` Integration:** Validates WebAuthn cryptographic assertions (`authenticatorData`, `clientDataJSON`, `signature`, and `sign_count` rollback protection) server-side using [`py_webauthn`](https://github.com/duo-labs/py_webauthn).
-- **Short-Lived Single-Use Challenges:** Cryptographically random 256-bit challenges (`secrets.token_bytes(32)`) stored in memory with a strict 120-second TTL and immediate deletion upon verification.
-- **Origin & RP ID Enforcement:** Strictly checks that the assertion origin matches your configured HTTPS Home Assistant URL.
-- **Persistent Credential Storage:** Stored safely in Home Assistant's `.storage/passkey_auth.credentials` via `homeassistant.helpers.storage.Store`.
+- Home Assistant verifies the challenge, origin, RP ID, signature, and authenticator response on the server.
+- Registration and authentication challenges are random, single-use, and expire after 120 seconds.
+- The integration stores the credential ID, COSE public key, sign counter, and device metadata in `.storage/passkey_fido2_auth.credentials`. On upgrade it imports credentials from `.storage/passkey_auth.credentials`. Back up Home Assistant's `.storage` data as part of your normal backup plan.
+- A passkey is bound to its RP ID. Changing the host name or RP ID can make existing credentials unusable; register a replacement before changing your public URL.
+- Keep a working Home Assistant password login and at least one alternate authenticator available before removing or replacing a key.
+- `require_user_verification` defaults to off for compatibility with touch-only YubiKeys. Turn it on when you want the browser/authenticator to require a PIN or device biometric.
 
----
+## Development and tests
 
-## Credits & License
+This repository follows the [`seb5594/hass-workflows`](https://github.com/seb5594/hass-workflows) integration layout:
 
-Developed and maintained by **Sebastian Schmidt ([seb5594](https://github.com/seb5594))**.
-*Passkey support provided by [seb5594](https://github.com/seb5594).*
-Licensed under the **MIT License**.
+- `.github/tests/` contains the fast unit and repository-contract suite.
+- `.github/ha_tests/` contains tests booted against a real Home Assistant core.
+- `.github/workflows/compat.yml` tests supported Home Assistant releases from the minimum in `hacs.json` and updates the verified minimum after successful default-branch runs.
+- `.github/workflows/ci.yml` delegates linting, HACS checks, packaging, releases, and README badge refresh to the shared workflow engine.
+
+The Compatibility workflow runs both suites for its Home Assistant matrix. A local pytest run requires the development dependencies and the package requirements from `manifest.json`; use the shared engine's compatibility runner to test against a particular Home Assistant release.
+
+## License and credits
+
+MIT licensed. Developed and maintained by [Sebastian Schmidt (@seb5594)](https://github.com/seb5594).
+
+> Passkey support provided by [seb5594](https://github.com/seb5594).

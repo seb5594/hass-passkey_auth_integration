@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configura il provider di autenticazione Passkey / FIDO2",
+        "description": "Attiva l’accesso nativo senza password con passkey e chiavi di sicurezza WebAuthn. L’accesso con nome utente e password rimane disponibile. Passkey support provided by seb5594.",
+        "data": {
+          "rp_id": "ID della relying party (dominio, es. ha.example.com)",
+          "rp_name": "Nome visualizzato della relying party",
+          "allowed_origins": "Origini consentite (origini HTTPS separate da virgole)",
+          "require_user_verification": "Richiedi PIN o biometria (disattiva per chiavi che richiedono solo il tocco)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Inserisci un nome di dominio valido senza schema, percorso o porta.",
+      "invalid_origin": "Le origini devono usare https:// (oppure http://localhost per i test locali)."
+    },
+    "abort": {
+      "single_instance_allowed": "Il provider di autenticazione Passkey / FIDO2 è già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID della relying party (dominio)",
+          "rp_name": "Nome visualizzato della relying party",
+          "allowed_origins": "Origini consentite (origini HTTPS separate da virgole)",
+          "require_user_verification": "Richiedi PIN o biometria"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Elenca le passkey registrate",
+      "description": "Elenca le passkey FIDO2 / WebAuthn e le YubiKey registrate.",
+      "fields": {
+        "user_id": {
+          "name": "ID utente Home Assistant",
+          "description": "Filtro facoltativo per ID utente Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Revoca passkey / YubiKey",
+      "description": "Elimina una passkey o YubiKey registrata in base al suo ID credenziale.",
+      "fields": {
+        "credential_id": {
+          "name": "ID credenziale",
+          "description": "ID della credenziale da rimuovere."
+        }
+      }
+    }
+  }
+}

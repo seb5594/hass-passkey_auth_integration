@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey / FIDO2 Auth Provider Setup",
+        "description": "Enable native passwordless login with passkeys and WebAuthn security keys while keeping standard username and password login active. Passkey support provided by seb5594.",
+        "data": {
+          "rp_id": "Relying Party ID (domain, e.g. ha.example.com)",
+          "rp_name": "Relying Party display name",
+          "allowed_origins": "Allowed origins (comma-separated HTTPS origins)",
+          "require_user_verification": "Require PIN or biometrics (leave off for touch-only security keys)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Enter a valid domain name without a scheme, path, or port.",
+      "invalid_origin": "Origins must use https:// (or http://localhost for local testing)."
+    },
+    "abort": {
+      "single_instance_allowed": "The Passkey / FIDO2 Auth Provider is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey / FIDO2 options",
+        "data": {
+          "rp_id": "Relying Party ID (domain)",
+          "rp_name": "Relying Party display name",
+          "allowed_origins": "Allowed origins (comma-separated HTTPS origins)",
+          "require_user_verification": "Require PIN or biometrics"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "List registered passkeys",
+      "description": "Lists registered FIDO2 / WebAuthn passkeys and YubiKeys.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant user ID",
+          "description": "Optional filter by Home Assistant user ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Revoke passkey / YubiKey",
+      "description": "Deletes a registered passkey or YubiKey by its credential ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Credential ID",
+          "description": "The credential ID to remove."
+        }
+      }
+    }
+  }
+}

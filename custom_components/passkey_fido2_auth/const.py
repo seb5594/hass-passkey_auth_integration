@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-DOMAIN = "passkey_auth"
-PROVIDER_TYPE = "passkey_auth"
+DOMAIN = "passkey_fido2_auth"
+PROVIDER_TYPE = "passkey_fido2_auth"
 PROVIDER_NAME = "Passkey / YubiKey (WebAuthn)"
 
 CONF_RP_ID = "rp_id"
@@ -15,6 +15,7 @@ DEFAULT_RP_NAME = "Home Assistant"
 CHALLENGE_TTL_SECONDS = 120
 
 STORAGE_KEY = f"{DOMAIN}.credentials"
+LEGACY_STORAGE_KEY = "passkey_auth.credentials"
 STORAGE_VERSION = 1
 
 STATIC_BASE_URL = f"/{DOMAIN}_static"

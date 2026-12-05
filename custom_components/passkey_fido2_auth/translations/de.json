@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey-/FIDO2-Anbieter einrichten",
+        "description": "Aktiviere passwortloses Anmelden mit Passkeys und WebAuthn-Sicherheitsschlüsseln. Die normale Anmeldung mit Benutzername und Passwort bleibt verfügbar. Passkey support provided by seb5594.",
+        "data": {
+          "rp_id": "Relying-Party-ID (Domain, z. B. ha.example.com)",
+          "rp_name": "Anzeigename der Relying Party",
+          "allowed_origins": "Erlaubte Origins (HTTPS-Origins, kommagetrennt)",
+          "require_user_verification": "PIN oder Biometrie verlangen (für Schlüssel ohne PIN deaktiviert lassen)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Gib eine gültige Domain ohne Schema, Pfad oder Port ein.",
+      "invalid_origin": "Origins müssen https:// verwenden (oder http://localhost für lokale Tests)."
+    },
+    "abort": {
+      "single_instance_allowed": "Der Passkey-/FIDO2-Anbieter ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey-/FIDO2-Optionen",
+        "data": {
+          "rp_id": "Relying-Party-ID (Domain)",
+          "rp_name": "Anzeigename der Relying Party",
+          "allowed_origins": "Erlaubte Origins (HTTPS-Origins, kommagetrennt)",
+          "require_user_verification": "PIN oder Biometrie verlangen"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Registrierte Passkeys auflisten",
+      "description": "Listet registrierte FIDO2-/WebAuthn-Passkeys und YubiKeys auf.",
+      "fields": {
+        "user_id": {
+          "name": "Home-Assistant-Benutzer-ID",
+          "description": "Optionale Filterung nach Home-Assistant-Benutzer-ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Passkey / YubiKey widerrufen",
+      "description": "Löscht einen registrierten Passkey oder YubiKey anhand seiner Credential-ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Credential-ID",
+          "description": "Die ID des zu löschenden Schlüssels."
+        }
+      }
+    }
+  }
+}

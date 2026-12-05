@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer le fournisseur d’authentification Passkey / FIDO2",
+        "description": "Activez la connexion native sans mot de passe avec des clés d’accès et des clés de sécurité WebAuthn. La connexion habituelle par nom d’utilisateur et mot de passe reste disponible. Passkey support provided by seb5594.",
+        "data": {
+          "rp_id": "Identifiant du tiers de confiance (domaine, ex. ha.example.com)",
+          "rp_name": "Nom affiché du tiers de confiance",
+          "allowed_origins": "Origines autorisées (origines HTTPS séparées par des virgules)",
+          "require_user_verification": "Exiger un code PIN ou la biométrie (désactivez pour les clés à toucher uniquement)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Saisissez un nom de domaine valide sans schéma, chemin ni port.",
+      "invalid_origin": "Les origines doivent utiliser https:// (ou http://localhost pour les tests locaux)."
+    },
+    "abort": {
+      "single_instance_allowed": "Le fournisseur d’authentification Passkey / FIDO2 est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options Passkey / FIDO2",
+        "data": {
+          "rp_id": "Identifiant du tiers de confiance (domaine)",
+          "rp_name": "Nom affiché du tiers de confiance",
+          "allowed_origins": "Origines autorisées (origines HTTPS séparées par des virgules)",
+          "require_user_verification": "Exiger un code PIN ou la biométrie"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Lister les clés d’accès enregistrées",
+      "description": "Affiche les clés d’accès FIDO2 / WebAuthn et YubiKey enregistrées.",
+      "fields": {
+        "user_id": {
+          "name": "Identifiant utilisateur Home Assistant",
+          "description": "Filtre facultatif par identifiant utilisateur Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Révoquer la clé d’accès / YubiKey",
+      "description": "Supprime une clé d’accès ou YubiKey enregistrée à partir de son identifiant.",
+      "fields": {
+        "credential_id": {
+          "name": "Identifiant de la clé",
+          "description": "Identifiant de la clé à supprimer."
+        }
+      }
+    }
+  }
+}

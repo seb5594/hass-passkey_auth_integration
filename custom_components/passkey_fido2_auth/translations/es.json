@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurar el proveedor de autenticación Passkey / FIDO2",
+        "description": "Activa el inicio de sesión nativo sin contraseña con passkeys y llaves de seguridad WebAuthn. El inicio de sesión habitual con usuario y contraseña seguirá disponible. Passkey support provided by seb5594.",
+        "data": {
+          "rp_id": "ID de la parte dependiente (dominio, p. ej., ha.example.com)",
+          "rp_name": "Nombre visible de la parte dependiente",
+          "allowed_origins": "Orígenes permitidos (orígenes HTTPS separados por comas)",
+          "require_user_verification": "Exigir PIN o datos biométricos (desactívalo para llaves que solo requieren tocar)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Introduce un nombre de dominio válido sin esquema, ruta ni puerto.",
+      "invalid_origin": "Los orígenes deben usar https:// (o http://localhost para pruebas locales)."
+    },
+    "abort": {
+      "single_instance_allowed": "El proveedor de autenticación Passkey / FIDO2 ya está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de Passkey / FIDO2",
+        "data": {
+          "rp_id": "ID de la parte dependiente (dominio)",
+          "rp_name": "Nombre visible de la parte dependiente",
+          "allowed_origins": "Orígenes permitidos (orígenes HTTPS separados por comas)",
+          "require_user_verification": "Exigir PIN o datos biométricos"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Listar passkeys registrados",
+      "description": "Muestra los passkeys FIDO2 / WebAuthn y las llaves YubiKey registrados.",
+      "fields": {
+        "user_id": {
+          "name": "ID de usuario de Home Assistant",
+          "description": "Filtro opcional por ID de usuario de Home Assistant."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Revocar passkey / YubiKey",
+      "description": "Elimina un passkey o una llave YubiKey registrados mediante su ID de credencial.",
+      "fields": {
+        "credential_id": {
+          "name": "ID de credencial",
+          "description": "ID de la credencial que se eliminará."
+        }
+      }
+    }
+  }
+}

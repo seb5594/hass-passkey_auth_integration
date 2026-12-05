@@ -8,7 +8,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
-from ..const import STORAGE_KEY, STORAGE_VERSION
+from ..const import LEGACY_STORAGE_KEY, STORAGE_KEY, STORAGE_VERSION
 from ..domain import StoredPasskeyCredential
 
 
@@ -17,16 +17,27 @@ class CredentialRepository:
 
     def __init__(self, hass: HomeAssistant) -> None:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
+        self._legacy_store: Store[dict[str, Any]] = Store(
+            hass, STORAGE_VERSION, LEGACY_STORAGE_KEY
+        )
         self._credentials: dict[str, StoredPasskeyCredential] = {}
 
     async def async_load(self) -> None:
         raw = await self._store.async_load()
+        migrated = False
+        if not raw or "credentials" not in raw:
+            legacy = await self._legacy_store.async_load()
+            if legacy and "credentials" in legacy:
+                raw = legacy
+                migrated = True
         self._credentials.clear()
         if not raw or "credentials" not in raw:
             return
         for item in raw["credentials"]:
             cred = StoredPasskeyCredential.from_dict(item)
             self._credentials[cred.credential_id] = cred
+        if migrated:
+            await self.async_save()
 
     async def async_save(self) -> None:
         payload = {

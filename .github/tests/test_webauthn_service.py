@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import time
+from types import SimpleNamespace
+
 import pytest
 
-from custom_components.passkey_auth.application.webauthn_service import (
+from custom_components.passkey_fido2_auth.application.webauthn_service import (
     ChallengeStore,
     WebAuthnService,
 )
-from custom_components.passkey_auth.domain import (
+from custom_components.passkey_fido2_auth.domain import (
     PasskeyDomainError,
     StoredPasskeyCredential,
 )
@@ -32,6 +34,157 @@ def test_challenge_store_expired_rejected() -> None:
     assert ch.expires_at_monotonic < time.monotonic()
     with pytest.raises(PasskeyDomainError):
         store.consume(ch.challenge_id, expected_purpose="registration")
+
+
+def test_challenge_store_uses_unique_cryptographic_values() -> None:
+    store = ChallengeStore()
+    first = store.issue(purpose="authentication")
+    second = store.issue(purpose="authentication")
+
+    assert first.challenge_id != second.challenge_id
+    assert len(first.challenge_bytes) == 32
+    assert first.challenge_bytes != second.challenge_bytes
+
+
+def test_challenge_store_rejects_wrong_purpose_and_cannot_replay() -> None:
+    store = ChallengeStore()
+    challenge = store.issue(purpose="registration", user_id="user-1")
+
+    with pytest.raises(PasskeyDomainError, match="purpose mismatch"):
+        store.consume(challenge.challenge_id, expected_purpose="authentication")
+    with pytest.raises(PasskeyDomainError, match="not found or expired"):
+        store.consume(challenge.challenge_id, expected_purpose="registration")
+
+
+def test_registration_options_exclude_existing_credentials() -> None:
+    svc = WebAuthnService(
+        rp_id="ha.example.com",
+        rp_name="Home Assistant",
+        allowed_origins=["https://ha.example.com"],
+    )
+    existing = StoredPasskeyCredential(
+        credential_id="dGVzdC1jcmVkLWlk",
+        public_key="dGVzdC1wdWJrZXk",
+        user_id="ha-user-123",
+        username="sebastian",
+        label="Existing key",
+    )
+
+    _, options = svc.begin_registration(
+        user_id="ha-user-123",
+        username="sebastian",
+        display_name="Sebastian Schmidt",
+        existing_credentials=[existing],
+    )
+
+    assert options["excludeCredentials"][0]["id"] == existing.credential_id
+
+
+def test_required_user_verification_is_reflected_in_options() -> None:
+    svc = WebAuthnService(
+        rp_id="ha.example.com",
+        rp_name="Home Assistant",
+        allowed_origins=["https://ha.example.com"],
+        require_user_verification=True,
+    )
+
+    _, registration = svc.begin_registration("user-1", "user", "User", [])
+    _, authentication = svc.begin_authentication([])
+
+    assert registration["authenticatorSelection"]["userVerification"] == "required"
+    assert authentication["userVerification"] == "required"
+
+
+def test_registration_verification_stores_public_credential(monkeypatch: pytest.MonkeyPatch) -> None:
+    svc = WebAuthnService("ha.example.com", "Home Assistant", ["https://ha.example.com"])
+    challenge_id, _ = svc.begin_registration("user-1", "user", "User", [])
+    monkeypatch.setattr(
+        "custom_components.passkey_fido2_auth.application.webauthn_service.verify_registration_response",
+        lambda **_: SimpleNamespace(
+            credential_id=b"credential-id",
+            credential_public_key=b"public-key",
+            sign_count=2,
+            aaguid="test-aaguid",
+        ),
+    )
+
+    credential = svc.complete_registration(
+        challenge_id,
+        user_id="user-1",
+        username="user",
+        label="  Office key  ",
+        credential_json={"response": {"transports": ["usb", "nfc"]}},
+    )
+
+    assert credential.credential_id == "Y3JlZGVudGlhbC1pZA"
+    assert credential.public_key == "cHVibGljLWtleQ"
+    assert credential.label == "Office key"
+    assert credential.transports == ["usb", "nfc"]
+    assert credential.sign_count == 2
+    assert credential.aaguid == "test-aaguid"
+
+
+def test_registration_rejects_user_mismatch_before_verification() -> None:
+    svc = WebAuthnService("ha.example.com", "Home Assistant", ["https://ha.example.com"])
+    challenge_id, _ = svc.begin_registration("user-1", "user", "User", [])
+
+    with pytest.raises(PasskeyDomainError, match="user mismatch"):
+        svc.complete_registration(challenge_id, "user-2", "user", "Key", {})
+
+
+def test_authentication_verification_returns_updated_sign_count(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    svc = WebAuthnService("ha.example.com", "Home Assistant", ["https://ha.example.com"])
+    credential = StoredPasskeyCredential(
+        credential_id="Y3JlZGVudGlhbC1pZA",
+        public_key="cHVibGljLWtleQ",
+        user_id="user-1",
+        username="user",
+        label="Key",
+        sign_count=4,
+    )
+    challenge_id, _ = svc.begin_authentication([credential])
+    calls: list[dict[str, object]] = []
+
+    def verify(**kwargs: object) -> SimpleNamespace:
+        calls.append(kwargs)
+        return SimpleNamespace(new_sign_count=5)
+
+    monkeypatch.setattr(
+        "custom_components.passkey_fido2_auth.application.webauthn_service.verify_authentication_response",
+        verify,
+    )
+
+    new_count = svc.complete_authentication(challenge_id, {"id": "credential"}, credential)
+
+    assert new_count == 5
+    assert calls[0]["credential_current_sign_count"] == 4
+    assert calls[0]["expected_rp_id"] == "ha.example.com"
+    assert calls[0]["expected_origin"] == ["https://ha.example.com"]
+
+
+def test_authentication_verification_errors_are_normalized(monkeypatch: pytest.MonkeyPatch) -> None:
+    svc = WebAuthnService("ha.example.com", "Home Assistant", ["https://ha.example.com"])
+    credential = StoredPasskeyCredential(
+        credential_id="Y3JlZGVudGlhbC1pZA",
+        public_key="cHVibGljLWtleQ",
+        user_id="user-1",
+        username="user",
+        label="Key",
+    )
+    challenge_id, _ = svc.begin_authentication([credential])
+
+    def reject(**_: object) -> None:
+        raise ValueError("bad signature")
+
+    monkeypatch.setattr(
+        "custom_components.passkey_fido2_auth.application.webauthn_service.verify_authentication_response",
+        reject,
+    )
+
+    with pytest.raises(PasskeyDomainError, match="Passkey authentication failed"):
+        svc.complete_authentication(challenge_id, {}, credential)
 
 
 def test_begin_registration_and_authentication_options() -> None:

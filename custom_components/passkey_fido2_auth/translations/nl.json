@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passkey-/FIDO2-aanbieder instellen",
+        "description": "Schakel wachtwoordloos aanmelden in met passkeys en WebAuthn-beveiligingssleutels. Aanmelden met gebruikersnaam en wachtwoord blijft beschikbaar. Passkey support provided by seb5594.",
+        "data": {
+          "rp_id": "Relying Party-ID (domein, bijvoorbeeld ha.example.com)",
+          "rp_name": "Weergavenaam van de Relying Party",
+          "allowed_origins": "Toegestane origins (HTTPS-origins, gescheiden door komma’s)",
+          "require_user_verification": "Pincode of biometrie vereisen (uit laten voor sleutels die alleen aanraking vereisen)"
+        }
+      }
+    },
+    "error": {
+      "invalid_rp_id": "Voer een geldige domeinnaam in zonder schema, pad of poort.",
+      "invalid_origin": "Origins moeten https:// gebruiken (of http://localhost voor lokale tests)."
+    },
+    "abort": {
+      "single_instance_allowed": "De Passkey-/FIDO2-aanbieder is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passkey-/FIDO2-opties",
+        "data": {
+          "rp_id": "Relying Party-ID (domein)",
+          "rp_name": "Weergavenaam van de Relying Party",
+          "allowed_origins": "Toegestane origins (HTTPS-origins, gescheiden door komma’s)",
+          "require_user_verification": "Pincode of biometrie vereisen"
+        }
+      }
+    }
+  },
+  "services": {
+    "list_credentials": {
+      "name": "Geregistreerde passkeys weergeven",
+      "description": "Geeft geregistreerde FIDO2-/WebAuthn-passkeys en YubiKeys weer.",
+      "fields": {
+        "user_id": {
+          "name": "Home Assistant-gebruikers-ID",
+          "description": "Optioneel filter op Home Assistant-gebruikers-ID."
+        }
+      }
+    },
+    "revoke_credential": {
+      "name": "Passkey / YubiKey intrekken",
+      "description": "Verwijdert een geregistreerde passkey of YubiKey op basis van de credential-ID.",
+      "fields": {
+        "credential_id": {
+          "name": "Credential-ID",
+          "description": "De ID van de te verwijderen credential."
+        }
+      }
+    }
+  }
+}

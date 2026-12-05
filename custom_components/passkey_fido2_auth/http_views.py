@@ -18,7 +18,7 @@ class PasskeyLoginOptionsView(HomeAssistantView):
     """Unauthenticated endpoint issuing WebAuthn assertion options for the login screen."""
 
     url = f"{API_BASE_PATH}/login/options"
-    name = "api:passkey_auth:login_options"
+    name = "api:passkey_fido2_auth:login_options"
     requires_auth = False
 
     def __init__(
@@ -57,7 +57,7 @@ class PasskeyRegisterOptionsView(HomeAssistantView):
     """Authenticated endpoint starting YubiKey / Passkey enrollment for current HA user."""
 
     url = f"{API_BASE_PATH}/register/options"
-    name = "api:passkey_auth:register_options"
+    name = "api:passkey_fido2_auth:register_options"
     requires_auth = True
 
     def __init__(
@@ -91,7 +91,7 @@ class PasskeyRegisterVerifyView(HomeAssistantView):
     """Authenticated endpoint verifying YubiKey / Passkey attestation and saving it."""
 
     url = f"{API_BASE_PATH}/register/verify"
-    name = "api:passkey_auth:register_verify"
+    name = "api:passkey_fido2_auth:register_verify"
     requires_auth = True
 
     def __init__(
@@ -137,7 +137,7 @@ class PasskeyCredentialsListView(HomeAssistantView):
     """Authenticated endpoint listing and deleting current user's registered keys."""
 
     url = f"{API_BASE_PATH}/credentials"
-    name = "api:passkey_auth:credentials"
+    name = "api:passkey_fido2_auth:credentials"
     requires_auth = True
 
     def __init__(self, repository: CredentialRepository) -> None:
