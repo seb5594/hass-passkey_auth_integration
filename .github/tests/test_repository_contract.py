@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import json
+import asyncio
+import sys
+from types import ModuleType, SimpleNamespace
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
 
@@ -98,6 +102,29 @@ def test_standalone_login_uses_the_home_assistant_auth_flow() -> None:
     assert "redirect_uri: redirectUri" in script
     assert "const target = new URL(redirectUri)" in script
     assert 'target.searchParams.set("storeToken", "true")' in script
+
+
+def test_legacy_static_asset_fallback_uses_only_the_integration_frontend() -> None:
+    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
+
+    assert "router.add_static(STATIC_BASE_URL, str(frontend_dir), show_index=False)" in setup
+    assert "hass.http.register_static_path" not in setup
+    assert "async_register_static_paths" in setup
+
+
+def test_legacy_static_asset_fallback_mounts_the_fixed_frontend_directory() -> None:
+    from custom_components.passkey_fido2_auth import _async_register_static_frontend
+
+    legacy_http = ModuleType("homeassistant.components.http")
+    router = Mock()
+    hass = SimpleNamespace(http=SimpleNamespace(app=SimpleNamespace(router=router)))
+
+    with patch.dict(sys.modules, {"homeassistant.components.http": legacy_http}):
+        asyncio.run(_async_register_static_frontend(hass, COMPONENT / "frontend"))
+
+    router.add_static.assert_called_once_with(
+        "/passkey_fido2_auth_static", str(COMPONENT / "frontend"), show_index=False
+    )
 
 
 def _key_shape(value: object) -> object:

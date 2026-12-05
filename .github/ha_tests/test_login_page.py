@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from unittest.mock import AsyncMock, Mock
+
+from homeassistant.auth.models import Credentials
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.passkey_fido2_auth.const import DOMAIN
@@ -98,3 +101,27 @@ async def test_auth_provider_starts_a_native_home_assistant_login_flow(
         "challenge_id",
         "assertion",
     }
+
+
+async def test_auth_provider_reuses_credentials_asynchronously(hass) -> None:
+    """Existing provider credentials are awaited before a passkey login completes."""
+    entry = _entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    provider = hass.auth.get_auth_provider(DOMAIN, None)
+    assert provider is not None
+
+    credential = Credentials(
+        auth_provider_type=DOMAIN,
+        auth_provider_id=None,
+        data={"user_id": "existing-user"},
+    )
+    provider.async_credentials = AsyncMock(return_value=[credential])
+    provider.async_create_credentials = Mock()
+
+    result = await provider.async_get_or_create_credentials(
+        {"user_id": "existing-user"}
+    )
+
+    assert result is credential
+    provider.async_credentials.assert_awaited_once()
+    provider.async_create_credentials.assert_not_called()

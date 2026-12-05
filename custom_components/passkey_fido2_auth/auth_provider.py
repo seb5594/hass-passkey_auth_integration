@@ -61,7 +61,7 @@ class PasskeyAuthProvider(AuthProvider):
     ) -> Credentials:
         """Link verified Passkey user to their existing Home Assistant user account."""
         ha_user_id = flow_result["user_id"]
-        for credential in self.async_credentials():
+        for credential in await self.async_credentials():
             if credential.data.get("user_id") == ha_user_id:
                 return credential
 

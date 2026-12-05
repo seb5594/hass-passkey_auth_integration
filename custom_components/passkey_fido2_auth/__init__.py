@@ -17,6 +17,38 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
+async def _async_register_static_frontend(hass: HomeAssistant, frontend_dir: Path) -> None:
+    """Register frontend assets with both current and older supported Core APIs."""
+    from .const import STATIC_BASE_URL
+
+    try:
+        from homeassistant.components.http import StaticPathConfig
+    except ImportError:
+        StaticPathConfig = None
+
+    register_paths = getattr(hass.http, "async_register_static_paths", None)
+    if StaticPathConfig is not None and register_paths is not None:
+        await register_paths(
+            [
+                StaticPathConfig(
+                    url_path=STATIC_BASE_URL,
+                    path=str(frontend_dir),
+                    cache_headers=False,
+                )
+            ]
+        )
+        return
+
+    # Older Core versions lack the async static-path helper. Mount only this
+    # integration's fixed frontend directory directly on the aiohttp router;
+    # do not call the deprecated Home Assistant register_static_path API.
+    app = getattr(hass.http, "app", None)
+    router = getattr(app, "router", None)
+    if router is None or not hasattr(router, "add_static"):
+        raise RuntimeError("Home Assistant does not expose a static asset router")
+    router.add_static(STATIC_BASE_URL, str(frontend_dir), show_index=False)
+
+
 def _register_dynamic_auth_provider(
     hass: HomeAssistant,
     repository: CredentialRepository,
@@ -61,9 +93,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     import voluptuous as vol
     from homeassistant.components import panel_custom
     from homeassistant.components.frontend import add_extra_js_url
-    from homeassistant.components.http import StaticPathConfig
-    from homeassistant.core import SupportsResponse
     from homeassistant.helpers import config_validation as cv
+
+    try:
+        from homeassistant.core import SupportsResponse
+    except ImportError:
+        SupportsResponse = None
 
     from .application import WebAuthnService
     from .const import (
@@ -123,15 +158,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     frontend_dir = Path(__file__).parent / "frontend"
     if not domain_data.get(DATA_STATIC_REGISTERED):
-        await hass.http.async_register_static_paths(
-            [
-                StaticPathConfig(
-                    url_path=STATIC_BASE_URL,
-                    path=str(frontend_dir),
-                    cache_headers=False,
-                )
-            ]
-        )
+        await _async_register_static_frontend(hass, frontend_dir)
         add_extra_js_url(hass, f"{STATIC_BASE_URL}/passkey-auth-login.js")
         domain_data[DATA_STATIC_REGISTERED] = True
 
@@ -156,7 +183,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         sidebar_title="Passkeys",
         sidebar_icon="mdi:key-chain",
         require_admin=False,
-        config_panel_domain=DOMAIN,
     )
 
     async def handle_list_credentials(call: ServiceCall) -> ServiceResponse:
@@ -170,7 +196,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async def handle_revoke_credential(call: ServiceCall) -> None:
         await repository.async_remove(call.data["credential_id"])
 
-    if not hass.services.has_service(DOMAIN, "list_credentials"):
+    if SupportsResponse is not None and not hass.services.has_service(DOMAIN, "list_credentials"):
         hass.services.async_register(
             DOMAIN,
             "list_credentials",
@@ -202,7 +228,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from .const import DOMAIN, PANEL_URL_PATH
 
     _unregister_dynamic_auth_provider(hass)
-    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+    frontend.async_remove_panel(hass, PANEL_URL_PATH)
     hass.services.async_remove(DOMAIN, "list_credentials")
     hass.services.async_remove(DOMAIN, "revoke_credential")
     return True
