@@ -4,41 +4,15 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import voluptuous as vol
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.core import HomeAssistant
 
-from homeassistant.components.frontend import add_extra_js_url
-from homeassistant.components.http import StaticPathConfig
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
-from homeassistant.helpers import config_validation as cv
-
-from .application import WebAuthnService
-from .auth_provider import PasskeyAuthProvider
-from .const import (
-    ATTRIBUTION_TEXT,
-    CONF_ALLOWED_ORIGINS,
-    CONF_REQUIRE_USER_VERIFICATION,
-    CONF_RP_ID,
-    CONF_RP_NAME,
-    DATA_PROVIDER,
-    DATA_REPOSITORY,
-    DATA_STATIC_REGISTERED,
-    DATA_VIEWS_REGISTERED,
-    DATA_WEBAUTHN,
-    DEFAULT_RP_NAME,
-    DOMAIN,
-    PROVIDER_TYPE,
-    STATIC_BASE_URL,
-)
-from .http_views import (
-    PasskeyCredentialsListView,
-    PasskeyLoginOptionsView,
-    PasskeyRegisterOptionsView,
-    PasskeyRegisterVerifyView,
-)
-from .infrastructure import CredentialRepository
+    from .application import WebAuthnService
+    from .auth_provider import PasskeyAuthProvider
+    from .infrastructure import CredentialRepository
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,6 +27,9 @@ def _register_dynamic_auth_provider(
     Preserves the built-in 'homeassistant' username/password provider so users
     can always fall back to password login.
     """
+    from .auth_provider import PasskeyAuthProvider
+    from .const import ATTRIBUTION_TEXT, PROVIDER_TYPE
+
     providers: dict[tuple[str, str | None], Any] = getattr(hass.auth, "_providers", {})
     key = (PROVIDER_TYPE, None)
 
@@ -73,12 +50,45 @@ def _register_dynamic_auth_provider(
 
 
 def _unregister_dynamic_auth_provider(hass: HomeAssistant) -> None:
+    from .const import PROVIDER_TYPE
+
     providers: dict[tuple[str, str | None], Any] = getattr(hass.auth, "_providers", {})
     providers.pop((PROVIDER_TYPE, None), None)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Passkey / WebAuthn Auth Provider from a ConfigEntry."""
+    import voluptuous as vol
+
+    from homeassistant.components.frontend import add_extra_js_url
+    from homeassistant.components.http import StaticPathConfig
+    from homeassistant.core import SupportsResponse
+    from homeassistant.helpers import config_validation as cv
+
+    from .application import WebAuthnService
+    from .const import (
+        ATTRIBUTION_TEXT,
+        CONF_ALLOWED_ORIGINS,
+        CONF_REQUIRE_USER_VERIFICATION,
+        CONF_RP_ID,
+        CONF_RP_NAME,
+        DATA_PROVIDER,
+        DATA_REPOSITORY,
+        DATA_STATIC_REGISTERED,
+        DATA_VIEWS_REGISTERED,
+        DATA_WEBAUTHN,
+        DEFAULT_RP_NAME,
+        DOMAIN,
+        STATIC_BASE_URL,
+    )
+    from .http_views import (
+        PasskeyCredentialsListView,
+        PasskeyLoginOptionsView,
+        PasskeyRegisterOptionsView,
+        PasskeyRegisterVerifyView,
+    )
+    from .infrastructure import CredentialRepository
+
     domain_data = hass.data.setdefault(DOMAIN, {})
     cfg = {**entry.data, **entry.options}
 
@@ -167,6 +177,8 @@ async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload Passkey / WebAuthn Auth Provider cleanly."""
+    from .const import DOMAIN
+
     _unregister_dynamic_auth_provider(hass)
     hass.services.async_remove(DOMAIN, "list_credentials")
     hass.services.async_remove(DOMAIN, "revoke_credential")
