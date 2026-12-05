@@ -138,6 +138,8 @@ jobs:
     env:
       # Old ruamel-yaml releases need this GCC warning demoted to build on current runners.
       CFLAGS: -Wno-error=incompatible-pointer-types
+      # pytest-socket must allow asyncio's local wake-up socket while blocking network access.
+      PYTEST_ADDOPTS: --allow-unix-socket
     outputs:
       expected: ${{ steps.probe.outputs.expected }}
     steps:
