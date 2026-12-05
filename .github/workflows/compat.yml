@@ -54,7 +54,7 @@ jobs:
           targets = [target for target in json.loads(os.environ["HA_TARGETS"])
                      if Version(target["homeassistant"]) >= minimum]
           for target in targets:
-              if target["homeassistant"].startswith("2024.7."):
+              if Version(target["homeassistant"]) < Version("2025.4.0"):
                   target["pins"] = [*target.get("pins", []), "pyOpenSSL<25"]
           if not targets:
               raise SystemExit("No Home Assistant releases match the declared minimum")
