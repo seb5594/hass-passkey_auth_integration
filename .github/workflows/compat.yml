@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      releases: ${{ steps.releases.outputs.releases }}
+      releases: ${{ steps.supported.outputs.releases }}
       engine: ${{ steps.releases.outputs.engine }}
     steps:
       - uses: actions/checkout@v7
@@ -39,6 +39,27 @@ jobs:
           persist-credentials: false
       - id: releases
         uses: ./.engine/.actions/ha-targets
+      - id: supported
+        env:
+          HA_TARGETS: ${{ steps.releases.outputs.releases }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import os
+          from pathlib import Path
+
+          from packaging.version import Version
+
+          minimum = Version(json.loads(Path("hacs.json").read_text())["homeassistant"])
+          targets = [target for target in json.loads(os.environ["HA_TARGETS"])
+                     if Version(target["homeassistant"]) >= minimum]
+          for target in targets:
+              if target["homeassistant"].startswith("2024.7."):
+                  target["pins"] = [*target.get("pins", []), "pyOpenSSL<25"]
+          if not targets:
+              raise SystemExit("No Home Assistant releases match the declared minimum")
+          print(f"releases={json.dumps(targets, separators=(',', ':'))}")
+          PY
 
   test:
     needs: releases
