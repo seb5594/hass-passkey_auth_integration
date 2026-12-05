@@ -58,7 +58,7 @@ test("uses the standalone defaults when no OAuth parameters are present", () => 
 test("forwards the original OAuth client and PKCE values to Home Assistant", () => {
   const helpers = loadHelpers();
   const context = helpers.getAuthorizationContext(
-    "?client_id=https%3A%2F%2Fha.example%2F&redirect_uri=https%3A%2F%2Fha.example%2F%3Fauth_callback%3D1&response_type=code&code_challenge=pkce-value&code_challenge_method=S256",
+    "?client_id=https%3A%2F%2Fha.example%2F&redirect_uri=https%3A%2F%2Fha.example%2F%3Fauth_callback%3D1&response_type=code&code_challenge=trNLd_Z5BU1TVa_g2Uh-QqVHVFcuHDCOme7Hf9jnD7c&code_challenge_method=S256",
     "https://ha.example",
   );
 
@@ -72,10 +72,47 @@ test("forwards the original OAuth client and PKCE values to Home Assistant", () 
       client_id: "https://ha.example/",
       redirect_uri: "https://ha.example/?auth_callback=1",
       handler: ["passkey_fido2_auth", null],
-      code_challenge: "pkce-value",
+      code_challenge: "trNLd_Z5BU1TVa_g2Uh-QqVHVFcuHDCOme7Hf9jnD7c",
       code_challenge_method: "S256",
-      response_type: "code",
     },
+  );
+});
+
+test("omits response_type because authorization-code is the Core default", () => {
+  const helpers = loadHelpers();
+  const context = helpers.getAuthorizationContext(
+    "?client_id=https%3A%2F%2Fha.example%2F&response_type=code",
+    "https://ha.example",
+  );
+  const request = helpers.buildLoginFlowRequest(context, "passkey_fido2_auth");
+
+  assert.equal(request.response_type, undefined);
+  assert.equal(request.handler[0], "passkey_fido2_auth");
+});
+
+test("rejects malformed or unsupported PKCE parameters instead of downgrading", () => {
+  const helpers = loadHelpers();
+  const context = helpers.getAuthorizationContext(
+    "?client_id=https%3A%2F%2Fha.example%2F&code_challenge=short&code_challenge_method=S256",
+    "https://ha.example",
+  );
+
+  assert.throws(
+    () => helpers.buildLoginFlowRequest(context, "passkey_fido2_auth"),
+    /invalid_pkce_parameters/,
+  );
+});
+
+test("rejects response types other than authorization code", () => {
+  const helpers = loadHelpers();
+  const context = helpers.getAuthorizationContext(
+    "?client_id=https%3A%2F%2Fha.example%2F&response_type=token",
+    "https://ha.example",
+  );
+
+  assert.throws(
+    () => helpers.buildLoginFlowRequest(context, "passkey_fido2_auth"),
+    /unsupported_response_type/,
   );
 });
 

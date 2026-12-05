@@ -43,19 +43,30 @@
   }
 
   function buildLoginFlowRequest(context, providerType) {
+    if (context.responseType && context.responseType !== "code") {
+      throw new Error("unsupported_response_type");
+    }
+
     const request = {
       client_id: context.clientId,
       redirect_uri: context.redirectUri,
       handler: [providerType, null],
     };
-    if (context.codeChallenge) {
+
+    // Home Assistant Core versions in our compatibility window do not all
+    // accept response_type on /auth/login_flow. Authorization-code is the
+    // endpoint's default, so validate the input above and omit that field.
+    // PKCE is only sent when the complete S256 pair is present and valid.
+    if (context.codeChallenge || context.codeChallengeMethod) {
+      if (
+        !context.codeChallenge ||
+        !/^[A-Za-z0-9_-]{43}$/.test(context.codeChallenge) ||
+        context.codeChallengeMethod !== "S256"
+      ) {
+        throw new Error("invalid_pkce_parameters");
+      }
       request.code_challenge = context.codeChallenge;
-    }
-    if (context.codeChallengeMethod) {
       request.code_challenge_method = context.codeChallengeMethod;
-    }
-    if (context.responseType) {
-      request.response_type = context.responseType;
     }
     return request;
   }

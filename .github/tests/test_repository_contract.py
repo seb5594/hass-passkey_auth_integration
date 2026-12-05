@@ -114,10 +114,16 @@ def test_standalone_login_uses_the_home_assistant_auth_flow() -> None:
     assert "navigator.credentials?.get" in script
     assert 'fetch("/auth/login_flow"' in script
     assert 'fetch(`/auth/login_flow/${encodeURIComponent(flow.flow_id)}`' in script
-    assert 'redirectUri = `${window.location.origin}/?auth_callback=1`' in script
-    assert "redirect_uri: redirectUri" in script
-    assert "const target = new URL(redirectUri)" in script
-    assert 'target.searchParams.set("storeToken", "true")' in script
+    helpers = (COMPONENT / "frontend" / "passkey-auth-login.js").read_text(
+        encoding="utf-8"
+    )
+    assert "getAuthorizationContext" in script
+    assert "buildLoginFlowRequest" in script
+    assert "buildCallbackUrl" in script
+    assert 'params.get("redirect_uri") || `${origin}/?auth_callback=1`' in helpers
+    assert 'target.searchParams.set("storeToken", "true")' in helpers
+    assert 'request.response_type' not in helpers
+    assert 'context.responseType !== "code"' in helpers
 
 
 def test_legacy_static_asset_fallback_uses_public_file_views() -> None:

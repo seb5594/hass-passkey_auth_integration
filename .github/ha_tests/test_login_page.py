@@ -91,7 +91,7 @@ async def test_login_page_uses_the_compatible_home_assistant_flow_request(
     assert response.status == 200
     script = await response.text()
     assert '"/auth/login_flow"' in script
-    assert 'handler: [DOMAIN, null]' in script
+    assert "buildLoginFlowRequest" in script
     assert 'response_type: "code"' not in script
 
 
