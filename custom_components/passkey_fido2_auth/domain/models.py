@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 
@@ -23,7 +23,7 @@ class StoredPasskeyCredential:
     sign_count: int = 0
     transports: list[str] = field(default_factory=list)
     aaguid: str = ""
-    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     last_used_at: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -66,7 +66,9 @@ class StoredPasskeyCredential:
             sign_count=int(data.get("sign_count", 0)),
             transports=list(data.get("transports", [])),
             aaguid=str(data.get("aaguid", "")),
-            created_at=str(data.get("created_at", datetime.now(UTC).isoformat())),
+            created_at=str(
+                data.get("created_at", datetime.now(timezone.utc).isoformat())
+            ),
             last_used_at=data.get("last_used_at"),
         )
 

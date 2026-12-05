@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -63,7 +63,7 @@ class CredentialRepository:
         if cred is None:
             return
         cred.sign_count = new_sign_count
-        cred.last_used_at = datetime.now(UTC).isoformat()
+        cred.last_used_at = datetime.now(timezone.utc).isoformat()
         await self.async_save()
 
     async def async_remove(self, credential_id: str, user_id: str | None = None) -> bool:
