@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
+import custom_components.passkey_fido2_auth.application.webauthn_service as webauthn_service
 from custom_components.passkey_fido2_auth.application.webauthn_service import (
     ChallengeStore,
     WebAuthnService,
@@ -78,6 +79,24 @@ def test_registration_options_exclude_existing_credentials() -> None:
     )
 
     assert options["excludeCredentials"][0]["id"] == existing.credential_id
+
+
+def test_legacy_webauthn_receives_a_text_user_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[dict[str, object]] = []
+
+    def generate(**kwargs: object) -> object:
+        calls.append(kwargs)
+        return object()
+
+    monkeypatch.setattr(webauthn_service, "_WEBAUTHN_MAJOR_VERSION", 1)
+    monkeypatch.setattr(webauthn_service, "generate_registration_options", generate)
+    monkeypatch.setattr(webauthn_service, "options_to_json", lambda _: "{}")
+
+    webauthn_service.WebAuthnService(
+        "ha.example.com", "Home Assistant", ["https://ha.example.com"]
+    ).begin_registration("legacy-user", "user", "User", [])
+
+    assert calls[0]["user_id"] == "legacy-user"
 
 
 def test_required_user_verification_is_reflected_in_options() -> None:

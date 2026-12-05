@@ -17,7 +17,9 @@
   "issue_tracker": "https://github.com/seb5594/hass-passkey_fido2_auth_integration/issues",
   "requirements": [
     "webauthn >= 1.2.0, < 2.0; python_version < '3.12'",
+    "pydantic < 2; python_version < '3.12'",
+    "cbor2 < 6; python_version < '3.12'",
     "webauthn >= 2.1.0, < 3.0; python_version >= '3.12'"
   ],
-  "version": "2026.12.05.dev8"
+  "version": "2026.12.05.dev9"
 }

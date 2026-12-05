@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from importlib.metadata import version as package_version
 import json
 import secrets
 import time
@@ -24,6 +25,8 @@ from webauthn.helpers.structs import (
 )
 
 from ..domain import AuthChallenge, PasskeyDomainError, StoredPasskeyCredential
+
+_WEBAUTHN_MAJOR_VERSION = int(package_version("webauthn").split(".", maxsplit=1)[0])
 
 
 class ChallengeStore:
@@ -117,7 +120,9 @@ class WebAuthnService:
         options = generate_registration_options(
             rp_id=self.rp_id,
             rp_name=self.rp_name,
-            user_id=user_id.encode("utf-8"),
+            # py_webauthn 1.x accepts a string and encodes it internally; 2.x
+            # changed this argument to bytes. Keep both supported API generations.
+            user_id=user_id if _WEBAUTHN_MAJOR_VERSION < 2 else user_id.encode("utf-8"),
             user_name=username,
             user_display_name=display_name or username,
             challenge=challenge.challenge_bytes,
