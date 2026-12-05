@@ -28,23 +28,28 @@ def _entry(hass) -> MockConfigEntry:
 
 async def _setup_integration(hass) -> MockConfigEntry:
     """Set up dependencies before registering the public login views."""
-    # The matrix harness marks manifest dependencies loaded to avoid hardware
-    # setup; HTTP and Frontend need their real setup code for this test.
+    # The matrix harness marks manifest dependencies as loaded. Initialize only
+    # the runtime services used by the integration: setting up the full frontend
+    # also starts onboarding analytics and unrelated external integrations.
+    hass.data.setdefault("frontend_extra_module_url", set())
     components = hass.config.components
-    for component in ("http", "frontend", "auth"):
-        # Newer Core tracks platforms in _ComponentSet and disallows discard()
-        # and removing a name that was only added to its aggregate set.
-        all_components = getattr(components, "_all_components", None)
-        top_level_components = getattr(components, "_top_level_components", None)
-        if all_components is not None and top_level_components is not None:
-            all_components.discard(component)
-            top_level_components.discard(component)
+    for component in ("http", "auth"):
+        # Core's _ComponentSet overrides discard() in some releases. Call the
+        # base implementation and keep its bookkeeping sets in sync.
+        for attr in ("_all_components", "_top_level_components"):
+            tracked = getattr(components, attr, None)
+            if isinstance(tracked, set):
+                set.discard(tracked, component)
+        if isinstance(components, set):
             set.discard(components, component)
         else:
             components.discard(component)
         assert await async_setup_component(hass, component, {})
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
+    assert "/passkey_fido2_auth_static/passkey-auth-login.js" in hass.data[
+        "frontend_extra_module_url"
+    ]
     return entry
 
 
@@ -70,6 +75,24 @@ async def test_login_page_script_is_available_before_authentication(hass, hass_c
 
     assert response.status == 200
     assert "navigator.credentials" in await response.text()
+
+
+async def test_login_page_uses_the_compatible_home_assistant_flow_request(
+    hass, hass_client
+) -> None:
+    """The login UI must use fields accepted by older Core login-flow endpoints."""
+    await _setup_integration(hass)
+
+    client = await hass_client()
+    response = await client.get(
+        "/passkey_fido2_auth_static/passkey-login-page.js"
+    )
+
+    assert response.status == 200
+    script = await response.text()
+    assert '"/auth/login_flow"' in script
+    assert 'handler: [DOMAIN, null]' in script
+    assert 'response_type: "code"' not in script
 
 
 async def test_android_asset_links_are_public_and_include_official_signing_keys(

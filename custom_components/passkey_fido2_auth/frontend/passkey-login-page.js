@@ -68,7 +68,6 @@
         client_id: clientId,
         redirect_uri: redirectUri,
         handler: [DOMAIN, null],
-        response_type: "code",
       }),
     });
     const flow = await response.json();
