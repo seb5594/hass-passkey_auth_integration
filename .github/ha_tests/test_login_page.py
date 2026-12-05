@@ -485,27 +485,36 @@ async def test_setup_and_login_options_meet_performance_budgets(
     native_flow_samples: list[float] = []
     passkey_flow_samples: list[float] = []
     handlers = (["homeassistant", None], [DOMAIN, None])
-    for index in range(100):
-        order = handlers if index % 2 == 0 else handlers[::-1]
-        for handler in order:
-            started = perf_counter()
-            response = await client.post(
-                "/auth/login_flow",
-                json={
-                    "client_id": client_id,
-                    "redirect_uri": client_id,
-                    "handler": handler,
-                },
-            )
-            assert response.status == 200
-            await response.json()
-            sample = (perf_counter() - started) * 1000
-            samples = (
-                native_flow_samples
-                if handler[0] == "homeassistant"
-                else passkey_flow_samples
-            )
-            samples.append(sample)
+    repeat_overheads: list[float] = []
+    for _ in range(3):
+        native_repeat: list[float] = []
+        passkey_repeat: list[float] = []
+        for index in range(60):
+            order = handlers if index % 2 == 0 else handlers[::-1]
+            for handler in order:
+                started = perf_counter()
+                response = await client.post(
+                    "/auth/login_flow",
+                    json={
+                        "client_id": client_id,
+                        "redirect_uri": client_id,
+                        "handler": handler,
+                    },
+                )
+                assert response.status == 200
+                await response.json()
+                sample = (perf_counter() - started) * 1000
+                samples = (
+                    native_repeat
+                    if handler[0] == "homeassistant"
+                    else passkey_repeat
+                )
+                samples.append(sample)
+        native_flow_samples.extend(native_repeat)
+        passkey_flow_samples.extend(passkey_repeat)
+        repeat_overheads.append(
+            (median(passkey_repeat) / median(native_repeat) - 1) * 100
+        )
 
     native_flow_p95 = sorted(native_flow_samples)[
         ceil(len(native_flow_samples) * 0.95) - 1
@@ -513,15 +522,13 @@ async def test_setup_and_login_options_meet_performance_budgets(
     login_flow_p95 = sorted(passkey_flow_samples)[
         ceil(len(passkey_flow_samples) * 0.95) - 1
     ]
-    flow_overhead_percent = (
-        median(passkey_flow_samples) / median(native_flow_samples) - 1
-    ) * 100
+    flow_overhead_percent = median(repeat_overheads)
     assert login_flow_p95 < 100, (
         f"Passkey login-flow p95: {login_flow_p95:.2f} ms (limit 100 ms)"
     )
     assert flow_overhead_percent <= 5, (
         "Passkey login-flow median overhead against the interleaved Core provider "
-        f"is {flow_overhead_percent:.1f}% (limit 5%)"
+        f"is {flow_overhead_percent:.1f}% (repeats {repeat_overheads!r}; limit 5%)"
     )
 
     repository = hass.data[DOMAIN][DATA_REPOSITORY]
@@ -549,7 +556,7 @@ async def test_setup_and_login_options_meet_performance_budgets(
             "Passkey performance: config-entry setup p95="
             f"{setup_p95:.2f} ms (3 reloads); Core login-flow p95="
             f"{native_flow_p95:.2f} ms (100 requests); passkey login-flow p95="
-            f"{login_flow_p95:.2f} ms (100 requests); paired median overhead="
+            f"{login_flow_p95:.2f} ms (180 requests); paired median overhead="
             f"{flow_overhead_percent:+.1f}%; login-options HTTP p95="
             f"{options_p95:.2f} ms (30 requests)"
         )

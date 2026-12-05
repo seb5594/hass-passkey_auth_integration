@@ -14,7 +14,7 @@ from homeassistant.auth.providers import AUTH_PROVIDERS, AuthProvider, LoginFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 
-from .const import ATTRIBUTION_TEXT, PROVIDER_NAME, PROVIDER_TYPE
+from .const import PROVIDER_NAME, PROVIDER_TYPE
 from .domain import PasskeyDomainError
 from .infrastructure import CredentialRepository
 
@@ -164,7 +164,4 @@ class PasskeyLoginFlow(LoginFlow):
                 }
             ),
             errors=errors,
-            description_placeholders={
-                "attribution": ATTRIBUTION_TEXT,
-            },
         )
