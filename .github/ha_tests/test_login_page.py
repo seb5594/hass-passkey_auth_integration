@@ -147,6 +147,9 @@ async def test_core_authorize_page_contains_the_passkey_redirect(hass, hass_clie
     response = await client.get("/auth/authorize")
 
     assert response.status == 200
+    assert response.content_type == "text/html"
+    assert response.charset == "utf-8"
+    assert "Content-Disposition" not in response.headers
     html = await response.text()
     assert (
         '<script src="/passkey_fido2_auth_static/passkey-auth-redirect.js" '

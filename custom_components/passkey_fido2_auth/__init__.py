@@ -161,6 +161,12 @@ async def _async_patch_authorize_route(
 
                 stale_headers = {
                     "content-length",
+                    # Core serves this route from an extensionless file named
+                    # `authorize`. FileResponse may therefore advertise it as
+                    # application/octet-stream, which makes browsers download
+                    # the HTML instead of rendering the login page.
+                    "content-type",
+                    "content-disposition",
                     "content-encoding",
                     "transfer-encoding",
                     "etag",
@@ -177,6 +183,8 @@ async def _async_patch_authorize_route(
                     body=updated_document.encode("utf-8"),
                     status=response.status,
                     headers=headers,
+                    content_type="text/html",
+                    charset="utf-8",
                 )
 
             try:

@@ -45,7 +45,13 @@ def test_route_patch_caches_file_and_restores_original_handler(tmp_path) -> None
             return await asyncio.to_thread(function, *args)
 
     async def original(request):
-        return web.FileResponse(authorize_file)
+        return web.FileResponse(
+            authorize_file,
+            headers={
+                "Content-Disposition": 'attachment; filename="authorize"',
+                "Content-Type": "application/octet-stream",
+            },
+        )
 
     async def run_test() -> None:
         app = web.Application()
@@ -73,6 +79,9 @@ def test_route_patch_caches_file_and_restores_original_handler(tmp_path) -> None
 
         assert first.status == 200
         assert second.status == 200
+        assert first.content_type == "text/html"
+        assert first.charset == "utf-8"
+        assert "Content-Disposition" not in first.headers
         assert b"passkey-auth-redirect.js" in first.body
         assert first.body.count(b"data-passkey-fido2-auth-bridge") == 1
         assert second.body.count(b"data-passkey-fido2-auth-bridge") == 1
