@@ -11,7 +11,7 @@ class PasskeyDomainError(Exception):
     """Base domain exception for WebAuthn / Passkey operations."""
 
 
-@dataclass(slots=True)
+@dataclass
 class StoredPasskeyCredential:
     """Represents a registered FIDO2/WebAuthn authenticator (e.g. YubiKey NFC)."""
 
@@ -73,7 +73,7 @@ class StoredPasskeyCredential:
         )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class AuthChallenge:
     """Single-use cryptographic challenge bound to a registration or login ceremony."""
 

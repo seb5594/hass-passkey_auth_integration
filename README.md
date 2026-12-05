@@ -8,8 +8,8 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-passkey_fido2_auth_integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202025.12.4&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.05.dev1"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.dev1&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.05.dev1/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.05.dev2"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.dev2&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.05.dev2/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-passkey_fido2_auth_integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=21%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-passkey_fido2_auth_integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -21,7 +21,7 @@
 
 [![Status: Pre-release](https://img.shields.io/badge/Status-Pre--release-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
 
-> **Pre-release: `2026.12.05.dev1`** — This development build is for testing and may change before a stable release.
+> **Pre-release: `2026.12.05.dev2`** — This development build is for testing and may change before a stable release.
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
@@ -29,7 +29,7 @@ Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security ke
 
 **Documentation:** [Deutsch](README.de.md) · [English](README.md)
 
-Home Assistant setup and service labels are translated into German, Spanish, French, Italian, Dutch, Polish, and Brazilian Portuguese, with English as the source language.
+Setup, service, passkey-management, and sign-in text is available in English, all 64 Home Assistant Core locale codes, and Malay as an additional language (65 locales total). Newly added translations are machine-generated and may need native-speaker review.
 
 ## Features
 
@@ -63,7 +63,7 @@ Sign in to the Home Assistant Companion App and open **Passkeys** from the sideb
 
 The **Passkeys** panel shows only passkeys for the currently signed-in Home Assistant user. You can remove a key from the same screen. Home Assistant does not currently provide a supported API for integrations to add custom sections to **Profile → Security**, so the integration manages passkeys through this dedicated panel.
 
-The main panel and sign-in labels are available for all 65 locales currently listed by Home Assistant Core. Full panel messages are translated in German, English, Spanish, French, Italian, Dutch, Polish, and Brazilian Portuguese; detailed text in other locales falls back to English. The integration setup flow currently has translations in those eight languages.
+The panel, sign-in page, and setup flow include complete messages for all 64 locale codes currently listed by Home Assistant Core, plus Malay (65 locales total). Newly added translations were machine-generated and should be reviewed by native speakers.
 
 The integration serves Digital Asset Links at `/.well-known/assetlinks.json` for the official Android Companion signing certificates. The Companion App must also enable WebAuthn in its embedded WebView; releases that do not support this still need a system browser such as Chrome. WebView passkeys require the RP domain to serve this file directly over HTTPS.
 
@@ -90,7 +90,7 @@ The authenticated HTTP API also provides registration options, registration veri
 
 - Home Assistant verifies the challenge, origin, RP ID, signature, and authenticator response on the server.
 - Registration and authentication challenges are random, single-use, and expire after 120 seconds.
-- The integration stores the credential ID, COSE public key, sign counter, and device metadata in `.storage/passkey_fido2_auth.credentials`. On upgrade it imports credentials from `.storage/passkey_auth.credentials`. Back up Home Assistant's `.storage` data as part of your normal backup plan.
+- The integration stores the credential ID, COSE public key, sign counter, and device metadata in `.storage/passkey_fido2_auth.credentials`. Back up Home Assistant's `.storage` data as part of your normal backup plan.
 - A passkey is bound to its RP ID. Changing the host name or RP ID can make existing credentials unusable; register a replacement before changing your public URL.
 - Keep a working Home Assistant password login and at least one alternate authenticator available before removing or replacing a key.
 - `require_user_verification` defaults to off for compatibility with touch-only YubiKeys. Turn it on when you want the browser/authenticator to require a PIN or device biometric.

@@ -9,6 +9,9 @@ from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPONENT = ROOT / "custom_components" / "passkey_fido2_auth"
+HOME_ASSISTANT_CORE_LOCALES = set(
+    "af ar bg bn bs ca cs cy da de el en en-GB eo es es-419 et eu fa fi fr fy ga gl gsw he hi hr hu hy id is it ja ka ko lb lt lv mk ml nb nl nn pl pt pt-BR ro ru sk sl sq sr sr-Latn sv ta te th tr uk ur vi zh-Hans zh-Hant".split()
+)
 
 
 def test_strings_are_the_canonical_english_translation() -> None:
@@ -40,11 +43,7 @@ def test_repository_has_all_published_translation_locales() -> None:
         )
     )
 
-    core_locales = set(
-        "af ar bg bn bs ca cs cy da de el en en-GB eo es es-419 et eu fa fi fr fy ga gl gsw he hi hr hu hy id is it ja ka ko lb lt lv mk ml nb nl nn pl pt pt-BR ro ru sk sl sq sr sr-Latn sv ta te th tr uk ur vi zh-Hans zh-Hant".split()
-    )
-
-    assert core_locales <= panel_locales
+    assert HOME_ASSISTANT_CORE_LOCALES <= panel_locales
     assert locales == panel_locales
 
 
@@ -65,16 +64,14 @@ def test_companion_panel_translations_are_complete_and_consistent() -> None:
             encoding="utf-8"
         )
     )
-    expected_locales = set(
-        "af ar bg bn bs ca cs cy da de el en en-GB eo es es-419 et eu fa fi fy fr ga gl gsw he hi hr hu hy id it is ja ka ko lb lt lv mk ml ms nl nb nn pl pt pt-BR ro ru sk sl sr sr-Latn sv sq ta te th tr uk ur vi zh-Hans zh-Hant".split()
-    )
+    expected_locales = HOME_ASSISTANT_CORE_LOCALES | {"ms"}
     english_keys = set(messages["en"])
     required_keys = {"title", "add_passkey", "login_title", "login_action"}
 
     assert expected_locales == set(messages)
     assert {"intro", "unsupported", "confirm_remove"} <= english_keys
     for locale, translation in messages.items():
-        assert set(translation) <= english_keys, locale
+        assert set(translation) == english_keys, locale
         assert required_keys <= set(translation), locale
         assert all(
             isinstance(value, str) and value for value in translation.values()

@@ -6,7 +6,7 @@
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Status: Vorabversion](https://img.shields.io/badge/Status-Vorabversion-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
 
-> **Vorabversion: `2026.12.05.dev1`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
+> **Vorabversion: `2026.12.05.dev2`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -14,7 +14,7 @@
 
 **Dokumentation:** [Deutsch](README.de.md) · [English](README.md)
 
-Die Texte für Einrichtung und Dienste sind neben Englisch in Deutsch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch und brasilianischem Portugiesisch verfügbar.
+Einrichtung, Dienste, Passkey-Verwaltung und Anmeldeseite sind auf Deutsch, Englisch und in allen 64 Sprachcodes von Home Assistant Core sowie zusätzlich auf Malaiisch verfügbar (65 Sprachen insgesamt). Die ergänzten Texte wurden maschinell übersetzt und können noch sprachliche Fehler enthalten.
 
 ## Funktionen
 
@@ -48,7 +48,7 @@ Melde dich in der Home-Assistant-Companion-App an und öffne in der Seitenleiste
 
 Das Seitenleisten-Panel **Passkeys** zeigt nur Passkeys des aktuell angemeldeten Home-Assistant-Benutzers. Du kannst Einträge dort auch entfernen. Home Assistant bietet Integrationen derzeit keine unterstützte Schnittstelle, um eigene Bereiche zu **Profil → Sicherheit** hinzuzufügen. Deshalb verwaltet dieses Panel die Passkeys.
 
-Die wichtigsten Titel und Aktionen im Panel und auf der Anmeldeseite sind für alle 65 Sprachen verfügbar, die Home Assistant Core derzeit aufführt. Vollständige Panel-Texte gibt es auf Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch und brasilianischem Portugiesisch. Detailtexte anderer Sprachen verwenden als Rückfall Englisch. Der Einrichtungsdialog der Integration ist derzeit in diesen acht Sprachen übersetzt.
+Das Panel, die Anmeldeseite und der Einrichtungsdialog enthalten vollständige Texte für alle 64 Sprachcodes, die Home Assistant Core derzeit aufführt, sowie zusätzlich für Malaiisch (65 Sprachen insgesamt). Die neu ergänzten Übersetzungen wurden maschinell erstellt und sollten von Muttersprachlern geprüft werden.
 
 Die Integration stellt unter `/.well-known/assetlinks.json` die Digital-Asset-Links für die Signaturzertifikate der offiziellen Android-Companion-App bereit. Zusätzlich muss die Companion App WebAuthn in ihrem eingebetteten WebView aktivieren. App-Versionen ohne diese Unterstützung benötigen weiterhin einen Systembrowser wie Chrome. WebView-Passkeys setzen voraus, dass die RP-Domain diese Datei direkt über HTTPS ausliefert.
 
@@ -75,7 +75,7 @@ Die authentifizierte HTTP-API stellt außerdem Endpunkte für Registrierungsopti
 
 - Home Assistant prüft Challenge, Origin, RP-ID, Signatur und Authenticator-Antwort auf dem Server.
 - Registrierungs- und Anmelde-Challenges sind zufällig, einmalig verwendbar und laufen nach 120 Sekunden ab.
-- Die Integration speichert Credential-ID, COSE-Public-Key, Signaturzähler und Geräteinformationen in `.storage/passkey_fido2_auth.credentials`. Beim Update importiert sie Zugangsdaten aus `.storage/passkey_auth.credentials`. Sichere den `.storage`-Ordner wie den übrigen Home-Assistant-Datenbestand.
+- Die Integration speichert Credential-ID, COSE-Public-Key, Signaturzähler und Geräteinformationen in `.storage/passkey_fido2_auth.credentials`. Sichere den `.storage`-Ordner wie den übrigen Home-Assistant-Datenbestand.
 - Ein Passkey ist an seine RP-ID gebunden. Nach einer Änderung des Hostnamens oder der RP-ID können bestehende Schlüssel unbrauchbar werden. Registriere daher einen Ersatzschlüssel, bevor du deine URL änderst.
 - Behalte eine funktionierende Passwortanmeldung und mindestens einen zweiten Authenticator, bevor du einen Schlüssel entfernst oder austauschst.
 - `require_user_verification` ist standardmäßig deaktiviert, damit YubiKeys funktionieren, die nur eine Berührung erfordern. Aktiviere die Option, wenn Browser oder Authenticator zusätzlich eine PIN oder Biometrie verlangen sollen.
