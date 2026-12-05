@@ -48,7 +48,18 @@ class PasskeyLoginOptionsView(HomeAssistantView):
                 status=404,
             )
 
-        challenge_id, options = self._webauthn.begin_authentication(creds)
+        try:
+            challenge_id, options = self._webauthn.begin_authentication(creds)
+        except PasskeyDomainError:
+            return web.json_response(
+                {
+                    "error": "too_many_active_challenges",
+                    "message": "Too many active sign-in attempts. Wait briefly and try again.",
+                    "attribution": ATTRIBUTION_TEXT,
+                    "attribution_url": ATTRIBUTION_URL,
+                },
+                status=429,
+            )
         return web.json_response(
             {
                 "challenge_id": challenge_id,
@@ -149,12 +160,22 @@ class PasskeyRegisterOptionsView(HomeAssistantView):
         user = request["hass_user"]
         existing = self._repo.list_for_user(user.id)
         username = user.name or user.id
-        challenge_id, options = self._webauthn.begin_registration(
-            user_id=user.id,
-            username=username,
-            display_name=username,
-            existing_credentials=existing,
-        )
+        try:
+            challenge_id, options = self._webauthn.begin_registration(
+                user_id=user.id,
+                username=username,
+                display_name=username,
+                existing_credentials=existing,
+            )
+        except PasskeyDomainError:
+            return web.json_response(
+                {
+                    "error": "too_many_active_challenges",
+                    "message": "Too many active sign-in attempts. Wait briefly and try again.",
+                    "attribution": ATTRIBUTION_TEXT,
+                },
+                status=429,
+            )
         return web.json_response(
             {
                 "challenge_id": challenge_id,

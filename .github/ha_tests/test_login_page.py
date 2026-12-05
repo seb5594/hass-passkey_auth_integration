@@ -11,7 +11,11 @@ from homeassistant.components import frontend
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.passkey_fido2_auth.const import DATA_REPOSITORY, DOMAIN
+from custom_components.passkey_fido2_auth.const import (
+    DATA_REPOSITORY,
+    DATA_WEBAUTHN,
+    DOMAIN,
+)
 from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
 
 
@@ -150,6 +154,32 @@ async def test_login_options_report_empty_credentials_without_auth(
 
     assert response.status == 404
     assert (await response.json())["error"] == "no_credentials_registered"
+
+
+async def test_login_options_throttle_when_challenge_capacity_is_full(
+    hass, hass_client
+) -> None:
+    """The public endpoint rejects excess outstanding challenges with HTTP 429."""
+    await _setup_integration(hass)
+    repository = hass.data[DOMAIN][DATA_REPOSITORY]
+    credential = StoredPasskeyCredential(
+        credential_id="Y3JlZGVudGlhbC1pZA",
+        public_key="cHVibGljLWtleQ",
+        user_id="benchmark-user",
+        username="benchmark-user",
+        label="Performance test key",
+    )
+    await repository.async_add(credential)
+
+    webauthn_service = hass.data[DOMAIN][DATA_WEBAUTHN]
+    webauthn_service.challenges._max_pending = 1
+    webauthn_service.begin_authentication([credential])
+
+    client = await hass_client()
+    response = await client.post("/api/passkey_fido2_auth/login/options")
+
+    assert response.status == 429
+    assert (await response.json())["error"] == "too_many_active_challenges"
 
 
 async def test_auth_provider_starts_a_native_home_assistant_login_flow(

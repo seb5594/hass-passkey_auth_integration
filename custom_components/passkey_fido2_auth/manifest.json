@@ -21,5 +21,5 @@
     "cbor2 < 6; python_version < '3.12'",
     "webauthn >= 2.1.0, < 3.0; python_version >= '3.12'"
   ],
-  "version": "2026.12.05.dev17"
+  "version": "2026.12.05.dev18"
 }

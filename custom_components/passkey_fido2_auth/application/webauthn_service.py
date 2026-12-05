@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from importlib.metadata import version as package_version
 import json
 import secrets
@@ -30,14 +31,21 @@ _WEBAUTHN_MAJOR_VERSION = int(package_version("webauthn").split(".", maxsplit=1)
 
 
 class ChallengeStore:
-    """Single-use in-memory challenge registry with strict TTL expiration."""
+    """Single-use challenge registry with bounded size and amortized O(1) expiry."""
 
-    def __init__(self, ttl_seconds: int = 120) -> None:
+    def __init__(self, ttl_seconds: int = 120, max_pending: int = 10_000) -> None:
+        if max_pending < 1:
+            raise ValueError("max_pending must be greater than zero")
         self._ttl = ttl_seconds
-        self._items: dict[str, AuthChallenge] = {}
+        # A challenge's expiry increases with its issue time, so oldest-first
+        # eviction avoids scanning every active challenge on every request.
+        self._items: OrderedDict[str, AuthChallenge] = OrderedDict()
+        self._max_pending = max_pending
 
     def issue(self, purpose: str, user_id: str | None = None) -> AuthChallenge:
         self._purge_expired()
+        if len(self._items) >= self._max_pending:
+            raise PasskeyDomainError("Too many active WebAuthn challenges.")
         challenge_id = secrets.token_urlsafe(24)
         challenge = AuthChallenge(
             challenge_id=challenge_id,
@@ -62,9 +70,11 @@ class ChallengeStore:
 
     def _purge_expired(self) -> None:
         now = time.monotonic()
-        expired = [k for k, v in self._items.items() if now > v.expires_at_monotonic]
-        for k in expired:
-            self._items.pop(k, None)
+        while self._items:
+            oldest = next(iter(self._items.values()))
+            if now <= oldest.expires_at_monotonic:
+                break
+            self._items.popitem(last=False)
 
 
 def _parse_transports(raw: list[str]) -> list[AuthenticatorTransport]:

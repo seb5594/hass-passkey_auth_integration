@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from types import SimpleNamespace
+from time import perf_counter
 
 import pytest
 
@@ -55,6 +56,37 @@ def test_challenge_store_rejects_wrong_purpose_and_cannot_replay() -> None:
         store.consume(challenge.challenge_id, expected_purpose="authentication")
     with pytest.raises(PasskeyDomainError, match="not found or expired"):
         store.consume(challenge.challenge_id, expected_purpose="registration")
+
+
+def test_challenge_store_bounds_pending_challenges() -> None:
+    store = ChallengeStore(max_pending=2)
+    first = store.issue(purpose="authentication")
+    store.issue(purpose="registration", user_id="user-1")
+
+    with pytest.raises(PasskeyDomainError, match="Too many active"):
+        store.issue(purpose="authentication")
+
+    store.consume(first.challenge_id, expected_purpose="authentication")
+    assert store.issue(purpose="authentication")
+
+
+def test_challenge_store_burst_performance_stays_below_event_loop_budget(capsys) -> None:
+    """A login-options burst must not turn active challenges into an O(n²) scan."""
+    durations_ms = []
+    for _ in range(3):
+        store = ChallengeStore(max_pending=5_000)
+        started = perf_counter()
+        for _ in range(4_000):
+            store.issue(purpose="authentication")
+        durations_ms.append((perf_counter() - started) * 1000)
+
+    p95_ms = max(durations_ms)
+    with capsys.disabled():
+        print(
+            "ChallengeStore burst: 4,000 pending challenges, 3 runs; "
+            f"p95 total={p95_ms:.2f} ms"
+        )
+    assert p95_ms < 100, f"4,000 challenge issue p95: {p95_ms:.2f} ms (limit 100 ms)"
 
 
 def test_registration_options_exclude_existing_credentials() -> None:
