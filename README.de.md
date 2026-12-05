@@ -16,7 +16,7 @@
 
 **Dokumentation:** [Deutsch](README.de.md) · [English](README.md)
 
-Einrichtung, Dienste, Passkey-Verwaltung und Anmeldeseite sind in allen 65 Sprachcodes verfügbar, die Home Assistant Core derzeit aufführt. Die ergänzten Texte wurden maschinell übersetzt und können noch sprachliche Fehler enthalten.
+Der Einrichtungsablauf der Integration, Dienste, Passkey-Verwaltung und Passkey-Anmeldeseite sind in allen 65 Sprachcodes verfügbar, die Home Assistant Core derzeit aufführt. Die ergänzten Texte wurden maschinell übersetzt und können noch sprachliche Fehler enthalten.
 
 ## Funktionen
 
@@ -52,7 +52,7 @@ Melde dich in der Home-Assistant-Companion-App an und öffne in der Seitenleiste
 
 Das Seitenleisten-Panel **Passkeys** zeigt nur Passkeys des aktuell angemeldeten Home-Assistant-Benutzers. Du kannst Einträge dort auch entfernen. Home Assistant stellt keine öffentliche Integrations-API bereit, um Passkey-Verwaltung in **Profil → Sicherheit** einzubauen. Passkeys werden deshalb in diesem Panel verwaltet; die optionale MFA-Anmeldung erscheint separat in den nativen Sicherheitseinstellungen.
 
-Das Panel, die Anmeldeseite und der Einrichtungsdialog enthalten vollständige Texte für alle 65 Sprachcodes, die Home Assistant Core derzeit aufführt. Die neu ergänzten Übersetzungen wurden maschinell erstellt und sollten von Muttersprachlern geprüft werden.
+Das Passkeys-Panel und die Passkey-Anmeldeseite enthalten vollständige Texte für alle 65 Sprachcodes, die Home Assistant Core derzeit aufführt. Die neu ergänzten Übersetzungen wurden maschinell erstellt und sollten von Muttersprachlern geprüft werden.
 
 Die Integration stellt unter `/.well-known/assetlinks.json` die Digital-Asset-Links für die Signaturzertifikate der offiziellen Android-Companion-App bereit. Zusätzlich muss die Companion App WebAuthn in ihrem eingebetteten WebView aktivieren. App-Versionen ohne diese Unterstützung benötigen weiterhin einen Systembrowser wie Chrome. WebView-Passkeys setzen voraus, dass die RP-Domain diese Datei direkt über HTTPS ausliefert.
 
@@ -82,6 +82,8 @@ Wenn du zusätzlich zum Passwort eine zweite Anmeldestufe möchtest, kannst du P
 Der Passkey-Dialog startet direkt auf Home Assistants Autorisierungsseite. Beim Abbrechen bleibt diese Anmeldung geöffnet; du kannst den Passkey erneut versuchen oder eine andere aktivierte MFA-Methode auswählen. Der separate passwortlose **Passkey**-Anbieter bleibt zusätzlich verfügbar.
 
 **Technischer Hinweis:** Home Assistant Core 2026.12.0 lädt MFA-Module ausschließlich über `homeassistant.auth.mfa_modules.<typ>` und bietet benutzerdefinierten Integrationen dafür keine öffentliche Registrierungs-API. Die Integration hängt ihr Modul daher zur Laufzeit über den vorhandenen internen MFA-Manager ein und ergänzt den nativen MFA-Dialog auf `/auth/authorize`. Die relevanten Core-Stellen sind [`mfa_modules`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/mfa_modules/__init__.py) und [`MfaLoginFlow`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/providers/__init__.py). Diese Anbindung ist gegen Core-Änderungen abgesichert, bleibt aber eine private Schnittstelle; auf nicht unterstützten Core-Versionen bleibt der separate passwortlose Passkey-Anbieter nutzbar, während die MFA-Option nicht erscheint.
+
+Die native MFA-Auswahl und ihr Einrichtungsdialog verwenden den Übersetzungsnamensraum `auth` von Home Assistant Core. Core bietet benutzerdefinierten MFA-Modulen derzeit keine öffentliche Möglichkeit, eigene Texte zu diesem Namensraum beizusteuern. Diese Core-Ansicht ist deshalb nicht Teil der 65 Integration-Sprachen.
 
 Aktive Passkey-MFA muss in **Profil → Sicherheit** für alle Benutzer deaktiviert werden, bevor du die Integration entfernst oder ihre Konfiguration neu lädst. Solange MFA aktiv ist, verhindert die Integration auch das Entfernen des letzten registrierten Passkeys dieses Benutzers. Halte mindestens eine weitere MFA-Methode, zum Beispiel TOTP, und einen angemeldeten Wiederherstellungszugang bereit, falls ein Passkey verloren geht.
 

@@ -29,7 +29,7 @@ Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security ke
 
 **Documentation:** [Deutsch](README.de.md) · [English](README.md)
 
-Setup, service, passkey-management, and sign-in text is translated for all 65 language codes currently listed by Home Assistant Core. Newly added translations are machine-generated and may need native-speaker review.
+The integration's setup flow, services, passkey management, and passkey sign-in text are translated for all 65 language codes currently listed by Home Assistant Core. Newly added translations are machine-generated and may need native-speaker review.
 
 ## Features
 
@@ -65,7 +65,7 @@ Sign in to the Home Assistant Companion App and open **Passkeys** from the sideb
 
 The **Passkeys** panel shows only passkeys for the currently signed-in Home Assistant user. You can remove a key from the same screen. Home Assistant does not provide a public integration API for passkey management inside **Profile → Security**, so passkeys are managed through this panel; the optional MFA method appears separately in the native security settings.
 
-The panel, sign-in page, and setup flow include complete messages for all 65 locale codes currently listed by Home Assistant Core. Newly added translations were machine-generated and should be reviewed by native speakers.
+The Passkeys panel and passkey login page include complete messages for all 65 locale codes currently listed by Home Assistant Core. Newly added translations were machine-generated and should be reviewed by native speakers.
 
 The integration serves Digital Asset Links at `/.well-known/assetlinks.json` for the official Android Companion signing certificates. The Companion App must also enable WebAuthn in its embedded WebView; releases that do not support this still need a system browser such as Chrome. WebView passkeys require the RP domain to serve this file directly over HTTPS.
 
@@ -95,6 +95,8 @@ To require a passkey in addition to the password, enable Passkey / WebAuthn as a
 The passkey prompt starts on Home Assistant's authorization page. Cancelling leaves the same login flow open so you can retry or choose another enabled MFA method. The separate passwordless **Passkey** provider remains available as well.
 
 **Core integration detail:** Home Assistant Core 2026.12.0 loads MFA modules only from `homeassistant.auth.mfa_modules.<type>` and has no public registration API for custom integrations. The integration therefore adds its module to Core's existing private MFA-manager mapping and adds the browser passkey control to `/auth/authorize`. The relevant Core code is [`mfa_modules`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/mfa_modules/__init__.py) and [`MfaLoginFlow`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/providers/__init__.py). This adapter is guarded against Core changes, but it relies on a private interface; on unsupported Core versions the separate passwordless passkey provider remains available while the MFA option is omitted.
+
+The native MFA selector and setup dialog use Home Assistant Core's `auth` translation namespace. Core currently exposes no public way for custom MFA modules to contribute strings to that namespace, so this Core-owned view is not included in the integration's 65-language catalog.
 
 Disable Passkey MFA for every user in **Profile → Security** before removing the integration or reloading its configuration. While MFA is active, the integration also prevents removal of that user's last registered passkey. Keep another MFA method, such as TOTP, and an active recovery session in case a passkey is lost.
 
