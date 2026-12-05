@@ -20,6 +20,35 @@ const bridgeSource = readFileSync(
 
 function loadBridge(path, href, fetch) {
   const listeners = new Map();
+  const elements = [];
+  function createElement(tagName) {
+    const element = {
+      tagName: String(tagName).toUpperCase(),
+      id: "",
+      style: {},
+      attributes: {},
+      children: [],
+      parent: null,
+      textContent: "",
+      append(...children) {
+        for (const child of children) {
+          child.parent = this;
+          this.children.push(child);
+        }
+      },
+      remove() {
+        if (!this.parent) return;
+        const index = this.parent.children.indexOf(this);
+        if (index >= 0) this.parent.children.splice(index, 1);
+        this.parent = null;
+      },
+      setAttribute(name, value) {
+        this.attributes[name] = value;
+      },
+    };
+    elements.push(element);
+    return element;
+  }
   const parsedUrl = new URL(href);
   const location = {
     pathname: path,
@@ -35,27 +64,20 @@ function loadBridge(path, href, fetch) {
       this.replaced = url;
     },
   };
+  const body = createElement("body");
+  const head = createElement("head");
   const document = {
-    body: {
-      children: [],
-      append(element) {
-        this.children.push(element);
-      },
-    },
+    body,
+    head,
+    documentElement: { lang: "en" },
     addEventListener(name, callback, capture) {
       listeners.set(name, { callback, capture });
     },
-    getElementById() {
-      return null;
+    getElementById(id) {
+      return elements.find((element) => element.id === id && element.parent) || null;
     },
-    createElement() {
-      return {
-        style: {},
-        attributes: {},
-        setAttribute(name, value) {
-          this.attributes[name] = value;
-        },
-      };
+    createElement(tagName) {
+      return createElement(tagName);
     },
   };
   const navigator = {
@@ -143,7 +165,7 @@ test("starts WebAuthn from the provider-selection click and preserves OAuth/PKCE
     }
     throw new Error(`Unexpected request: ${url}`);
   };
-  const { location, listeners, navigator } = loadBridge(
+  const { location, listeners, navigator, document } = loadBridge(
     "/auth/authorize",
     authorizationUrl(),
     fetch,
@@ -151,6 +173,16 @@ test("starts WebAuthn from the provider-selection click and preserves OAuth/PKCE
   const originalGet = navigator.credentials.get;
   navigator.credentials.get = async (...args) => {
     credentialPromptStarted = true;
+    assert.ok(document.getElementById("ha-passkey-auth-overlay"));
+    assert.ok(document.getElementById("ha-passkey-auth-spinner"));
+    assert.equal(
+      document.getElementById("ha-passkey-auth-logo").src,
+      "/passkey_fido2_auth_static/passkey-login-logo.png",
+    );
+    assert.match(
+      document.getElementById("ha-passkey-auth-loading-style").textContent,
+      /backdrop-filter:\s*blur\(9px\)/,
+    );
     return originalGet(...args);
   };
   const event = {
@@ -175,6 +207,7 @@ test("starts WebAuthn from the provider-selection click and preserves OAuth/PKCE
   assert.equal(event.prevented, true);
   assert.equal(event.stopped, true);
   assert.equal(location.assigned, null);
+  assert.equal(document.getElementById("ha-passkey-auth-overlay"), null);
 
   const callback = new URL(location.replaced);
   assert.equal(callback.pathname, "/");
@@ -185,7 +218,7 @@ test("starts WebAuthn from the provider-selection click and preserves OAuth/PKCE
   assert.equal(callback.searchParams.get("storeToken"), "true");
 });
 
-test("keeps the dedicated login page as a visible fallback after preparation errors", async () => {
+test("keeps the original Home Assistant login page after preparation errors", async () => {
   const deleted = [];
   const fetch = async (url, init = {}) => {
     if (url === "/.well-known/oauth-authorization-server") {
@@ -201,7 +234,7 @@ test("keeps the dedicated login page as a visible fallback after preparation err
     }
     throw new Error(`Unexpected request: ${url}`);
   };
-  const { location, listeners } = loadBridge(
+  const { location, listeners, document } = loadBridge(
     "/auth/authorize",
     authorizationUrl(),
     fetch,
@@ -213,14 +246,15 @@ test("keeps the dedicated login page as a visible fallback after preparation err
     stopImmediatePropagation() {},
   });
 
-  const target = new URL(location.assigned);
-  assert.equal(target.pathname, "/auth/passkey_fido2_auth");
-  assert.equal(target.searchParams.get("code_challenge"), "trNLd_Z5BU1TVa_g2Uh-QqVHVFcuHDCOme7Hf9jnD7c");
-  assert.equal(target.searchParams.get("passkey_error"), "no_credentials_registered");
+  assert.equal(location.pathname, "/auth/authorize");
+  assert.equal(location.href, authorizationUrl());
+  assert.equal(location.assigned, null);
+  assert.equal(location.replaced, null);
+  assert.equal(document.getElementById("ha-passkey-auth-overlay"), null);
   assert.deepEqual(deleted, ["/auth/login_flow/flow-2"]);
 });
 
-test("uses the dedicated page if transient browser activation expires", async () => {
+test("keeps the original login page if browser activation expires", async () => {
   const deleted = [];
   const fetch = async (url, init = {}) => {
     if (url === "/.well-known/oauth-authorization-server") {
@@ -253,12 +287,53 @@ test("uses the dedicated page if transient browser activation expires", async ()
     stopImmediatePropagation() {},
   });
 
-  const target = new URL(bridge.location.assigned);
-  assert.equal(target.pathname, "/auth/passkey_fido2_auth");
-  assert.equal(target.searchParams.get("passkey_error"), "user_activation_required");
+  assert.equal(bridge.location.pathname, "/auth/authorize");
+  assert.equal(bridge.location.href, authorizationUrl());
+  assert.equal(bridge.location.assigned, null);
+  assert.equal(bridge.document.getElementById("ha-passkey-auth-overlay"), null);
   assert.equal(promptStarted, false);
   assert.deepEqual(deleted, ["/auth/login_flow/flow-3"]);
 });
+
+for (const errorName of ["AbortError", "NotAllowedError"]) {
+  test(`returns to the original login form after ${errorName}`, async () => {
+    const deleted = [];
+    const fetch = async (url, init = {}) => {
+      if (url === "/.well-known/oauth-authorization-server") {
+        return jsonResponse({ code_challenge_methods_supported: ["S256"] });
+      }
+      if (url === "/auth/login_flow") return jsonResponse({ flow_id: "flow-cancel" });
+      if (url === "/api/passkey_fido2_auth/login/options") {
+        return jsonResponse({
+          challenge_id: "challenge-cancel",
+          publicKey: { challenge: "AQID", allowCredentials: [] },
+        });
+      }
+      if (url === "/auth/login_flow/flow-cancel" && init.method === "DELETE") {
+        deleted.push(url);
+        return jsonResponse({});
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    };
+    const bridge = loadBridge("/auth/authorize", authorizationUrl(), fetch);
+    bridge.navigator.credentials.get = async () => {
+      throw new DOMException("User cancelled the passkey prompt", errorName);
+    };
+
+    await bridge.listeners.get("pick-auth-provider").callback({
+      detail: { type: "passkey_fido2_auth" },
+      preventDefault() {},
+      stopImmediatePropagation() {},
+    });
+
+    assert.equal(bridge.location.pathname, "/auth/authorize");
+    assert.equal(bridge.location.href, authorizationUrl());
+    assert.equal(bridge.location.assigned, null);
+    assert.equal(bridge.location.replaced, null);
+    assert.equal(bridge.document.getElementById("ha-passkey-auth-overlay"), null);
+    assert.deepEqual(deleted, ["/auth/login_flow/flow-cancel"]);
+  });
+}
 
 test("does not intercept other providers or install outside the authorize route", () => {
   const fetch = async () => jsonResponse({});

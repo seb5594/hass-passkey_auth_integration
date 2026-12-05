@@ -92,7 +92,7 @@ def test_companion_panel_is_registered_for_regular_users() -> None:
     assert '"/register/options"' in panel
     assert '"/register/verify"' in panel
     assert '"/credentials"' in panel
-    assert 'href="/auth/passkey_fido2_auth"' in panel
+    assert "<ha-menu-button></ha-menu-button>" in panel
 
 
 def test_standalone_login_uses_the_home_assistant_auth_flow() -> None:
@@ -208,8 +208,8 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert "passkey-auth-redirect.js" in setup
     assert '"/auth/authorize"' in setup
     assert "webauthn>=2.1.0,<3.0" in dev_requirements
-    assert manifest["version"] == "2026.12.05.dev29"
-    assert ".dev" in manifest["version"]
+    assert manifest["version"] == "2026.12.05.2.dev29"
+    assert "dev" in manifest["version"]
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
@@ -221,10 +221,10 @@ def test_readme_keeps_stable_release_distinct_from_dev_build() -> None:
 
     for readme in (english, german):
         assert "2026.12.05.1" in readme
-        assert "2026.12.05.dev29" in readme
+        assert "2026.12.05.2.dev29" in readme
 
 
-def test_standard_provider_selection_starts_webauthn_and_keeps_fallback() -> None:
+def test_standard_provider_selection_uses_overlay_and_keeps_direct_page() -> None:
     bridge = (COMPONENT / "frontend" / "passkey-auth-redirect.js").read_text(
         encoding="utf-8"
     )
@@ -239,10 +239,24 @@ def test_standard_provider_selection_starts_webauthn_and_keeps_fallback() -> Non
     assert '"pick-auth-provider"' in bridge
     assert "completePasskeyLogin" in bridge
     assert "userActivation" in bridge
-    assert "fallbackToDedicatedPage" in bridge
+    assert "fallbackToDedicatedPage" not in bridge
+    assert "clearLoadingOverlay" in bridge
+    assert "backdrop-filter: blur(9px)" in bridge
+    assert "passkey-login-logo.png" in bridge
+    assert (COMPONENT / "frontend" / "passkey-login-logo.png").is_file()
     assert '"passkey_error"' in page
     assert 'LOGIN_PAGE_PATH = f"/auth/{DOMAIN}"' in constants
     assert 'id="passkey-login"' in login_page
+
+
+def test_passkey_manager_panel_uses_sidebar_menu_without_login_card() -> None:
+    panel = (COMPONENT / "frontend" / "passkey-manager-panel.js").read_text(
+        encoding="utf-8"
+    )
+
+    assert "<ha-menu-button></ha-menu-button>" in panel
+    assert "/auth/passkey_fido2_auth" not in panel
+    assert 'aria-labelledby="register-heading"' in panel
 
 
 def test_compatibility_workflow_opts_into_five_year_and_backward_probes() -> None:

@@ -36,7 +36,6 @@ const ENGLISH = {
   delete_error: "Could not remove this passkey. Refresh the list and try again.",
   session_error: "Your Home Assistant session is not ready. Sign in again and reopen this page.",
   support: "Passkey support provided by seb5594",
-  login_intro: "Use a passkey from Bitwarden, this device, or your registered security key. Choose Bitwarden in the browser or system prompt.",
 };
 
 function escapeHtml(value) {
@@ -368,8 +367,9 @@ class PasskeyManagerPanel extends HTMLElement {
         h3 { margin:0 0 8px; font-size:1rem; }
         p { line-height:1.5; }
         .intro { margin:0 0 24px; color:var(--secondary-text-color); }
-        .login-link { display:inline-flex; align-items:center; min-height:44px; margin-top:10px; padding:9px 16px; border-radius:8px; background:var(--secondary-background-color,var(--card-background-color,#333)); color:var(--primary-text-color); font-weight:600; text-decoration:none; }
-        .login-link:focus-visible { outline:2px solid var(--primary-color,#03a9f4); outline-offset:2px; }
+        .panel-heading { display:flex; align-items:flex-start; gap:8px; margin-bottom:8px; }
+        ha-menu-button { flex:0 0 auto; margin:4px 0 0 -12px; }
+        .heading-copy { min-width:0; flex:1; }
         .card { margin:0 0 20px; padding:20px; border:1px solid var(--divider-color,#444); border-radius:var(--ha-card-border-radius,12px); background:var(--ha-card-background,var(--card-background-color,#1c1c1c)); box-shadow:var(--ha-card-box-shadow,none); }
         .form-row { display:flex; gap:12px; align-items:end; margin-top:18px; }
         label { display:block; flex:1; font-size:.9rem; font-weight:500; }
@@ -402,13 +402,13 @@ class PasskeyManagerPanel extends HTMLElement {
         @media(max-width:560px) { main { padding:16px 12px 28px; } .card { padding:16px; } .form-row { flex-direction:column; align-items:stretch; } .form-row button { width:100%; } .credential { flex-direction:column; } .remove,.confirmation { width:100%; max-width:none; } }
       </style>
       <main>
-        <h1>${escapeHtml(this._t("title"))}</h1>
-        <p class="intro">${escapeHtml(this._t("intro"))}</p>
-        <section class="card" aria-labelledby="login-heading">
-          <h2 id="login-heading">${escapeHtml(this._t("login_title"))}</h2>
-          <p>${escapeHtml(this._t("login_intro"))}</p>
-          <a class="login-link" href="/auth/passkey_fido2_auth">${escapeHtml(this._t("login_action"))}</a>
-        </section>
+        <header class="panel-heading">
+          <ha-menu-button></ha-menu-button>
+          <div class="heading-copy">
+            <h1>${escapeHtml(this._t("title"))}</h1>
+            <p class="intro">${escapeHtml(this._t("intro"))}</p>
+          </div>
+        </header>
         <section class="card" aria-labelledby="register-heading">
           <h2 id="register-heading">${escapeHtml(this._t("add_passkey"))}</h2>
           <form id="register-form">

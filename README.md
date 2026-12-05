@@ -21,7 +21,7 @@
 
 > **Stable release: `2026.12.05.1`**
 
-> **Development pre-release: `2026.12.05.dev29`. The proven stable release remains `2026.12.05.1`; this build is for testing.**
+> **Development pre-release: `2026.12.05.2.dev29`. The proven stable release remains `2026.12.05.1`; this build is for testing.**
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 

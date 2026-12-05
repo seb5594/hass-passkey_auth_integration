@@ -290,4 +290,70 @@ def test_begin_registration_and_authentication_options() -> None:
     assert auth_cid
     assert auth_opts["rpId"] == "ha.example.com"
     assert len(auth_opts["allowCredentials"]) == 1
-    assert auth_opts["allowCredentials"][0]["transports"] == ["usb", "nfc"]
+    # Transport values are only browser hints. Do not send the stored YubiKey
+    # USB/NFC values here: they can hide password-manager providers such as
+    # Bitwarden from the browser's authenticator chooser.
+    assert "transports" not in auth_opts["allowCredentials"][0]
+    assert auth_opts["allowCredentials"][0]["id"] == dummy_cred.credential_id
+
+
+def test_authentication_options_do_not_hint_any_stored_transport() -> None:
+    """Mixed credentials must leave platform and password-manager choice to the browser."""
+    svc = WebAuthnService(
+        rp_id="ha.example.com",
+        rp_name="Home Assistant",
+        allowed_origins=["https://ha.example.com"],
+    )
+    credentials = [
+        StoredPasskeyCredential(
+            credential_id="eXViaWtleS1jcmVk",
+            public_key="eXViaWtleS1wdWJrZXk",
+            user_id="ha-user-123",
+            username="sebastian",
+            label="YubiKey",
+            transports=["usb", "nfc"],
+        ),
+        StoredPasskeyCredential(
+            credential_id="Yml0d2FyZGVuLWNyZWQ",
+            public_key="Yml0d2FyZGVuLXB1YmtleQ",
+            user_id="ha-user-123",
+            username="sebastian",
+            label="Bitwarden",
+            transports=["internal"],
+        ),
+    ]
+
+    _, options = svc.begin_authentication(credentials)
+
+    assert [item["id"] for item in options["allowCredentials"]] == [
+        credential.credential_id for credential in credentials
+    ]
+    assert all("transports" not in item for item in options["allowCredentials"])
+
+
+def test_registration_exclusion_options_do_not_hint_security_key_transport() -> None:
+    """Existing USB/NFC keys must not steer a new registration away from Bitwarden."""
+    svc = WebAuthnService(
+        rp_id="ha.example.com",
+        rp_name="Home Assistant",
+        allowed_origins=["https://ha.example.com"],
+    )
+    existing = StoredPasskeyCredential(
+        credential_id="eXViaWtleS1jcmVk",
+        public_key="eXViaWtleS1wdWJrZXk",
+        user_id="ha-user-123",
+        username="sebastian",
+        label="YubiKey",
+        transports=["usb", "nfc"],
+    )
+
+    _, options = svc.begin_registration(
+        user_id="ha-user-123",
+        username="sebastian",
+        display_name="Sebastian Schmidt",
+        existing_credentials=[existing],
+    )
+
+    assert len(options["excludeCredentials"]) == 1
+    assert options["excludeCredentials"][0]["id"] == existing.credential_id
+    assert "transports" not in options["excludeCredentials"][0]

@@ -20,7 +20,6 @@ from webauthn import (
 from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 from webauthn.helpers.structs import (
     AuthenticatorSelectionCriteria,
-    AuthenticatorTransport,
     PublicKeyCredentialDescriptor,
     ResidentKeyRequirement,
     UserVerificationRequirement,
@@ -84,16 +83,6 @@ class ChallengeStore:
             self._items.popitem(last=False)
 
 
-def _parse_transports(raw: list[str]) -> list[AuthenticatorTransport]:
-    result: list[AuthenticatorTransport] = []
-    for item in raw:
-        try:
-            result.append(AuthenticatorTransport(item))
-        except ValueError:
-            continue
-    return result
-
-
 class WebAuthnService:
     """Coordinates FIDO2/WebAuthn options generation and cryptographic verification."""
 
@@ -125,12 +114,16 @@ class WebAuthnService:
         display_name: str,
         existing_credentials: list[StoredPasskeyCredential],
     ) -> tuple[str, dict[str, Any]]:
-        """Generate WebAuthn navigator.credentials.create() options."""
+        """Generate registration options without restricting provider discovery.
+
+        The exclusion descriptors prevent duplicate credentials. Their transport
+        values are omitted because they are only browser hints and can steer the
+        provider chooser toward a USB/NFC security key.
+        """
         challenge = self.challenges.issue(purpose="registration", user_id=user_id)
         exclude = [
             PublicKeyCredentialDescriptor(
                 id=base64url_to_bytes(cred.credential_id),
-                transports=_parse_transports(cred.transports),
             )
             for cred in existing_credentials
         ]
@@ -197,16 +190,14 @@ class WebAuthnService:
     ) -> tuple[str, dict[str, Any]]:
         """Generate WebAuthn navigator.credentials.get() options.
 
-        Includes registered credential descriptors (with USB + NFC hints) so both
-        Resident-Key YubiKeys and older Non-Resident YubiKey Security Key NFC devices
-        work seamlessly.
+        Include registered credential IDs, but omit transport hints. Stored transport
+        data is advisory and can become stale; hints such as USB/NFC can make browser
+        and password-manager passkey providers unavailable in the authenticator UI.
         """
         challenge = self.challenges.issue(purpose="authentication")
         allow_list = [
             PublicKeyCredentialDescriptor(
                 id=base64url_to_bytes(cred.credential_id),
-                transports=_parse_transports(cred.transports)
-                or [AuthenticatorTransport.USB, AuthenticatorTransport.NFC, AuthenticatorTransport.INTERNAL],
             )
             for cred in allowed_credentials
         ]
