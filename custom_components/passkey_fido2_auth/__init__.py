@@ -83,7 +83,13 @@ async def _async_patch_authorize_route(
             return True
         domain_data.pop(_AUTHORIZE_ROUTE_PATCH, None)
 
-    resources = getattr(router, "_resources", None)
+    resource_iterator = getattr(router, "resources", None)
+    try:
+        resources = tuple(resource_iterator()) if callable(resource_iterator) else ()
+    except (RuntimeError, TypeError):
+        resources = ()
+    if not resources:
+        resources = getattr(router, "_resources", None)
     if resources is None:
         return False
 
@@ -187,6 +193,10 @@ async def _async_patch_authorize_route(
             }
             return True
 
+    _LOGGER.debug(
+        "Core authorize route not found; router resources: %s",
+        [getattr(resource, "canonical", None) for resource in resources],
+    )
     return False
 
 

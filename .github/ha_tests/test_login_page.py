@@ -129,7 +129,13 @@ async def test_core_authorize_page_contains_the_passkey_redirect(hass, hass_clie
     assert await hass.config_entries.async_setup(entry.entry_id)
 
     patch = hass.data[DOMAIN].get("authorize_route_patch")
-    assert patch is not None
+    assert patch is not None, [
+        (
+            getattr(resource, "canonical", None),
+            [getattr(route, "method", None) for route in resource],
+        )
+        for resource in hass.http.app.router.resources()
+    ]
     assert patch["route"]._handler is patch["wrapper"]
 
     client = await hass_client()
