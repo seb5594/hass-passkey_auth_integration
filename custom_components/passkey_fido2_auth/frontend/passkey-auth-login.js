@@ -21,6 +21,59 @@
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
   }
 
+  function getAuthorizationContext(search, origin) {
+    const params = new URLSearchParams(search);
+    const defaultClientId = `${origin}/`;
+    const clientId = params.get("client_id") || defaultClientId;
+    const requestedStoreToken = params.get("storeToken");
+
+    return {
+      clientId,
+      redirectUri:
+        params.get("redirect_uri") || `${origin}/?auth_callback=1`,
+      state: params.get("state"),
+      codeChallenge: params.get("code_challenge") || undefined,
+      codeChallengeMethod: params.get("code_challenge_method") || undefined,
+      responseType: params.get("response_type") || undefined,
+      storeToken:
+        requestedStoreToken === null
+          ? clientId === defaultClientId
+          : requestedStoreToken === "true",
+    };
+  }
+
+  function buildLoginFlowRequest(context, providerType) {
+    const request = {
+      client_id: context.clientId,
+      redirect_uri: context.redirectUri,
+      handler: [providerType, null],
+    };
+    if (context.codeChallenge) {
+      request.code_challenge = context.codeChallenge;
+    }
+    if (context.codeChallengeMethod) {
+      request.code_challenge_method = context.codeChallengeMethod;
+    }
+    if (context.responseType) {
+      request.response_type = context.responseType;
+    }
+    return request;
+  }
+
+  function buildCallbackUrl(redirectUri, authCode, state, storeToken) {
+    const target = new URL(redirectUri);
+    target.searchParams.set("code", authCode);
+    if (state !== null && state !== undefined) {
+      target.searchParams.set("state", state);
+    }
+    if (storeToken) {
+      target.searchParams.set("storeToken", "true");
+    } else {
+      target.searchParams.delete("storeToken");
+    }
+    return target.toString();
+  }
+
   function prepareGetOptions(pk) {
     return {
       ...pk,
@@ -157,5 +210,8 @@
   window.haPasskeyAuth = {
     triggerPasskeyLogin,
     registerNewPasskey,
+    getAuthorizationContext,
+    buildLoginFlowRequest,
+    buildCallbackUrl,
   };
 })();

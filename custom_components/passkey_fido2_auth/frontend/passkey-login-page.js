@@ -58,31 +58,32 @@
   }
 
   async function createHomeAssistantLoginFlow() {
-    const clientId = `${window.location.origin}/`;
-    const redirectUri = `${window.location.origin}/?auth_callback=1`;
+    const authContext = window.haPasskeyAuth.getAuthorizationContext(
+      window.location.search,
+      window.location.origin,
+    );
     const response = await fetch("/auth/login_flow", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        client_id: clientId,
-        redirect_uri: redirectUri,
-        handler: [DOMAIN, null],
-      }),
+      body: JSON.stringify(
+        window.haPasskeyAuth.buildLoginFlowRequest(authContext, DOMAIN),
+      ),
     });
     const flow = await response.json();
     if (!response.ok || !flow.flow_id) {
       throw new Error("login_flow_failed");
     }
-    return { clientId, redirectUri, flow };
+    return { ...authContext, flow };
   }
 
-  async function submitHomeAssistantLoginFlow(clientId, redirectUri, flow, assertion) {
+  async function submitHomeAssistantLoginFlow(login, assertion) {
+    const { flow } = login;
     const response = await fetch(`/auth/login_flow/${encodeURIComponent(flow.flow_id)}`, {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...assertion, client_id: clientId }),
+      body: JSON.stringify({ ...assertion, client_id: login.clientId }),
     });
     const result = await response.json();
     if (!response.ok || result.type !== "create_entry" || !result.result) {
@@ -94,9 +95,12 @@
       }
       throw new Error(result.errors?.base || "invalid_auth");
     }
-    const target = new URL(redirectUri);
-    target.searchParams.set("code", result.result);
-    target.searchParams.set("storeToken", "true");
+    const target = window.haPasskeyAuth.buildCallbackUrl(
+      login.redirectUri,
+      result.result,
+      login.state,
+      login.storeToken,
+    );
     window.location.replace(target);
   }
 
@@ -118,12 +122,7 @@
       setStatus("login_starting");
       const assertion = await window.haPasskeyAuth.triggerPasskeyLogin(setStatus);
       setStatus("login_submitting");
-      await submitHomeAssistantLoginFlow(
-        login.clientId,
-        login.redirectUri,
-        login.flow,
-        assertion,
-      );
+      await submitHomeAssistantLoginFlow(login, assertion);
     } catch (err) {
       if (login?.flow?.flow_id) {
         fetch(`/auth/login_flow/${encodeURIComponent(login.flow.flow_id)}`, {

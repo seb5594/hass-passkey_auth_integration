@@ -6,7 +6,7 @@
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Status: Vorabversion](https://img.shields.io/badge/Status-Vorabversion-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
 
-> **Vorabversion: `2026.12.05.dev12`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
+> **Vorabversion: `2026.12.05.dev13`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -59,6 +59,8 @@ Home Assistants normale Anmeldeseite `/auth/authorize` lädt keine JavaScript-Er
 `https://<dein-home-assistant-host>/auth/passkey_fido2_auth`
 
 Speichere diese Adresse auf jedem Gerät als Lesezeichen. Die Seite startet die Passkey-Abfrage des Browsers und übergibt das erfolgreiche Ergebnis an Home Assistants normalen Anmeldeablauf. Der Home-Assistant-Passwortanbieter bleibt auf der üblichen Anmeldeseite verfügbar.
+
+Wenn du bereits eine vollständige OAuth-URL hast, die mit `/auth/authorize?…` beginnt, kannst du dieselbe Anfrage über die Passkey-Seite leiten: Ersetze nur `/auth/authorize` durch `/auth/passkey_fido2_auth` und behalte die gesamte Query-Zeichenfolge bei. Die Passkey-Seite übernimmt `client_id`, `redirect_uri`, `state` und die PKCE-Parameter und kehrt nach der Anmeldung zum ursprünglichen Callback zurück. Das funktioniert für Browser-Anmelde-URLs; für die Systemabfrage in der Companion App muss deren eingebettetes WebView WebAuthn unterstützen.
 
 WebAuthn benötigt einen sicheren Kontext. Wenn dein Browser oder das eingebettete WebView der Android-Companion-App WebAuthn als nicht verfügbar meldet, öffne dieselbe Adresse in einem aktuellen Systembrowser wie Chrome oder Safari.
 
