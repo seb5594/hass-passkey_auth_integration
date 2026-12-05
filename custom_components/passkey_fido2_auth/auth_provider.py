@@ -22,6 +22,12 @@ if TYPE_CHECKING:
     from .application import WebAuthnService
 
 _LOGGER = logging.getLogger(__name__)
+_PASSKEY_LOGIN_SCHEMA = vol.Schema(
+    {
+        vol.Required("challenge_id"): str,
+        vol.Required("assertion"): str,
+    }
+)
 
 
 @AUTH_PROVIDERS.register(PROVIDER_TYPE)
@@ -132,9 +138,7 @@ class PasskeyAuthProvider(AuthProvider):
 class PasskeyLoginFlow(LoginFlow):
     """LoginFlow presented on Home Assistant's native login screen."""
 
-    def __init__(self, auth_provider: PasskeyAuthProvider) -> None:
-        super().__init__(auth_provider)
-        self._provider = auth_provider
+    _auth_provider: PasskeyAuthProvider
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -146,7 +150,7 @@ class PasskeyLoginFlow(LoginFlow):
             challenge_id = str(user_input.get("challenge_id", "")).strip()
             assertion_payload = str(user_input.get("assertion", "")).strip()
             try:
-                user_id = await self._provider.async_verify_assertion(
+                user_id = await self._auth_provider.async_verify_assertion(
                     challenge_id=challenge_id,
                     assertion_json_str=assertion_payload,
                 )
@@ -157,11 +161,6 @@ class PasskeyLoginFlow(LoginFlow):
 
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Required("challenge_id"): str,
-                    vol.Required("assertion"): str,
-                }
-            ),
+            data_schema=_PASSKEY_LOGIN_SCHEMA,
             errors=errors,
         )

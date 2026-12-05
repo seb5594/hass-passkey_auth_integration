@@ -27,6 +27,9 @@ from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
 from custom_components.passkey_fido2_auth.http_views import PasskeyRegisterVerifyView
 from tests_support.performance_reporting import report_performance_metric
 
+_PERFORMANCE_REPEAT_COUNT = 5
+_LOGIN_PAIRS_PER_REPEAT = 100
+
 
 def _entry(hass) -> MockConfigEntry:
     entry = MockConfigEntry(
@@ -487,10 +490,10 @@ async def test_setup_and_login_options_meet_performance_budgets(
     passkey_flow_samples: list[float] = []
     handlers = (["homeassistant", None], [DOMAIN, None])
     repeat_overheads: list[float] = []
-    for _ in range(3):
+    for _ in range(_PERFORMANCE_REPEAT_COUNT):
         native_repeat: list[float] = []
         passkey_repeat: list[float] = []
-        for index in range(60):
+        for index in range(_LOGIN_PAIRS_PER_REPEAT):
             order = handlers if index % 2 == 0 else handlers[::-1]
             for handler in order:
                 started = perf_counter()
@@ -553,11 +556,14 @@ async def test_setup_and_login_options_meet_performance_budgets(
 
     options_p95 = sorted(options_samples)[ceil(len(options_samples) * 0.95) - 1]
     with capsys.disabled():
+        flow_request_count = _PERFORMANCE_REPEAT_COUNT * _LOGIN_PAIRS_PER_REPEAT
         report_performance_metric(
             "Passkey performance: config-entry setup p95="
             f"{setup_p95:.2f} ms (3 reloads); Core login-flow p95="
-            f"{native_flow_p95:.2f} ms (100 requests); passkey login-flow p95="
-            f"{login_flow_p95:.2f} ms (180 requests); paired median overhead="
+            f"{native_flow_p95:.2f} ms ({flow_request_count} requests); "
+            "passkey login-flow p95="
+            f"{login_flow_p95:.2f} ms ({flow_request_count} requests); "
+            "paired median overhead="
             f"{flow_overhead_percent:+.1f}%; login-options HTTP p95="
             f"{options_p95:.2f} ms (30 requests)"
         )
