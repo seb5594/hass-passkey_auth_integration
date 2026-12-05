@@ -62,12 +62,9 @@ async def _setup_http_auth_dependencies(hass) -> None:
         assert await async_setup_component(hass, component, {})
 
 
-async def _setup_integration(
-    hass, *, dependencies_ready: bool = False
-) -> MockConfigEntry:
+async def _setup_integration(hass) -> MockConfigEntry:
     """Set up dependencies before registering the public login views."""
-    if not dependencies_ready:
-        await _setup_http_auth_dependencies(hass)
+    await _setup_http_auth_dependencies(hass)
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     extra_modules = hass.data["frontend_extra_module_url"]
@@ -345,7 +342,9 @@ async def test_passkey_login_flow_links_the_existing_user_and_supports_pkce(
         )
         assert token_response.status == 200
         tokens = await token_response.json()
-        access_token = await hass.auth.async_validate_access_token(tokens["access_token"])
+        access_token = hass.auth.async_validate_access_token(tokens["access_token"])
+        if hasattr(access_token, "__await__"):
+            access_token = await access_token
         assert access_token is not None
         assert access_token.user.id == user.id
 
@@ -421,10 +420,10 @@ async def test_auth_provider_reuses_credentials_asynchronously(hass) -> None:
     provider.async_create_credentials.assert_not_called()
 
 
-async def test_setup_and_login_options_meet_performance_budgets(
+async def test_core_only_login_flow_baseline_under_100ms(
     hass, hass_client, capsys
 ) -> None:
-    """Compare native/Core login baselines and enforce non-crypto latency budgets."""
+    """Measure Home Assistant's built-in login flow with the integration disabled."""
     await _setup_http_auth_dependencies(hass)
     client = await hass_client()
     client_id = str(client.make_url("/"))
@@ -440,10 +439,27 @@ async def test_setup_and_login_options_meet_performance_budgets(
             },
         )
         assert response.status == 200
-        baseline_flow = await response.json()
+        await response.json()
         baseline_login_flow_samples.append((perf_counter() - started) * 1000)
 
-    entry = await _setup_integration(hass, dependencies_ready=True)
+    baseline_login_flow_p95 = sorted(baseline_login_flow_samples)[
+        ceil(len(baseline_login_flow_samples) * 0.95) - 1
+    ]
+    with capsys.disabled():
+        print(
+            "Core-only login-flow baseline p95="
+            f"{baseline_login_flow_p95:.2f} ms (30 requests)"
+        )
+    assert baseline_login_flow_p95 < 100
+
+
+async def test_setup_and_login_options_meet_performance_budgets(
+    hass, hass_client, capsys
+) -> None:
+    """Enforce setup and non-cryptographic login endpoint latency budgets."""
+    entry = await _setup_integration(hass)
+    client = await hass_client()
+    client_id = str(client.make_url("/"))
     asset_url = "/passkey_fido2_auth_static/passkey-auth-redirect.js"
     setup_samples: list[float] = []
 
@@ -474,15 +490,7 @@ async def test_setup_and_login_options_meet_performance_budgets(
         passkey_flow = await response.json()
         login_flow_samples.append((perf_counter() - started) * 1000)
 
-    baseline_login_flow_p95 = sorted(baseline_login_flow_samples)[
-        ceil(len(baseline_login_flow_samples) * 0.95) - 1
-    ]
     login_flow_p95 = sorted(login_flow_samples)[ceil(len(login_flow_samples) * 0.95) - 1]
-    login_flow_overhead_percent = (
-        (login_flow_p95 / baseline_login_flow_p95 - 1) * 100
-        if baseline_login_flow_p95
-        else 0
-    )
     assert login_flow_p95 < 100, f"Passkey login-flow p95: {login_flow_p95:.2f} ms (limit 100 ms)"
 
     repository = hass.data[DOMAIN][DATA_REPOSITORY]
@@ -508,10 +516,8 @@ async def test_setup_and_login_options_meet_performance_budgets(
     with capsys.disabled():
         print(
             "Passkey performance: config-entry setup p95="
-            f"{setup_p95:.2f} ms (3 reloads); native login-flow baseline p95="
-            f"{baseline_login_flow_p95:.2f} ms; passkey login-flow p95="
-            f"{login_flow_p95:.2f} ms ({login_flow_overhead_percent:+.1f}%); "
-            "login-options HTTP p95="
+            f"{setup_p95:.2f} ms (3 reloads); passkey login-flow p95="
+            f"{login_flow_p95:.2f} ms (30 requests); login-options HTTP p95="
             f"{options_p95:.2f} ms (30 requests)"
         )
     assert options_p95 < 100, f"Login-options HTTP p95: {options_p95:.2f} ms (limit 100 ms)"
