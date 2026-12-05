@@ -191,17 +191,37 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
         "pydantic < 2; python_version < '3.12'",
         "cbor2 < 6; python_version < '3.12'",
         "webauthn >= 2.1.0, < 3.0; python_version >= '3.12' and python_version < '3.14'",
-        "webauthn >= 2.8.0, < 3.0; python_version >= '3.14'",
+        (
+            "webauthn >= 2.8.0, < 4.0; "
+            "python_version >= '3.14'"
+        ),
     ]
     assert f'DOMAIN = "{COMPONENT.name}"' in constants
     assert f'PROVIDER_TYPE = "{COMPONENT.name}"' in constants
     assert "add_extra_js_url(hass" not in setup
+    assert "LazyWebAuthnService" in setup
+    setup_entry = setup.split("async def async_setup_entry", maxsplit=1)[1]
+    setup_entry = setup_entry.split("async def handle_list_credentials", maxsplit=1)[0]
+    assert "await repository.async_load()" not in setup_entry
     assert "_async_patch_authorize_route" in setup
     assert '"/auth/authorize"' in setup
     assert "webauthn>=2.1.0,<3.0" in dev_requirements
+    assert manifest["version"] == "2026.12.05.1"
+    assert "dev" not in manifest["version"]
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
+
+
+def test_release_documentation_has_no_prerelease_badges_or_versions() -> None:
+    english = (ROOT / "README.md").read_text(encoding="utf-8")
+    german = (ROOT / "README.de.md").read_text(encoding="utf-8")
+
+    for readme in (english, german):
+        assert "2026.12.05.1" in readme
+        assert "Pre-release" not in readme
+        assert "Vorabversion" not in readme
+        assert "2026.12.05.dev28" not in readme
 
 
 def test_compatibility_workflow_opts_into_five_year_and_backward_probes() -> None:

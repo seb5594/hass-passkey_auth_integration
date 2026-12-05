@@ -19,7 +19,7 @@ from .domain import PasskeyDomainError
 from .infrastructure import CredentialRepository
 
 if TYPE_CHECKING:
-    from .application import WebAuthnService
+    from .webauthn_loader import LazyWebAuthnService
 
 _LOGGER = logging.getLogger(__name__)
 _PASSKEY_LOGIN_SCHEMA = vol.Schema(
@@ -42,7 +42,7 @@ class PasskeyAuthProvider(AuthProvider):
         store: Any,
         config: dict[str, Any],
         repository: CredentialRepository | None = None,
-        webauthn_service: WebAuthnService | None = None,
+        webauthn_service: LazyWebAuthnService | None = None,
     ) -> None:
         super().__init__(hass, store, config)
         self.repository = repository
@@ -117,6 +117,7 @@ class PasskeyAuthProvider(AuthProvider):
         if not credential_id:
             raise PasskeyDomainError("Missing credential ID in assertion.")
 
+        await self.repository.async_load()
         stored_cred = self.repository.get_by_credential_id(credential_id)
         if stored_cred is None:
             raise PasskeyDomainError("Unrecognized Passkey / YubiKey.")
@@ -125,8 +126,9 @@ class PasskeyAuthProvider(AuthProvider):
         if user is None or not user.is_active:
             raise PasskeyDomainError("Associated Home Assistant user is missing or inactive.")
 
+        webauthn = await self.webauthn_service.async_get()
         new_sign_count = await self.hass.async_add_executor_job(
-            self.webauthn_service.complete_authentication,
+            webauthn.complete_authentication,
             challenge_id,
             assertion_data,
             stored_cred,

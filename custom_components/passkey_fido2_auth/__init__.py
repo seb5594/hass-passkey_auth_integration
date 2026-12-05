@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from importlib import import_module
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+
+from .webauthn_loader import LazyWebAuthnService
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse
 
-    from .application import WebAuthnService
     from .auth_provider import PasskeyAuthProvider
     from .infrastructure import CredentialRepository
 
@@ -228,7 +228,7 @@ def _restore_authorize_route(hass: HomeAssistant) -> None:
 def _register_dynamic_auth_provider(
     hass: HomeAssistant,
     repository: CredentialRepository,
-    webauthn_service: WebAuthnService,
+    webauthn_service: LazyWebAuthnService,
 ) -> PasskeyAuthProvider:
     """Attach PasskeyAuthProvider to hass.auth without touching configuration.yaml.
 
@@ -303,14 +303,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     from .infrastructure import CredentialRepository
 
-    # Importing py_webauthn and its crypto dependencies can take noticeable
-    # time on a cold start. Keep that package import off Home Assistant's event
-    # loop so startup remains responsive on slower systems.
-    application = await hass.async_add_executor_job(
-        import_module, ".application", __package__
-    )
-    WebAuthnService = application.WebAuthnService
-
     domain_data = hass.data.setdefault(DOMAIN, {})
     cfg = {**entry.data, **entry.options}
 
@@ -324,9 +316,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     repository: CredentialRepository = domain_data.get(
         DATA_REPOSITORY
     ) or CredentialRepository(hass)
-    await repository.async_load()
-
-    webauthn_service = WebAuthnService(
+    webauthn_service = LazyWebAuthnService(
+        hass=hass,
         rp_id=rp_id,
         rp_name=rp_name,
         allowed_origins=allowed_origins,
@@ -381,6 +372,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     async def handle_list_credentials(call: ServiceCall) -> ServiceResponse:
+        await repository.async_load()
         user_id = call.data.get("user_id")
         creds = repository.list_for_user(user_id) if user_id else repository.list_all()
         return {

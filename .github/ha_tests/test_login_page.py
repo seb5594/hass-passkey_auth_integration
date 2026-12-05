@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import json
@@ -12,7 +13,6 @@ from time import perf_counter
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock
 
-import custom_components.passkey_fido2_auth as integration
 from awesomeversion import AwesomeVersion
 from homeassistant.auth.models import Credentials
 from homeassistant.const import __version__ as HA_VERSION
@@ -81,19 +81,40 @@ async def _setup_integration(hass) -> MockConfigEntry:
     return entry
 
 
-async def test_webauthn_dependencies_import_in_the_executor(hass, monkeypatch) -> None:
-    """Cold WebAuthn imports must not block Home Assistant's event loop."""
+async def test_webauthn_dependencies_are_loaded_lazily_in_the_executor(
+    hass, monkeypatch, capsys
+) -> None:
+    """Cold WebAuthn imports run off-loop only after a passkey operation asks."""
+    from custom_components.passkey_fido2_auth import webauthn_loader
+
     import_threads: list[int] = []
-    original_import = integration.import_module
+    original_import = webauthn_loader.import_module
 
     def record_import(name: str, package: str | None = None):
         import_threads.append(threading.get_ident())
         return original_import(name, package)
 
-    monkeypatch.setattr(integration, "import_module", record_import)
+    monkeypatch.setattr(webauthn_loader, "import_module", record_import)
     await _setup_integration(hass)
 
+    service = hass.data[DOMAIN][DATA_WEBAUTHN]
+    repository = hass.data[DOMAIN][DATA_REPOSITORY]
+    assert import_threads == []
+    assert not service.is_loaded
+    assert not repository.is_loaded
+
+    import_started = perf_counter()
+    first, second = await asyncio.gather(service.async_get(), service.async_get())
+    cold_import_ms = (perf_counter() - import_started) * 1000
+
+    assert first is second
+    assert service.is_loaded
     assert import_threads and import_threads[0] != threading.get_ident()
+    with capsys.disabled():
+        report_performance_metric(
+            "Passkey startup: deferred WebAuthn cold initialization="
+            f"{cold_import_ms:.2f} ms (one first-use load; excluded from setup)"
+        )
 
 
 async def test_login_page_is_available_before_authentication(hass, hass_client) -> None:
@@ -208,6 +229,8 @@ async def test_login_options_report_empty_credentials_without_auth(
 
     assert response.status == 404
     assert (await response.json())["error"] == "no_credentials_registered"
+    assert hass.data[DOMAIN][DATA_REPOSITORY].is_loaded
+    assert not hass.data[DOMAIN][DATA_WEBAUTHN].is_loaded
 
 
 async def test_login_options_throttle_when_challenge_capacity_is_full(
@@ -225,7 +248,7 @@ async def test_login_options_throttle_when_challenge_capacity_is_full(
     )
     await repository.async_add(credential)
 
-    webauthn_service = hass.data[DOMAIN][DATA_WEBAUTHN]
+    webauthn_service = await hass.data[DOMAIN][DATA_WEBAUTHN].async_get()
     webauthn_service.challenges._max_pending = 1
     webauthn_service.begin_authentication([credential])
 
@@ -301,7 +324,7 @@ async def test_passkey_login_flow_links_the_existing_user_and_supports_pkce(
     )
     await repository.async_add(stored_credential)
 
-    service = hass.data[DOMAIN][DATA_WEBAUTHN]
+    service = await hass.data[DOMAIN][DATA_WEBAUTHN].async_get()
     challenge_id, _ = service.begin_authentication([stored_credential])
     verification_threads: list[int] = []
 
@@ -385,7 +408,8 @@ async def test_passkey_registration_verification_uses_executor(
 
     user = await hass.auth.async_create_user("Passkey Registration User")
     repository = hass.data[DOMAIN][DATA_REPOSITORY]
-    service = hass.data[DOMAIN][DATA_WEBAUTHN]
+    service_loader = hass.data[DOMAIN][DATA_WEBAUTHN]
+    service = await service_loader.async_get()
     challenge_id, _ = service.begin_registration(
         user_id=user.id,
         username=user.name or "Passkey Registration User",
@@ -419,7 +443,7 @@ async def test_passkey_registration_verification_uses_executor(
     )
 
     response = await PasskeyRegisterVerifyView(
-        hass, service, repository
+        hass, service_loader, repository
     ).post(request)
 
     assert response.status == 200
