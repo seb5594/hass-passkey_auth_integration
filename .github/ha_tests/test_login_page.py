@@ -48,23 +48,28 @@ def _entry(hass) -> MockConfigEntry:
     return entry
 
 
+def _reset_component_setup_state(hass, component: str) -> None:
+    """Clear the matrix harness's loaded marker so Core setup actually runs."""
+    components = hass.config.components
+    # Core's _ComponentSet overrides discard() in some releases. Call the base
+    # implementation and keep its bookkeeping sets in sync.
+    for attr in ("_all_components", "_top_level_components"):
+        tracked = getattr(components, attr, None)
+        if isinstance(tracked, set):
+            set.discard(tracked, component)
+    if isinstance(components, set):
+        set.discard(components, component)
+    else:
+        components.discard(component)
+
+
 async def _setup_http_auth_dependencies(hass) -> None:
     """Initialize only services required by the auth API and integration."""
     # The matrix harness marks manifest dependencies as loaded. Initialize only
     # the runtime services used by the integration: setting up the full frontend
     # also starts onboarding analytics and unrelated external integrations.
-    components = hass.config.components
     for component in ("http", "auth"):
-        # Core's _ComponentSet overrides discard() in some releases. Call the
-        # base implementation and keep its bookkeeping sets in sync.
-        for attr in ("_all_components", "_top_level_components"):
-            tracked = getattr(components, attr, None)
-            if isinstance(tracked, set):
-                set.discard(tracked, component)
-        if isinstance(components, set):
-            set.discard(components, component)
-        else:
-            components.discard(component)
+        _reset_component_setup_state(hass, component)
         assert await async_setup_component(hass, component, {})
 
 
@@ -123,6 +128,7 @@ async def test_core_authorize_page_contains_the_passkey_redirect(hass, hass_clie
         pytest.skip("The authorize response patch is verified against Core 2026.12+")
 
     await _setup_http_auth_dependencies(hass)
+    _reset_component_setup_state(hass, "frontend")
     assert await async_setup_component(hass, "frontend", {})
     entry = _entry(hass)
     entry.add_to_hass(hass)
