@@ -8,10 +8,10 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-passkey_fido2_auth_integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.10.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.05.dev26"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.dev26&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.05.dev26/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.05.dev27"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.dev27&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.05.dev27/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-passkey_fido2_auth_integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
-  <img src="https://img.shields.io/static/v1?label=tests&amp;message=29%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
+  <img src="https://img.shields.io/static/v1?label=tests&amp;message=35%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-passkey_fido2_auth_integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
   <a href="https://paypal.me/seb5594"><img src="https://img.shields.io/static/v1?label=Support&amp;message=PayPal&amp;color=0070BA&amp;logo=paypal&amp;logoColor=white&amp;style=for-the-badge" alt="PayPal" height="24"></a>
   <a href="https://buymeacoffee.com/seb5594"><img src="https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg" alt="Buy me a beer" height="24"></a><br>
@@ -21,7 +21,7 @@
 
 [![Status: Pre-release](https://img.shields.io/badge/Status-Pre--release-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
 
-> **Pre-release: `2026.12.05.dev26`** — This development build is for testing and may change before a stable release.
+> **Pre-release: `2026.12.05.dev27`** — This development build is for testing and may change before a stable release.
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
@@ -43,7 +43,7 @@ Setup, service, passkey-management, and sign-in text is translated for all 65 la
 ## Requirements
 
 - Home Assistant **2021.10.0 or newer** (the lowest version that passed the backward compatibility probe).
-- The standard `/auth/authorize` passkey flow requires Home Assistant Core **2026.10.0 or newer**, which supports S256 PKCE in its native login flow. The dedicated passkey page remains available on older supported Core versions.
+- Passing S256 PKCE through the dedicated passkey page requires Home Assistant Core **2026.10.0 or newer**. The standard `/auth/authorize` provider selection limitation on Core 2026.12.0 is described below.
 - A browser with WebAuthn support.
 - A secure browser context: use HTTPS with a trusted certificate. `http://localhost` is allowed for local development by browsers, but plain HTTP on a LAN address is not a secure WebAuthn context.
 - The RP ID must be the hostname used to open Home Assistant. Each allowed origin must include its scheme and, when non-default, port; separate multiple origins with commas.
@@ -70,13 +70,15 @@ The integration serves Digital Asset Links at `/.well-known/assetlinks.json` for
 
 ## Sign in with a passkey
 
-On Home Assistant Core **2026.10.0 or newer**, select **Passkey / YubiKey (WebAuthn)** on the standard `/auth/authorize` page. A small integration bridge forwards that choice to the dedicated sign-in page while preserving OAuth state, redirect URI, and S256 PKCE. The page checks Core's OAuth metadata before starting, so it will not silently drop PKCE on older Core versions. Password and other providers keep their normal Home Assistant flow. You can also open the dedicated page directly on supported Core versions:
+Core 2026.12 serves `/auth/authorize` from its own static `authorize.html` template and does not load normal integration frontend modules there. To make the provider usable, the integration adds a tiny redirect script to that one response through a guarded route hook. Selecting the passkey provider then opens the dedicated WebAuthn page while preserving OAuth and PKCE parameters. This hook depends on Core's private aiohttp route handler; if a Core update changes it, open the direct URL below. See the [Core route](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/frontend/__init__.py) and the [pinned authorize template](https://github.com/home-assistant/frontend/blob/20261125.4/src/html/authorize.html.template).
+
+If the redirect is unavailable, open the dedicated passkey page directly:
 
 `https://<your-home-assistant-host>/auth/passkey_fido2_auth`
 
 Save that URL as a bookmark on each device. The page starts the browser's passkey prompt and hands the successful result back to Home Assistant's normal sign-in flow. The Home Assistant password provider remains available at the regular sign-in page.
 
-When using Core 2026.10.0 or newer, a complete OAuth URL beginning with `/auth/authorize?…` can also be passed through the passkey page: replace only `/auth/authorize` with `/auth/passkey_fido2_auth` and keep the entire query string. The page preserves `client_id`, `redirect_uri`, `state`, and PKCE parameters, then returns to the original callback after authentication. On older Core versions, open the direct passkey URL without OAuth parameters. The Companion App must support WebAuthn in its embedded WebView to show the system passkey prompt there.
+If an app starts the normal OAuth flow at `/auth/authorize?…`, replace only `/auth/authorize` with `/auth/passkey_fido2_auth` and keep the entire query string. The passkey page preserves `client_id`, `redirect_uri`, `state`, and PKCE parameters, then returns to the original callback after authentication. The Companion App must support WebAuthn in its embedded WebView to show the system passkey prompt there.
 
 WebAuthn requires a secure context. If your browser or the Android Companion App's embedded WebView reports WebAuthn as unavailable, open the same URL in an up-to-date system browser such as Chrome or Safari.
 

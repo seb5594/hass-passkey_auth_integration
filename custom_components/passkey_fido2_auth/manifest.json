@@ -19,7 +19,8 @@
     "webauthn >= 1.2.0, < 2.0; python_version < '3.12'",
     "pydantic < 2; python_version < '3.12'",
     "cbor2 < 6; python_version < '3.12'",
-    "webauthn >= 2.1.0, < 3.0; python_version >= '3.12'"
+    "webauthn >= 2.1.0, < 3.0; python_version >= '3.12' and python_version < '3.14'",
+    "webauthn >= 2.8.0, < 3.0; python_version >= '3.14'"
   ],
-  "version": "2026.12.05.dev26"
+  "version": "2026.12.05.dev27"
 }

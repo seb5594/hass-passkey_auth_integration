@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from importlib import import_module
 from pathlib import Path
@@ -16,6 +17,25 @@ if TYPE_CHECKING:
     from .infrastructure import CredentialRepository
 
 _LOGGER = logging.getLogger(__name__)
+_AUTHORIZE_ROUTE_PATCH = "authorize_route_patch"
+
+
+def _inject_authorize_script(html_document: str, script_url: str) -> str:
+    """Add the small provider bridge to the Core authorize document once."""
+    marker = "data-passkey-fido2-auth-bridge"
+    if marker in html_document:
+        return html_document
+
+    closing_body = html_document.lower().rfind("</body>")
+    if closing_body < 0:
+        return html_document
+
+    script = f'<script src="{script_url}" {marker}></script>\n'
+    return (
+        html_document[:closing_body]
+        + script
+        + html_document[closing_body:]
+    )
 
 
 async def _async_register_static_frontend(hass: HomeAssistant, frontend_dir: Path) -> bool:
@@ -41,6 +61,150 @@ async def _async_register_static_frontend(hass: HomeAssistant, frontend_dir: Pat
         ]
     )
     return True
+
+
+async def _async_patch_authorize_route(
+    hass: HomeAssistant, router: Any, script_url: str
+) -> bool:
+    """Inject a tiny redirect script into only Core's static authorize response.
+
+    Core's `/auth/authorize` template is not part of the normal frontend app shell,
+    so `add_extra_js_url` does not load there. The guarded route wrapper is a private
+    aiohttp compatibility hook; if Core changes it, the dedicated login URL remains
+    available and the integration must not block startup.
+    """
+    from .const import DOMAIN
+
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    existing = domain_data.get(_AUTHORIZE_ROUTE_PATCH)
+    if existing is not None:
+        route = existing["route"]
+        if getattr(route, "_handler", None) is existing["wrapper"]:
+            return True
+        domain_data.pop(_AUTHORIZE_ROUTE_PATCH, None)
+
+    resources = getattr(router, "_resources", None)
+    if resources is None:
+        return False
+
+    from aiohttp import web
+
+    for resource in tuple(resources):
+        if getattr(resource, "canonical", None) != "/auth/authorize":
+            continue
+        for route in resource:
+            if getattr(route, "method", None) not in ("GET", "*"):
+                continue
+            original = getattr(route, "_handler", None)
+            if not callable(original):
+                continue
+
+            body_cache: dict[str, bytes] = {}
+            body_lock = asyncio.Lock()
+
+            async def wrapped(
+                request: Any,
+                _original: Any = original,
+                _cache: dict[str, bytes] = body_cache,
+                _lock: asyncio.Lock = body_lock,
+            ) -> Any:
+                response = await _original(request)
+                if (
+                    getattr(request, "method", "GET") != "GET"
+                    or getattr(response, "status", 0) != 200
+                    or any(
+                        name.lower() == "content-encoding"
+                        for name in getattr(response, "headers", {})
+                    )
+                ):
+                    return response
+
+                body = getattr(response, "body", None)
+                if body is not None:
+                    cached_body = bytes(body)
+                    _cache.setdefault("html", cached_body)
+                else:
+                    response_path = getattr(response, "_path", None)
+                    if response_path is None:
+                        return response
+                    async with _lock:
+                        cached_body = _cache.get("html", b"")
+                        if not cached_body:
+                            try:
+                                cached_body = await hass.async_add_executor_job(
+                                    Path(response_path).read_bytes
+                                )
+                            except OSError:
+                                _LOGGER.debug(
+                                    "Could not read Core authorize page for bridge injection",
+                                    exc_info=True,
+                                )
+                                return response
+                            _cache["html"] = cached_body
+
+                try:
+                    html_document = cached_body.decode("utf-8")
+                except UnicodeDecodeError:
+                    return response
+
+                updated_document = _inject_authorize_script(
+                    html_document, script_url
+                )
+                if updated_document == html_document:
+                    return response
+
+                stale_headers = {
+                    "content-length",
+                    "content-encoding",
+                    "transfer-encoding",
+                    "etag",
+                    "last-modified",
+                    "accept-ranges",
+                    "content-range",
+                }
+                headers = [
+                    (name, value)
+                    for name, value in response.headers.items()
+                    if name.lower() not in stale_headers
+                ]
+                return web.Response(
+                    body=updated_document.encode("utf-8"),
+                    status=response.status,
+                    headers=headers,
+                )
+
+            try:
+                route._handler = wrapped
+            except (AttributeError, TypeError):
+                _LOGGER.debug("Core authorize route handler is not replaceable")
+                continue
+
+            domain_data[_AUTHORIZE_ROUTE_PATCH] = {
+                "route": route,
+                "original": original,
+                "wrapper": wrapped,
+                "script_url": script_url,
+            }
+            return True
+
+    return False
+
+
+def _restore_authorize_route(hass: HomeAssistant) -> None:
+    """Remove our route wrapper without overwriting a later Core handler."""
+    from .const import DOMAIN
+
+    domain_data = hass.data.get(DOMAIN, {})
+    patch = domain_data.pop(_AUTHORIZE_ROUTE_PATCH, None)
+    if patch is None:
+        return
+
+    route = patch["route"]
+    if getattr(route, "_handler", None) is patch["wrapper"]:
+        try:
+            route._handler = patch["original"]
+        except (AttributeError, TypeError):
+            _LOGGER.debug("Could not restore the previous Core authorize handler")
 
 
 def _register_dynamic_auth_provider(
@@ -86,7 +250,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Passkey / WebAuthn Auth Provider from a ConfigEntry."""
     import voluptuous as vol
     from homeassistant.components import panel_custom
-    from homeassistant.components.frontend import add_extra_js_url
     from homeassistant.helpers import config_validation as cv
 
     try:
@@ -107,7 +270,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         DATA_WEBAUTHN,
         DEFAULT_RP_NAME,
         DOMAIN,
-        LOGIN_PAGE_PATH,
         PANEL_NAME,
         PANEL_URL_PATH,
         STATIC_BASE_URL,
@@ -166,10 +328,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             hass.http.register_view(PasskeyFrontendAssetView(frontend_dir))
         domain_data[DATA_STATIC_REGISTERED] = True
 
-    # The heavy WebAuthn helpers are loaded only by the standalone login page.
-    # Keep the globally loaded bridge tiny: it only redirects the selected HA
-    # provider into that page while preserving the original OAuth query.
-    add_extra_js_url(hass, f"{STATIC_BASE_URL}/passkey-auth-redirect.js")
+    router = getattr(getattr(hass.http, "app", None), "router", None)
+    if not await _async_patch_authorize_route(
+        hass, router, f"{STATIC_BASE_URL}/passkey-auth-redirect.js"
+    ):
+        _LOGGER.warning(
+            "Core /auth/authorize route hook is unavailable; use /auth/%s directly",
+            DOMAIN,
+        )
 
     if not domain_data.get(DATA_VIEWS_REGISTERED):
         hass.http.register_view(
@@ -236,13 +402,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload Passkey / WebAuthn Auth Provider cleanly."""
     from homeassistant.components import frontend
 
-    from .const import DOMAIN, PANEL_URL_PATH, STATIC_BASE_URL
+    from .const import DOMAIN, PANEL_URL_PATH
 
+    _restore_authorize_route(hass)
     _unregister_dynamic_auth_provider(hass)
     frontend.async_remove_panel(hass, PANEL_URL_PATH)
-    remove_extra_js_url = getattr(frontend, "remove_extra_js_url", None)
-    if remove_extra_js_url is not None:
-        remove_extra_js_url(hass, f"{STATIC_BASE_URL}/passkey-auth-redirect.js")
     hass.services.async_remove(DOMAIN, "list_credentials")
     hass.services.async_remove(DOMAIN, "revoke_credential")
     return True

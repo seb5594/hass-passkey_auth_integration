@@ -13,9 +13,11 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import custom_components.passkey_fido2_auth as integration
+from awesomeversion import AwesomeVersion
 from homeassistant.auth.models import Credentials
-from homeassistant.components import frontend
+from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.setup import async_setup_component
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.passkey_fido2_auth.const import (
@@ -51,7 +53,6 @@ async def _setup_http_auth_dependencies(hass) -> None:
     # The matrix harness marks manifest dependencies as loaded. Initialize only
     # the runtime services used by the integration: setting up the full frontend
     # also starts onboarding analytics and unrelated external integrations.
-    hass.data.setdefault("frontend_extra_module_url", set())
     components = hass.config.components
     for component in ("http", "auth"):
         # Core's _ComponentSet overrides discard() in some releases. Call the
@@ -72,9 +73,6 @@ async def _setup_integration(hass) -> MockConfigEntry:
     await _setup_http_auth_dependencies(hass)
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    extra_modules = hass.data["frontend_extra_module_url"]
-    assert "/passkey_fido2_auth_static/passkey-auth-redirect.js" in extra_modules
-    assert "/passkey_fido2_auth_static/passkey-auth-login.js" not in extra_modules
     return entry
 
 
@@ -119,22 +117,30 @@ async def test_login_page_script_is_available_before_authentication(
     assert "navigator.credentials" in await response.text()
 
 
-async def test_global_passkey_redirect_script_is_public_and_lightweight(
-    hass, hass_client
-) -> None:
-    """The standard auth page can redirect without loading login helpers globally."""
-    await _setup_integration(hass)
+async def test_core_authorize_page_contains_the_passkey_redirect(hass, hass_client) -> None:
+    """Verify injection against the real Core 2026.12 static authorize route."""
+    if AwesomeVersion(HA_VERSION) < AwesomeVersion("2026.12.0"):
+        pytest.skip("The authorize response patch is verified against Core 2026.12+")
+
+    await _setup_http_auth_dependencies(hass)
+    assert await async_setup_component(hass, "frontend", {})
+    entry = _entry(hass)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    patch = hass.data[DOMAIN].get("authorize_route_patch")
+    assert patch is not None
+    assert patch["route"]._handler is patch["wrapper"]
 
     client = await hass_client()
-    response = await client.get(
-        "/passkey_fido2_auth_static/passkey-auth-redirect.js"
-    )
+    response = await client.get("/auth/authorize")
 
     assert response.status == 200
-    script = await response.text()
-    assert "pick-auth-provider" in script
-    assert "passkey_fido2_auth" in script
-    assert len(script.encode("utf-8")) <= 1500
+    html = await response.text()
+    assert (
+        '<script src="/passkey_fido2_auth_static/passkey-auth-redirect.js" '
+        "data-passkey-fido2-auth-bridge></script>"
+    ) in html
 
 
 async def test_login_page_uses_the_compatible_home_assistant_flow_request(
@@ -469,17 +475,13 @@ async def test_setup_and_login_options_meet_performance_budgets(
     entry = await _setup_integration(hass)
     client = await hass_client()
     client_id = str(client.make_url("/"))
-    asset_url = "/passkey_fido2_auth_static/passkey-auth-redirect.js"
     setup_samples: list[float] = []
 
     for _ in range(3):
         assert await hass.config_entries.async_unload(entry.entry_id)
-        if hasattr(frontend, "remove_extra_js_url"):
-            assert asset_url not in hass.data["frontend_extra_module_url"]
         started = perf_counter()
         assert await hass.config_entries.async_setup(entry.entry_id)
         setup_samples.append((perf_counter() - started) * 1000)
-        assert asset_url in hass.data["frontend_extra_module_url"]
 
     setup_p95 = sorted(setup_samples)[ceil(len(setup_samples) * 0.95) - 1]
     assert setup_p95 < 50, (

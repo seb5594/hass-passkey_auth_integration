@@ -24,14 +24,15 @@ Unlike MFA-only modules (`AuthModule`), `passkey_fido2_auth` implements a **firs
    - `auth_provider.py`: `PasskeyAuthProvider(AuthProvider)` + `PasskeyLoginFlow(LoginFlow)` implementing Home Assistant's native login state machine (`async_step_init`).
    - `__init__.py`: Dynamically registers `PasskeyAuthProvider` into `hass.auth._providers` without disabling the default `homeassistant` provider, registers static frontend JS via `hass.http.async_register_static_paths([StaticPathConfig(...)])`, and exposes HTTP endpoints.
    - `http_views.py`: Authenticated registration endpoints (`/api/passkey_fido2_auth/register/options`, `/api/passkey_fido2_auth/register/verify`, `/api/passkey_fido2_auth/credentials`) and unauthenticated login challenge endpoint (`/api/passkey_fido2_auth/login/options`).
-   - `frontend/passkey-auth-login.js`: Enhances both the Home Assistant `/auth/authorize` login page (WebAuthn assertion trigger + attribution footer `"Passkey support provided by seb5594"`) and the logged-in HA frontend (YubiKey / Passkey enrollment helper).
+   - `frontend/passkey-auth-login.js`: Implements WebAuthn on the integration's dedicated public sign-in page and provides the logged-in passkey enrollment helper.
+   - Core 2026.12 serves `/auth/authorize` from the frontend package's static `authorize.html` template and does not inject integration extra modules into it. The integration uses a guarded, route-local response hook to load a tiny provider redirect script there; keep `/auth/passkey_fido2_auth` as the fallback if Core changes that private route API.
 
 ---
 
 ## 3. Non-Negotiable Technical & Security Rules
 
 - **Preserve Password Login:** Never remove or shadow the built-in `("homeassistant", None)` provider. Both providers must coexist in `hass.auth._providers`.
-- **Alpine / musl Compatibility:** Only pure-Python packages or wheels available on Alpine Linux (`webauthn>=2.1.0,<3.0`) may be declared in `manifest.json`.
+- **WebAuthn library compatibility:** Keep Python-version-specific dependency lanes in `manifest.json`; validate each lane through the HA compatibility matrix and supported architecture builds.
 - **Modern HA APIs:**
   - Always use `await hass.http.async_register_static_paths([StaticPathConfig(...)])` (never deprecated `register_static_path`).
   - Always pass `step_id=...` explicitly in `LoginFlow` and `ConfigFlow` results.

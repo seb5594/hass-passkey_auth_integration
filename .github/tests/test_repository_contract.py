@@ -179,6 +179,10 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
     constants = (COMPONENT / "const.py").read_text(encoding="utf-8")
+    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
+    dev_requirements = (ROOT / ".github" / "dev" / "requirements-dev.txt").read_text(
+        encoding="utf-8"
+    )
 
     assert manifest["domain"] == COMPONENT.name
     assert manifest["config_flow"] is True
@@ -186,10 +190,15 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
         "webauthn >= 1.2.0, < 2.0; python_version < '3.12'",
         "pydantic < 2; python_version < '3.12'",
         "cbor2 < 6; python_version < '3.12'",
-        "webauthn >= 2.1.0, < 3.0; python_version >= '3.12'",
+        "webauthn >= 2.1.0, < 3.0; python_version >= '3.12' and python_version < '3.14'",
+        "webauthn >= 2.8.0, < 3.0; python_version >= '3.14'",
     ]
     assert f'DOMAIN = "{COMPONENT.name}"' in constants
     assert f'PROVIDER_TYPE = "{COMPONENT.name}"' in constants
+    assert "add_extra_js_url(hass" not in setup
+    assert "_async_patch_authorize_route" in setup
+    assert '"/auth/authorize"' in setup
+    assert "webauthn>=2.1.0,<3.0" in dev_requirements
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"

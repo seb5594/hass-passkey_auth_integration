@@ -21,9 +21,8 @@
     (event) => {
       if (event.detail?.type !== DOMAIN) return;
 
-      // Home Assistant emits this composed event when a user selects a provider.
-      // Stop Core from starting the text-form login flow; the dedicated page
-      // drives navigator.credentials.get() and preserves the OAuth/PKCE query.
+      // The dedicated page owns WebAuthn and OAuth/PKCE. Stop Core from opening
+      // its generic text form and carry the complete authorization URL across.
       event.preventDefault();
       event.stopImmediatePropagation();
 

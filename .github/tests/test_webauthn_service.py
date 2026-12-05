@@ -132,6 +132,27 @@ def test_legacy_webauthn_receives_a_text_user_id(monkeypatch: pytest.MonkeyPatch
     assert calls[0]["user_id"] == "legacy-user"
 
 
+@pytest.mark.parametrize("major_version", [2, 3])
+def test_modern_webauthn_receives_a_bytes_user_id(
+    monkeypatch: pytest.MonkeyPatch, major_version: int
+) -> None:
+    calls: list[dict[str, object]] = []
+
+    def generate(**kwargs: object) -> object:
+        calls.append(kwargs)
+        return object()
+
+    monkeypatch.setattr(webauthn_service, "_WEBAUTHN_MAJOR_VERSION", major_version)
+    monkeypatch.setattr(webauthn_service, "generate_registration_options", generate)
+    monkeypatch.setattr(webauthn_service, "options_to_json", lambda _: "{}")
+
+    webauthn_service.WebAuthnService(
+        "ha.example.com", "Home Assistant", ["https://ha.example.com"]
+    ).begin_registration("modern-user", "user", "User", [])
+
+    assert calls[0]["user_id"] == b"modern-user"
+
+
 def test_required_user_verification_is_reflected_in_options() -> None:
     svc = WebAuthnService(
         rp_id="ha.example.com",

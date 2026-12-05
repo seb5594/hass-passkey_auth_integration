@@ -6,7 +6,7 @@
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Status: Vorabversion](https://img.shields.io/badge/Status-Vorabversion-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
 
-> **Vorabversion: `2026.12.05.dev26`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
+> **Vorabversion: `2026.12.05.dev27`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -28,7 +28,7 @@ Einrichtung, Dienste, Passkey-Verwaltung und Anmeldeseite sind in allen 65 Sprac
 ## Voraussetzungen
 
 - Home Assistant **2021.10.0 oder neuer** (niedrigste bestandene Version in der rückwärts gerichteten Kompatibilitätsprüfung).
-- Der Passkey-Ablauf über `/auth/authorize` erfordert Home Assistant Core **2026.10.0 oder neuer**. Ab dieser Version unterstützt der native Login-Flow S256-PKCE. Die direkte Passkey-Seite bleibt auf älteren unterstützten Core-Versionen verfügbar.
+- Die Übergabe von S256-PKCE über die dedizierte Passkey-Seite erfordert Home Assistant Core **2026.10.0 oder neuer**. Die Einschränkung bei der Auswahl des Providers auf `/auth/authorize` unter Core 2026.12.0 wird weiter unten beschrieben.
 - Ein Browser mit WebAuthn-Unterstützung.
 - Ein sicherer Browserkontext: Home Assistant muss über HTTPS mit einem vertrauenswürdigen Zertifikat aufgerufen werden. `http://localhost` ist für lokale Entwicklung zulässig; eine unverschlüsselte LAN-Adresse ist kein sicherer WebAuthn-Kontext.
 - Die RP-ID muss dem Hostnamen entsprechen, über den Home Assistant geöffnet wird. Jeder erlaubte Origin muss das Schema und bei Bedarf den Port enthalten. Mehrere Origins werden durch Kommas getrennt.
@@ -55,13 +55,15 @@ Die Integration stellt unter `/.well-known/assetlinks.json` die Digital-Asset-Li
 
 ## Mit einem Passkey anmelden
 
-Wähle ab Home Assistant Core **2026.10.0** auf der normalen Anmeldeseite `/auth/authorize` **Passkey / YubiKey (WebAuthn)** aus. Eine kleine Integrationsweiterleitung öffnet dann die Passkey-Seite und erhält OAuth-State, Redirect-URI und S256-PKCE. Vor dem Start prüft die Seite die OAuth-Metadaten von Core; PKCE wird auf älteren Versionen nicht stillschweigend weggelassen. Passwort und weitere Anbieter verwenden weiterhin den normalen Home-Assistant-Ablauf. Die direkte Passkey-Seite kannst du auch auf älteren unterstützten Core-Versionen öffnen:
+Core 2026.12 liefert `/auth/authorize` aus einer eigenen statischen `authorize.html`-Vorlage aus und lädt dort die normalen zusätzlichen Frontend-Module von Integrationen nicht. Damit der Provider funktioniert, ergänzt die Integration diese eine Antwort über einen abgesicherten Routen-Hook um ein kleines Weiterleitungsskript. Die Auswahl des Passkey-Providers öffnet dann die dedizierte WebAuthn-Seite und erhält OAuth- sowie PKCE-Parameter. Der Hook hängt von Core's privatem Aiohttp-Routenhandler ab. Falls ein Core-Update ihn ändert, öffne die direkte URL unten. Siehe die [Core-Route](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/frontend/__init__.py) und die [fest gepinnte Authorize-Vorlage](https://github.com/home-assistant/frontend/blob/20261125.4/src/html/authorize.html.template).
+
+Wenn die Weiterleitung nicht verfügbar ist, öffne die Passkey-Seite direkt:
 
 `https://<dein-home-assistant-host>/auth/passkey_fido2_auth`
 
 Speichere diese Adresse auf jedem Gerät als Lesezeichen. Die Seite startet die Passkey-Abfrage des Browsers und übergibt das erfolgreiche Ergebnis an Home Assistants normalen Anmeldeablauf. Der Home-Assistant-Passwortanbieter bleibt auf der üblichen Anmeldeseite verfügbar.
 
-Ab Core 2026.10.0 kannst du eine vollständige OAuth-URL mit `/auth/authorize?…` auch über die Passkey-Seite leiten: Ersetze nur `/auth/authorize` durch `/auth/passkey_fido2_auth` und behalte die gesamte Query-Zeichenfolge bei. `client_id`, `redirect_uri`, `state` und PKCE bleiben erhalten; nach der Anmeldung kehrt die Seite zum ursprünglichen Callback zurück. Auf älteren Core-Versionen öffne die direkte Passkey-URL ohne OAuth-Parameter. Für die Systemabfrage in der Companion App muss deren eingebettetes WebView WebAuthn unterstützen.
+Wenn eine App den normalen OAuth-Ablauf unter `/auth/authorize?…` startet, ersetze nur `/auth/authorize` durch `/auth/passkey_fido2_auth` und behalte die gesamte Query-Zeichenfolge bei. Die Passkey-Seite erhält `client_id`, `redirect_uri`, `state` und PKCE und kehrt nach der Anmeldung zum ursprünglichen Callback zurück. Für die Systemabfrage in der Companion App muss deren eingebettetes WebView WebAuthn unterstützen.
 
 WebAuthn benötigt einen sicheren Kontext. Wenn dein Browser oder das eingebettete WebView der Android-Companion-App WebAuthn als nicht verfügbar meldet, öffne dieselbe Adresse in einem aktuellen Systembrowser wie Chrome oder Safari.
 

@@ -19,6 +19,24 @@ permissions:
   contents: write
 
 jobs:
+  webauthn-v3-smoke:
+    name: WebAuthn 3.x API compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Install isolated WebAuthn 3.x test dependencies
+        run: python -m pip install pytest aiohttp webauthn==3.0.1
+      - name: Run unit tests against WebAuthn 3.0.1
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -m pytest -q .github/tests
+
   pipeline:
     # Keep credentials in the owning repository; never expose them to fork pull requests.
     # Repository secrets are not passed to untrusted fork pull requests.
@@ -33,9 +51,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - name: Test passkey login URL handling
+      - name: Test passkey login URL and OAuth/PKCE handling
         run: node --test .github/tests/test_passkey_login_url.mjs
-      - name: Test native passkey provider redirect and frontend cost
+      - name: Test standard authorize provider redirect
         run: node --test .github/tests/test_passkey_auth_redirect.mjs
       # Reuse the shared engine instead of duplicating workflow code in every project.
       - uses: actions/checkout@v7
