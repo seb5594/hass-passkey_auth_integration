@@ -43,7 +43,8 @@
     "login_invalid": "This passkey could not sign you in. Try again or use your password.",
     "login_error": "Passkey sign-in could not be completed. Try again or use your password.",
     "login_no_credentials": "No passkeys are registered yet. Sign in with your password first and add one from the Passkeys panel.",
-    "login_unsupported": "This browser does not support passkey sign-in here. Try a current browser over HTTPS."
+    "login_unsupported": "This browser does not support passkey sign-in here. Try a current browser over HTTPS.",
+    "login_pkce_required": "Home Assistant Core 2026.10 or newer is required for secure passkey sign-in from the standard login. Update Core or open /auth/passkey_fido2_auth directly."
   },
   "de": {
     "title": "Passkeys",
@@ -89,7 +90,8 @@
     "login_invalid": "Mit diesem Passkey konnten Sie sich nicht anmelden. Versuchen Sie es erneut oder verwenden Sie Ihr Passwort.",
     "login_error": "Die Passkey-Anmeldung konnte nicht abgeschlossen werden. Versuchen Sie es erneut oder verwenden Sie Ihr Passwort.",
     "login_no_credentials": "Es sind noch keine Passkeys registriert. Melden Sie sich zunächst mit Ihrem Passwort an und fügen Sie eines über das Feld „Passkeys“ hinzu.",
-    "login_unsupported": "Dieser Browser unterstützt hier keine Passkey-Anmeldung. Probieren Sie einen aktuellen Browser über HTTPS aus."
+    "login_unsupported": "Dieser Browser unterstützt hier keine Passkey-Anmeldung. Probieren Sie einen aktuellen Browser über HTTPS aus.",
+    "login_pkce_required": "Die sichere Passkey-Anmeldung über den Standard-Login erfordert Home Assistant Core 2026.10 oder neuer. Aktualisiere Core oder öffne /auth/passkey_fido2_auth direkt."
   },
   "es": {
     "title": "Passkeys",
@@ -135,7 +137,8 @@
     "login_invalid": "Esta clave de acceso no pudo iniciar sesión. Inténtelo de nuevo o use su contraseña.",
     "login_error": "No se pudo completar el inicio de sesión con contraseña. Inténtalo de nuevo o utiliza tu contraseña.",
     "login_no_credentials": "Aún no se han registrado claves de acceso. Primero inicie sesión con su contraseña y agregue una desde el panel Claves de acceso.",
-    "login_unsupported": "Este navegador no admite el inicio de sesión con contraseña aquí. Pruebe con un navegador actual HTTPS."
+    "login_unsupported": "Este navegador no admite el inicio de sesión con contraseña aquí. Pruebe con un navegador actual HTTPS.",
+    "login_pkce_required": "Para iniciar sesión de forma segura con una passkey desde el acceso estándar se requiere Home Assistant Core 2026.10 o posterior. Actualiza Core o abre /auth/passkey_fido2_auth directamente."
   },
   "fr": {
     "title": "Passkeys",
@@ -181,7 +184,8 @@
     "login_invalid": "Ce mot de passe n'a pas pu vous connecter. Réessayez ou utilisez votre mot de passe.",
     "login_error": "La connexion par mot de passe n'a pas pu être effectuée. Réessayez ou utilisez votre mot de passe.",
     "login_no_credentials": "Aucun mot de passe n'est encore enregistré. Connectez-vous d'abord avec votre mot de passe et ajoutez-en un à partir du panneau Clés d'accès.",
-    "login_unsupported": "Ce navigateur ne prend pas en charge la connexion par mot de passe ici. Essayez un navigateur actuel via HTTPS."
+    "login_unsupported": "Ce navigateur ne prend pas en charge la connexion par mot de passe ici. Essayez un navigateur actuel via HTTPS.",
+    "login_pkce_required": "La connexion sécurisée par passkey depuis la page de connexion standard nécessite Home Assistant Core 2026.10 ou une version ultérieure. Mettez Core à jour ou ouvrez directement /auth/passkey_fido2_auth."
   },
   "it": {
     "title": "Passkey",
@@ -227,7 +231,8 @@
     "login_invalid": "Impossibile accedere con questa passkey. Riprova o utilizza la tua password.",
     "login_error": "Impossibile completare l'accesso con la passkey. Riprova o usa la tua password.",
     "login_no_credentials": "Nessuna passkey è ancora registrata. Accedi prima con la tua password e aggiungine una dal pannello Passkey.",
-    "login_unsupported": "Questo browser non supporta l'accesso con passkey qui. Prova un browser corrente su HTTPS."
+    "login_unsupported": "Questo browser non supporta l'accesso con passkey qui. Prova un browser corrente su HTTPS.",
+    "login_pkce_required": "Per accedere in modo sicuro con una passkey dalla pagina standard serve Home Assistant Core 2026.10 o successivo. Aggiorna Core oppure apri direttamente /auth/passkey_fido2_auth."
   },
   "nl": {
     "title": "Passkeys",
@@ -273,7 +278,8 @@
     "login_invalid": "Met deze toegangscode kunt u niet inloggen. Probeer het opnieuw of gebruik uw wachtwoord.",
     "login_error": "Het inloggen met de toegangssleutel kon niet worden voltooid. Probeer het opnieuw of gebruik uw wachtwoord.",
     "login_no_credentials": "Er zijn nog geen toegangscodes geregistreerd. Meld u eerst aan met uw wachtwoord en voeg er een toe via het paneel Wachtwoordsleutels.",
-    "login_unsupported": "Deze browser ondersteunt hier geen aanmelding met een wachtwoord. Probeer een huidige browser via HTTPS."
+    "login_unsupported": "Deze browser ondersteunt hier geen aanmelding met een wachtwoord. Probeer een huidige browser via HTTPS.",
+    "login_pkce_required": "Voor veilige passkey-aanmelding via de standaardaanmeldpagina is Home Assistant Core 2026.10 of nieuwer vereist. Werk Core bij of open /auth/passkey_fido2_auth rechtstreeks."
   },
   "pl": {
     "title": "Klucze dostępu",
@@ -319,7 +325,8 @@
     "login_invalid": "Za pomocą tego klucza nie można Cię zalogować. Spróbuj ponownie lub użyj hasła.",
     "login_error": "Nie można ukończyć logowania za pomocą klucza dostępu. Spróbuj ponownie lub użyj hasła.",
     "login_no_credentials": "Nie zarejestrowano jeszcze żadnych kluczy dostępu. Najpierw zaloguj się przy użyciu swojego hasła i dodaj je z panelu Hasła.",
-    "login_unsupported": "Ta przeglądarka nie obsługuje tutaj logowania za pomocą hasła. Wypróbuj aktualną przeglądarkę na HTTPS."
+    "login_unsupported": "Ta przeglądarka nie obsługuje tutaj logowania za pomocą hasła. Wypróbuj aktualną przeglądarkę na HTTPS.",
+    "login_pkce_required": "Bezpieczne logowanie kluczem dostępu ze standardowej strony logowania wymaga Home Assistant Core 2026.10 lub nowszego. Zaktualizuj Core albo otwórz bezpośrednio /auth/passkey_fido2_auth."
   },
   "pt-BR": {
     "title": "Chaves de acesso",
@@ -365,7 +372,8 @@
     "login_invalid": "Esta chave de acesso não permitiu seu login. Tente novamente ou use sua senha.",
     "login_error": "Não foi possível concluir o login com chave de acesso. Tente novamente ou use sua senha.",
     "login_no_credentials": "Nenhuma senha foi registrada ainda. Faça login com sua senha primeiro e adicione uma no painel Chaves de acesso.",
-    "login_unsupported": "Este navegador não suporta login com senha aqui. Experimente um navegador atual em HTTPS."
+    "login_unsupported": "Este navegador não suporta login com senha aqui. Experimente um navegador atual em HTTPS.",
+    "login_pkce_required": "O login seguro com passkey pela página padrão exige o Home Assistant Core 2026.10 ou mais recente. Atualize o Core ou abra /auth/passkey_fido2_auth diretamente."
   },
   "af": {
     "title": "Gangsleutels",
@@ -411,7 +419,8 @@
     "login_invalid": "Hierdie wagwoordsleutel kon jou nie aanmeld nie. Probeer weer of gebruik jou wagwoord.",
     "login_error": "Wagsleutelaanmelding kon nie voltooi word nie. Probeer weer of gebruik jou wagwoord.",
     "login_no_credentials": "Geen wagwoordsleutels is nog geregistreer nie. Meld eers aan met jou wagwoord en voeg een by vanaf die Wagsleutelpaneel.",
-    "login_unsupported": "Hierdie blaaier ondersteun nie wagwoordaanmelding hier nie. Probeer 'n huidige blaaier oor HTTPS."
+    "login_unsupported": "Hierdie blaaier ondersteun nie wagwoordaanmelding hier nie. Probeer 'n huidige blaaier oor HTTPS.",
+    "login_pkce_required": "Veilige passkey-aanmelding vanaf die standaard aanmeldbladsy vereis Home Assistant Core 2026.10 of nuwer. Werk Core by of open /auth/passkey_fido2_auth direk."
   },
   "ar": {
     "title": "مفاتيح المرور",
@@ -457,7 +466,8 @@
     "login_invalid": "تعذر على مفتاح المرور هذا تسجيل دخولك. حاول مرة أخرى أو استخدم كلمة المرور الخاصة بك.",
     "login_error": "تعذر إكمال تسجيل الدخول باستخدام مفتاح المرور. حاول مرة أخرى أو استخدم كلمة المرور الخاصة بك.",
     "login_no_credentials": "لم يتم تسجيل أي مفاتيح مرور حتى الآن. قم بتسجيل الدخول باستخدام كلمة المرور الخاصة بك أولاً وأضف واحدة من لوحة Passkeys.",
-    "login_unsupported": "هذا المتصفح لا يدعم تسجيل الدخول بمفتاح المرور هنا. جرب المتصفح الحالي عبر HTTPS."
+    "login_unsupported": "هذا المتصفح لا يدعم تسجيل الدخول بمفتاح المرور هنا. جرب المتصفح الحالي عبر HTTPS.",
+    "login_pkce_required": "يتطلب تسجيل الدخول الآمن بمفتاح مرور من صفحة الدخول القياسية Home Assistant Core 2026.10 أو أحدث. حدّث Core أو افتح /auth/passkey_fido2_auth مباشرةً."
   },
   "bg": {
     "title": "Ключове за достъп",
@@ -503,7 +513,8 @@
     "login_invalid": "Този ключ за достъп не можа да ви влезе. Опитайте отново или използвайте паролата си.",
     "login_error": "Влизането с парола не можа да бъде завършено. Опитайте отново или използвайте паролата си.",
     "login_no_credentials": "Все още няма регистрирани пароли. Първо влезте с паролата си и добавете такава от панела с пароли.",
-    "login_unsupported": "Този браузър не поддържа влизане с парола тук. Опитайте текущ браузър над HTTPS."
+    "login_unsupported": "Този браузър не поддържа влизане с парола тук. Опитайте текущ браузър над HTTPS.",
+    "login_pkce_required": "За сигурно влизане с passkey от стандартната страница е необходим Home Assistant Core 2026.10 или по-нова версия. Актуализирайте Core или отворете /auth/passkey_fido2_auth директно."
   },
   "bn": {
     "title": "পাসকি",
@@ -549,7 +560,8 @@
     "login_invalid": "এই পাসকি আপনাকে সাইন ইন করতে পারেনি৷ আবার চেষ্টা করুন বা আপনার পাসওয়ার্ড ব্যবহার করুন৷",
     "login_error": "পাসকি সাইন-ইন সম্পূর্ণ করা যায়নি। আবার চেষ্টা করুন বা আপনার পাসওয়ার্ড ব্যবহার করুন.",
     "login_no_credentials": "কোন পাসকি এখনও নিবন্ধিত. প্রথমে আপনার পাসওয়ার্ড দিয়ে সাইন ইন করুন এবং Passkeys প্যানেল থেকে একটি যোগ করুন।",
-    "login_unsupported": "এই ব্রাউজারটি এখানে পাসকি সাইন-ইন সমর্থন করে না। HTTPS এর উপরে একটি বর্তমান ব্রাউজার চেষ্টা করুন।"
+    "login_unsupported": "এই ব্রাউজারটি এখানে পাসকি সাইন-ইন সমর্থন করে না। HTTPS এর উপরে একটি বর্তমান ব্রাউজার চেষ্টা করুন।",
+    "login_pkce_required": "স্ট্যান্ডার্ড লগইন পৃষ্ঠা থেকে নিরাপদ পাসকি সাইন-ইনের জন্য Home Assistant Core 2026.10 বা নতুন সংস্করণ প্রয়োজন। Core আপডেট করুন অথবা সরাসরি /auth/passkey_fido2_auth খুলুন।"
   },
   "bs": {
     "title": "Pristupni ključevi",
@@ -595,7 +607,8 @@
     "login_invalid": "Ovaj pristupni ključ vas nije mogao prijaviti. Pokušajte ponovo ili koristite svoju lozinku.",
     "login_error": "Prijava putem lozinke nije mogla biti dovršena. Pokušajte ponovo ili koristite svoju lozinku.",
     "login_no_credentials": "Još nije registrovan nijedan pristupni ključ. Prvo se prijavite sa svojom lozinkom i dodajte je iz panela Passkeys.",
-    "login_unsupported": "Ovaj pretraživač ovdje ne podržava prijavu putem lozinke. Isprobajte trenutni pretraživač preko HTTPS."
+    "login_unsupported": "Ovaj pretraživač ovdje ne podržava prijavu putem lozinke. Isprobajte trenutni pretraživač preko HTTPS.",
+    "login_pkce_required": "Sigurna prijava pristupnim ključem sa standardne stranice zahtijeva Home Assistant Core 2026.10 ili noviji. Ažurirajte Core ili direktno otvorite /auth/passkey_fido2_auth."
   },
   "ca": {
     "title": "Claus d’accés",
@@ -641,7 +654,8 @@
     "login_invalid": "Aquesta clau d'accés no ha pogut iniciar la sessió. Torna-ho a provar o utilitza la teva contrasenya.",
     "login_error": "No s'ha pogut completar l'inici de sessió amb clau d'accés. Torna-ho a provar o utilitza la teva contrasenya.",
     "login_no_credentials": "Encara no hi ha cap contrasenya registrada. Inicieu la sessió primer amb la vostra contrasenya i afegiu-ne una des del tauler Claus de contrasenya.",
-    "login_unsupported": "Aquest navegador no admet l'inici de sessió amb clau d'accés aquí. Proveu un navegador actual a HTTPS."
+    "login_unsupported": "Aquest navegador no admet l'inici de sessió amb clau d'accés aquí. Proveu un navegador actual a HTTPS.",
+    "login_pkce_required": "L'inici de sessió segur amb una clau d'accés des de la pàgina estàndard requereix Home Assistant Core 2026.10 o posterior. Actualitza Core o obre directament /auth/passkey_fido2_auth."
   },
   "cs": {
     "title": "Přístupové klíče",
@@ -687,7 +701,8 @@
     "login_invalid": "Tento přístupový klíč vás nemohl přihlásit. Zkuste to znovu nebo použijte své heslo.",
     "login_error": "Přihlášení přístupovým klíčem nebylo možné dokončit. Zkuste to znovu nebo použijte heslo.",
     "login_no_credentials": "Zatím nejsou zaregistrovány žádné přístupové klíče. Nejprve se přihlaste pomocí svého hesla a přidejte heslo z panelu Přístupové klíče.",
-    "login_unsupported": "Tento prohlížeč zde nepodporuje přihlášení pomocí hesla. Zkuste aktuální prohlížeč přes HTTPS."
+    "login_unsupported": "Tento prohlížeč zde nepodporuje přihlášení pomocí hesla. Zkuste aktuální prohlížeč přes HTTPS.",
+    "login_pkce_required": "Bezpečné přihlášení pomocí přístupového klíče ze standardní přihlašovací stránky vyžaduje Home Assistant Core 2026.10 nebo novější. Aktualizujte Core nebo otevřete přímo /auth/passkey_fido2_auth."
   },
   "cy": {
     "title": "Allweddi mynediad",
@@ -733,7 +748,8 @@
     "login_invalid": "Ni allai'r cyfrinair hwn eich mewngofnodi. Ceisiwch eto neu defnyddiwch eich cyfrinair.",
     "login_error": "Nid oedd modd cwblhau'r broses o fewngofnodi i'r tocyn. Ceisiwch eto neu defnyddiwch eich cyfrinair.",
     "login_no_credentials": "Nid oes unrhyw allweddi wedi'u cofrestru eto. Mewngofnodwch gyda'ch cyfrinair yn gyntaf ac ychwanegwch un o'r panel Passkeys.",
-    "login_unsupported": "Nid yw'r porwr hwn yn cefnogi mewngofnodi â chyfrinair yma. Rhowch gynnig ar borwr cyfredol dros HTTPS."
+    "login_unsupported": "Nid yw'r porwr hwn yn cefnogi mewngofnodi â chyfrinair yma. Rhowch gynnig ar borwr cyfredol dros HTTPS.",
+    "login_pkce_required": "Mae mewngofnodi'n ddiogel â passkey o'r dudalen fewngofnodi safonol yn gofyn am Home Assistant Core 2026.10 neu'n fwy diweddar. Diweddarwch Core neu agorwch /auth/passkey_fido2_auth yn uniongyrchol."
   },
   "da": {
     "title": "Adgangsnøgler",
@@ -779,7 +795,8 @@
     "login_invalid": "Denne adgangsnøgle kunne ikke logge dig ind. Prøv igen, eller brug din adgangskode.",
     "login_error": "Login med adgangsnøgle kunne ikke fuldføres. Prøv igen, eller brug din adgangskode.",
     "login_no_credentials": "Ingen adgangsnøgler er registreret endnu. Log først ind med din adgangskode, og tilføj en fra panelet Adgangsnøgler.",
-    "login_unsupported": "Denne browser understøtter ikke login med adgangsnøgle her. Prøv en aktuel browser over HTTPS."
+    "login_unsupported": "Denne browser understøtter ikke login med adgangsnøgle her. Prøv en aktuel browser over HTTPS.",
+    "login_pkce_required": "Sikkert passkey-login fra standardlogin-siden kræver Home Assistant Core 2026.10 eller nyere. Opdater Core, eller åbn /auth/passkey_fido2_auth direkte."
   },
   "el": {
     "title": "Κλειδιά πρόσβασης",
@@ -825,7 +842,8 @@
     "login_invalid": "Αυτό το κλειδί πρόσβασης δεν μπόρεσε να συνδεθεί. Δοκιμάστε ξανά ή χρησιμοποιήστε τον κωδικό πρόσβασής σας.",
     "login_error": "Δεν ήταν δυνατή η ολοκλήρωση της σύνδεσης με κωδικό πρόσβασης. Δοκιμάστε ξανά ή χρησιμοποιήστε τον κωδικό πρόσβασής σας.",
     "login_no_credentials": "Δεν έχουν καταχωρηθεί ακόμη κωδικοί πρόσβασης. Συνδεθείτε πρώτα με τον κωδικό πρόσβασής σας και προσθέστε έναν από τον πίνακα Κλειδιά πρόσβασης.",
-    "login_unsupported": "Αυτό το πρόγραμμα περιήγησης δεν υποστηρίζει τη σύνδεση με κωδικό πρόσβασης εδώ. Δοκιμάστε ένα τρέχον πρόγραμμα περιήγησης μέσω HTTPS."
+    "login_unsupported": "Αυτό το πρόγραμμα περιήγησης δεν υποστηρίζει τη σύνδεση με κωδικό πρόσβασης εδώ. Δοκιμάστε ένα τρέχον πρόγραμμα περιήγησης μέσω HTTPS.",
+    "login_pkce_required": "Η ασφαλής σύνδεση με passkey από την τυπική σελίδα σύνδεσης απαιτεί Home Assistant Core 2026.10 ή νεότερο. Ενημερώστε το Core ή ανοίξτε απευθείας το /auth/passkey_fido2_auth."
   },
   "eo": {
     "title": "Pasŝlosiloj",
@@ -871,7 +889,8 @@
     "login_invalid": "Ĉi tiu pasvorto ne povis ensaluti vin. Provu denove aŭ uzu vian pasvorton.",
     "login_error": "Passkey-ensaluto ne povis esti kompletigita. Provu denove aŭ uzu vian pasvorton.",
     "login_no_credentials": "Neniuj pasŝlosiloj ankoraŭ estas registritaj. Ensalutu unue per via pasvorto kaj aldonu unu el la Pasvortoj-panelo.",
-    "login_unsupported": "Ĉi tiu retumilo ne subtenas pasŝlosilon ensaluti ĉi tie. Provu nunan retumilon super HTTPS."
+    "login_unsupported": "Ĉi tiu retumilo ne subtenas pasŝlosilon ensaluti ĉi tie. Provu nunan retumilon super HTTPS.",
+    "login_pkce_required": "Sekura ensaluto per pasŝlosilo el la norma ensaluta paĝo postulas Home Assistant Core 2026.10 aŭ pli novan. Ĝisdatigu Core aŭ rekte malfermu /auth/passkey_fido2_auth."
   },
   "et": {
     "title": "Pääsuvõtmed",
@@ -917,7 +936,8 @@
     "login_invalid": "See parool ei saanud teid sisse logida. Proovige uuesti või kasutage oma parooli.",
     "login_error": "Parooliga sisselogimist ei saanud lõpule viia. Proovige uuesti või kasutage oma parooli.",
     "login_no_credentials": "Pääsmeid pole veel registreeritud. Logige esmalt sisse oma parooliga ja lisage see paneelilt Passkeys.",
-    "login_unsupported": "See brauser ei toeta siin pääsukoodiga sisselogimist. Proovige praegust brauserit HTTPS."
+    "login_unsupported": "See brauser ei toeta siin pääsukoodiga sisselogimist. Proovige praegust brauserit HTTPS.",
+    "login_pkce_required": "Turvaline pääsuvõtmega sisselogimine tavaliselt sisselogimislehelt nõuab Home Assistant Core'i versiooni 2026.10 või uuemat. Uuenda Core'i või ava otse /auth/passkey_fido2_auth."
   },
   "eu": {
     "title": "Gakoak",
@@ -963,7 +983,8 @@
     "login_invalid": "Pasahitz honek ezin izan dizu saioa hasi. Saiatu berriro edo erabili pasahitza.",
     "login_error": "Ezin izan da pasa-giltzaren saioa hasi. Saiatu berriro edo erabili pasahitza.",
     "login_no_credentials": "Oraindik ez dago pasahitzik erregistratuta. Hasi saioa zure pasahitzarekin lehenik eta gehitu pasahitz paneleko bat.",
-    "login_unsupported": "Arakatzaile honek ez du onartzen pasahitz-giltza hemen saioa hastea. Saiatu oraingo arakatzailea HTTPS bidez."
+    "login_unsupported": "Arakatzaile honek ez du onartzen pasahitz-giltza hemen saioa hastea. Saiatu oraingo arakatzailea HTTPS bidez.",
+    "login_pkce_required": "Saioa pasahitz-gakoarekin modu seguruan hasteko saio-hasiera estandarreko orrialdetik, Home Assistant Core 2026.10 edo berriagoa behar da. Eguneratu Core edo ireki zuzenean /auth/passkey_fido2_auth."
   },
   "fa": {
     "title": "کلیدهای عبور",
@@ -1009,7 +1030,8 @@
     "login_invalid": "این کلید عبور نمی تواند شما را به سیستم وارد کند. دوباره امتحان کنید یا از رمز عبور خود استفاده کنید.",
     "login_error": "ورود به سیستم با رمز عبور تکمیل نشد. دوباره امتحان کنید یا از رمز عبور خود استفاده کنید.",
     "login_no_credentials": "هنوز هیچ رمز عبوری ثبت نشده است. ابتدا با رمز عبور خود وارد شوید و از پنل Passkeys یکی اضافه کنید.",
-    "login_unsupported": "این مرورگر از ورود با رمز عبور در اینجا پشتیبانی نمی‌کند. یک مرورگر کنونی را روی HTTPS امتحان کنید."
+    "login_unsupported": "این مرورگر از ورود با رمز عبور در اینجا پشتیبانی نمی‌کند. یک مرورگر کنونی را روی HTTPS امتحان کنید.",
+    "login_pkce_required": "برای ورود امن با کلید عبور از صفحه ورود استاندارد، Home Assistant Core نسخه 2026.10 یا جدیدتر لازم است. Core را به‌روزرسانی کنید یا /auth/passkey_fido2_auth را مستقیم باز کنید."
   },
   "fi": {
     "title": "Avaimet",
@@ -1055,7 +1077,8 @@
     "login_invalid": "Tällä salasanalla ei voitu kirjautua sisään. Yritä uudelleen tai käytä salasanaasi.",
     "login_error": "Salasanalla kirjautumista ei voitu suorittaa loppuun. Yritä uudelleen tai käytä salasanaasi.",
     "login_no_credentials": "Tunnuslukuja ei ole vielä rekisteröity. Kirjaudu ensin sisään salasanallasi ja lisää salasana Salasana-paneelista.",
-    "login_unsupported": "Tämä selain ei tue sisäänkirjautumista salasanalla täällä. Kokeile nykyistä selainta HTTPS."
+    "login_unsupported": "Tämä selain ei tue sisäänkirjautumista salasanalla täällä. Kokeile nykyistä selainta HTTPS.",
+    "login_pkce_required": "Turvallinen passkey-kirjautuminen tavalliselta kirjautumissivulta vaatii Home Assistant Core 2026.10:n tai uudemman. Päivitä Core tai avaa suoraan /auth/passkey_fido2_auth."
   },
   "fy": {
     "title": "Wachtwurden",
@@ -1101,7 +1124,8 @@
     "login_invalid": "Dit wachtwurd koe jo net oanmelde. Besykje it nochris of brûk jo wachtwurd.",
     "login_error": "Passkey-oanmelding koe net foltôge wurde. Besykje it nochris of brûk jo wachtwurd.",
     "login_no_credentials": "Der binne noch gjin wachtwurden registrearre. Meld jo earst oan mei jo wachtwurd en foegje ien ta fan it paniel Passkeys.",
-    "login_unsupported": "Dizze browser stipet hjir gjin oanmelding mei wachtwurd. Besykje in aktuele browser oer HTTPS."
+    "login_unsupported": "Dizze browser stipet hjir gjin oanmelding mei wachtwurd. Besykje in aktuele browser oer HTTPS.",
+    "login_pkce_required": "Feilige passkey-oanmelding fan de standert oanmeldside fereasket Home Assistant Core 2026.10 of nijer. Wurkje Core by of iepenje /auth/passkey_fido2_auth direkt."
   },
   "ga": {
     "title": "Eochracha pas",
@@ -1147,7 +1171,8 @@
     "login_invalid": "Níorbh fhéidir leis an eochair pas seo tú a shíniú isteach. Bain triail eile as nó úsáid do phasfhocal.",
     "login_error": "Níorbh fhéidir síniú isteach an phas a chomhlánú. Bain triail eile as nó bain úsáid as do phasfhocal.",
     "login_no_credentials": "Níl aon pasfhocail cláraithe fós. Sínigh isteach le do phasfhocal ar dtús agus cuir ceann ó phainéal na bPasanna leis.",
-    "login_unsupported": "Ní thacaíonn an brabhsálaí seo le síniú isteach an pasfhocail. Bain triail as brabhsálaí reatha thar HTTPS."
+    "login_unsupported": "Ní thacaíonn an brabhsálaí seo le síniú isteach an pasfhocail. Bain triail as brabhsálaí reatha thar HTTPS.",
+    "login_pkce_required": "Teastaíonn Home Assistant Core 2026.10 nó níos nuaí chun síniú isteach go slán le passkey ón leathanach caighdeánach. Nuashonraigh Core nó oscail /auth/passkey_fido2_auth go díreach."
   },
   "gl": {
     "title": "Chaves de acceso",
@@ -1193,7 +1218,8 @@
     "login_invalid": "Esta clave non puido iniciar sesión. Téntao de novo ou utiliza o teu contrasinal.",
     "login_error": "Non se puido completar o inicio de sesión coa clave de acceso. Téntao de novo ou usa o teu contrasinal.",
     "login_no_credentials": "Aínda non hai ningunha clave rexistrada. Inicia sesión primeiro co teu contrasinal e engade un desde o panel de claves.",
-    "login_unsupported": "Este navegador non admite o inicio de sesión con clave de acceso aquí. Proba cun navegador actual a través de HTTPS."
+    "login_unsupported": "Este navegador non admite o inicio de sesión con clave de acceso aquí. Proba cun navegador actual a través de HTTPS.",
+    "login_pkce_required": "O inicio de sesión seguro cunha chave de acceso desde a páxina estándar require Home Assistant Core 2026.10 ou posterior. Actualiza Core ou abre /auth/passkey_fido2_auth directamente."
   },
   "gsw": {
     "title": "Passkeys",
@@ -1239,7 +1265,8 @@
     "login_invalid": "Mit diesem Passkey konnten Sie sich nicht anmelden. Versuchen Sie es erneut oder verwenden Sie Ihr Passwort.",
     "login_error": "Die Passkey-Anmeldung konnte nicht abgeschlossen werden. Versuchen Sie es erneut oder verwenden Sie Ihr Passwort.",
     "login_no_credentials": "Es sind noch keine Passkeys registriert. Melden Sie sich zunächst mit Ihrem Passwort an und fügen Sie eines über das Feld „Passkeys“ hinzu.",
-    "login_unsupported": "Dieser Browser unterstützt hier keine Passkey-Anmeldung. Probieren Sie einen aktuellen Browser über HTTPS aus."
+    "login_unsupported": "Dieser Browser unterstützt hier keine Passkey-Anmeldung. Probieren Sie einen aktuellen Browser über HTTPS aus.",
+    "login_pkce_required": "Für e sichere Passkey-Aamäldig über d Standard-Aamäldsite bruchsch Home Assistant Core 2026.10 oder nöier. Aktualisier Core oder öffne /auth/passkey_fido2_auth direkt."
   },
   "he": {
     "title": "מפתחות סיסמה",
@@ -1285,7 +1312,8 @@
     "login_invalid": "מפתח סיסמה זה לא הצליח להיכנס. נסה שוב או השתמש בסיסמה שלך.",
     "login_error": "לא ניתן היה להשלים את הכניסה למפתח סיסמה. נסה שוב או השתמש בסיסמה שלך.",
     "login_no_credentials": "לא נרשמו עדיין מפתחות סיסמה. היכנס תחילה עם הסיסמה שלך והוסף אחת מהחלונית Passkeys.",
-    "login_unsupported": "דפדפן זה אינו תומך בכניסה למפתח סיסמה כאן. נסה דפדפן נוכחי מעל HTTPS."
+    "login_unsupported": "דפדפן זה אינו תומך בכניסה למפתח סיסמה כאן. נסה דפדפן נוכחי מעל HTTPS.",
+    "login_pkce_required": "כניסה מאובטחת באמצעות מפתח גישה מדף הכניסה הרגיל דורשת Home Assistant Core 2026.10 ומעלה. עדכנו את Core או פתחו ישירות את /auth/passkey_fido2_auth."
   },
   "hi": {
     "title": "पासकी",
@@ -1331,7 +1359,8 @@
     "login_invalid": "यह पासकी आपको साइन इन नहीं कर सकी। पुनः प्रयास करें या अपने पासवर्ड का उपयोग करें।",
     "login_error": "पासकी साइन-इन पूरा नहीं किया जा सका. पुनः प्रयास करें या अपने पासवर्ड का उपयोग करें।",
     "login_no_credentials": "अभी तक कोई पासकी पंजीकृत नहीं है. पहले अपने पासवर्ड से साइन इन करें और पासकी पैनल से एक पासवर्ड जोड़ें।",
-    "login_unsupported": "यह ब्राउज़र यहां पासकी साइन-इन का समर्थन नहीं करता है। HTTPS पर वर्तमान ब्राउज़र आज़माएँ।"
+    "login_unsupported": "यह ब्राउज़र यहां पासकी साइन-इन का समर्थन नहीं करता है। HTTPS पर वर्तमान ब्राउज़र आज़माएँ।",
+    "login_pkce_required": "मानक लॉगिन पेज से सुरक्षित पासकी साइन-इन के लिए Home Assistant Core 2026.10 या नया संस्करण चाहिए। Core अपडेट करें या सीधे /auth/passkey_fido2_auth खोलें।"
   },
   "hr": {
     "title": "Pristupni kodovi",
@@ -1377,7 +1406,8 @@
     "login_invalid": "Ovaj pristupni ključ vas ne može prijaviti. Pokušajte ponovno ili upotrijebite svoju lozinku.",
     "login_error": "Prijava šifrom nije mogla biti dovršena. Pokušajte ponovno ili upotrijebite svoju lozinku.",
     "login_no_credentials": "Još nije registriran nijedan pristupni ključ. Najprije se prijavite svojom zaporkom i dodajte je s ploče Zaporke.",
-    "login_unsupported": "Ovaj preglednik ne podržava ovdje prijavu šifrom. Isprobajte trenutni preglednik preko HTTPS."
+    "login_unsupported": "Ovaj preglednik ne podržava ovdje prijavu šifrom. Isprobajte trenutni preglednik preko HTTPS.",
+    "login_pkce_required": "Sigurna prijava pristupnim ključem sa standardne stranice zahtijeva Home Assistant Core 2026.10 ili noviji. Ažurirajte Core ili izravno otvorite /auth/passkey_fido2_auth."
   },
   "hu": {
     "title": "Jelszavak",
@@ -1423,7 +1453,8 @@
     "login_invalid": "Ezzel a jelszóval nem sikerült bejelentkezni. Próbálja újra, vagy használja a jelszavát.",
     "login_error": "A jelszóval történő bejelentkezést nem sikerült befejezni. Próbálja újra, vagy használja a jelszavát.",
     "login_no_credentials": "Még nincs jelkulcs regisztrálva. Először jelentkezzen be jelszavával, és adjon hozzá egyet a Jelszók panelről.",
-    "login_unsupported": "Ez a böngésző itt nem támogatja a jelszóval történő bejelentkezést. Próbáljon ki egy jelenlegi böngészőt HTTPS címen."
+    "login_unsupported": "Ez a böngésző itt nem támogatja a jelszóval történő bejelentkezést. Próbáljon ki egy jelenlegi böngészőt HTTPS címen.",
+    "login_pkce_required": "A szabványos bejelentkezési oldalról történő biztonságos passkey-bejelentkezéshez Home Assistant Core 2026.10 vagy újabb verzió szükséges. Frissítse a Core-t, vagy nyissa meg közvetlenül a /auth/passkey_fido2_auth oldalt."
   },
   "hy": {
     "title": "Անցագրեր",
@@ -1469,7 +1500,8 @@
     "login_invalid": "Այս անցաբառը չհաջողվեց մուտք գործել: Փորձեք նորից կամ օգտագործեք ձեր գաղտնաբառը:",
     "login_error": "Գաղտնաբառի մուտքը չհաջողվեց ավարտել: Կրկին փորձեք կամ օգտագործեք ձեր գաղտնաբառը:",
     "login_no_credentials": "Անցաբառեր դեռևս գրանցված չեն: Մուտք գործեք նախ ձեր գաղտնաբառով և ավելացրեք այն Passkeys վահանակից:",
-    "login_unsupported": "Այս դիտարկիչն այստեղ չի աջակցում մուտքի բանալիով: Փորձեք ընթացիկ զննարկիչը HTTPS-ով:"
+    "login_unsupported": "Այս դիտարկիչն այստեղ չի աջակցում մուտքի բանալիով: Փորձեք ընթացիկ զննարկիչը HTTPS-ով:",
+    "login_pkce_required": "Ստանդարտ մուտքի էջից passkey-ով անվտանգ մուտք գործելու համար անհրաժեշտ է Home Assistant Core 2026.10 կամ ավելի նոր տարբերակ։ Թարմացրեք Core-ը կամ անմիջապես բացեք /auth/passkey_fido2_auth-ը։"
   },
   "id": {
     "title": "Kunci sandi",
@@ -1515,7 +1547,8 @@
     "login_invalid": "Kunci sandi ini tidak dapat membuat Anda login. Coba lagi atau gunakan sandi Anda.",
     "login_error": "Proses masuk dengan kunci sandi tidak dapat diselesaikan. Coba lagi atau gunakan kata sandi Anda.",
     "login_no_credentials": "Belum ada kunci sandi yang didaftarkan. Masuk dengan kata sandi Anda terlebih dahulu dan tambahkan kata sandi dari panel Kunci Sandi.",
-    "login_unsupported": "Browser ini tidak mendukung proses masuk dengan kunci sandi di sini. Coba browser saat ini melalui HTTPS."
+    "login_unsupported": "Browser ini tidak mendukung proses masuk dengan kunci sandi di sini. Coba browser saat ini melalui HTTPS.",
+    "login_pkce_required": "Login passkey yang aman dari halaman login standar memerlukan Home Assistant Core 2026.10 atau yang lebih baru. Perbarui Core atau buka /auth/passkey_fido2_auth secara langsung."
   },
   "is": {
     "title": "Aðgangslyklar",
@@ -1561,7 +1594,8 @@
     "login_invalid": "Þessi aðgangslykill gat ekki skráð þig inn. Reyndu aftur eða notaðu lykilorðið þitt.",
     "login_error": "Ekki tókst að ljúka innskráningu með lykillykli. Reyndu aftur eða notaðu lykilorðið þitt.",
     "login_no_credentials": "Engir aðgangslyklar eru skráðir ennþá. Skráðu þig fyrst inn með lykilorðinu þínu og bættu einu við frá lykillyklaspjaldinu.",
-    "login_unsupported": "Þessi vafri styður ekki innskráningu með lykillykli hér. Prófaðu núverandi vafra yfir HTTPS."
+    "login_unsupported": "Þessi vafri styður ekki innskráningu með lykillykli hér. Prófaðu núverandi vafra yfir HTTPS.",
+    "login_pkce_required": "Örugg innskráning með aðgangslykli frá hefðbundinni innskráningarsíðu krefst Home Assistant Core 2026.10 eða nýrra. Uppfærðu Core eða opnaðu /auth/passkey_fido2_auth beint."
   },
   "ja": {
     "title": "パスキー",
@@ -1607,7 +1641,8 @@
     "login_invalid": "このパスキーではサインインできませんでした。もう一度試すか、パスワードを使用してください。",
     "login_error": "パスキーによるサインインを完了できませんでした。もう一度試すか、パスワードを使用してください。",
     "login_no_credentials": "パスキーはまだ登録されていません。まずパスワードを使用してサインインし、[パスキー] パネルからパスワードを追加します。",
-    "login_unsupported": "このブラウザは、ここでのパスキー サインインをサポートしていません。 HTTPS で現在のブラウザを試してください。"
+    "login_unsupported": "このブラウザは、ここでのパスキー サインインをサポートしていません。 HTTPS で現在のブラウザを試してください。",
+    "login_pkce_required": "標準ログイン画面から安全にパスキーでログインするには、Home Assistant Core 2026.10 以降が必要です。Core を更新するか、/auth/passkey_fido2_auth を直接開いてください。"
   },
   "ka": {
     "title": "პასკოდები",
@@ -1653,7 +1688,8 @@
     "login_invalid": "ამ გასაღებით ვერ შეხვედით. სცადეთ ხელახლა ან გამოიყენეთ თქვენი პაროლი.",
     "login_error": "პაროლის შესვლის დასრულება ვერ მოხერხდა. სცადეთ ხელახლა ან გამოიყენეთ თქვენი პაროლი.",
     "login_no_credentials": "გასაღებები ჯერ არ არის რეგისტრირებული. ჯერ შედით თქვენი პაროლით და დაამატეთ პაროლი პანელიდან.",
-    "login_unsupported": "ამ ბრაუზერს არ აქვს გასაღებით შესვლის მხარდაჭერა აქ. სცადეთ მიმდინარე ბრაუზერი HTTPS-ზე."
+    "login_unsupported": "ამ ბრაუზერს არ აქვს გასაღებით შესვლის მხარდაჭერა აქ. სცადეთ მიმდინარე ბრაუზერი HTTPS-ზე.",
+    "login_pkce_required": "სტანდარტული შესვლის გვერდიდან passkey-ით უსაფრთხო შესვლისთვის საჭიროა Home Assistant Core 2026.10 ან უფრო ახალი. განაახლეთ Core ან პირდაპირ გახსენით /auth/passkey_fido2_auth."
   },
   "ko": {
     "title": "패스키",
@@ -1699,7 +1735,8 @@
     "login_invalid": "이 비밀번호 키로 로그인할 수 없습니다. 다시 시도하거나 비밀번호를 사용하세요.",
     "login_error": "패스키 로그인을 완료할 수 없습니다. 다시 시도하거나 비밀번호를 사용하세요.",
     "login_no_credentials": "아직 등록된 비밀번호가 없습니다. 먼저 비밀번호로 로그인한 후 비밀번호 패널에서 비밀번호를 추가하세요.",
-    "login_unsupported": "이 브라우저는 여기에서 암호 키 로그인을 지원하지 않습니다. HTTPS을 통해 현재 브라우저를 사용해 보세요."
+    "login_unsupported": "이 브라우저는 여기에서 암호 키 로그인을 지원하지 않습니다. HTTPS을 통해 현재 브라우저를 사용해 보세요.",
+    "login_pkce_required": "표준 로그인 페이지에서 안전하게 패스키로 로그인하려면 Home Assistant Core 2026.10 이상이 필요합니다. Core를 업데이트하거나 /auth/passkey_fido2_auth를 직접 여세요."
   },
   "lb": {
     "title": "Passschlësselen",
@@ -1745,7 +1782,8 @@
     "login_invalid": "Dëse Passwuert konnt Iech net umellen. Probéiert nach eng Kéier oder benotzt Äert Passwuert.",
     "login_error": "Passkey Umeldung konnt net ofgeschloss ginn. Probéiert nach eng Kéier oder benotzt Äert Passwuert.",
     "login_no_credentials": "Kee Passwuert sinn nach registréiert. Mellt Iech als éischt mat Ärem Passwuert un a füügt een aus dem Passkey Panel.",
-    "login_unsupported": "Dëse Browser ënnerstëtzt net Passkey Umeldung hei. Probéiert en aktuellen Browser iwwer HTTPS."
+    "login_unsupported": "Dëse Browser ënnerstëtzt net Passkey Umeldung hei. Probéiert en aktuellen Browser iwwer HTTPS.",
+    "login_pkce_required": "Fir eng sécher Passkey-Umeldung iwwer déi normal Umeldungssäit ass Home Assistant Core 2026.10 oder méi nei néideg. Aktualiséiert Core oder maacht /auth/passkey_fido2_auth direkt op."
   },
   "lt": {
     "title": "Prieigos raktai",
@@ -1791,7 +1829,8 @@
     "login_invalid": "Šiuo slaptažodžiu nepavyko jūsų prisijungti. Bandykite dar kartą arba naudokite slaptažodį.",
     "login_error": "Nepavyko užbaigti prisijungimo prie slaptažodžio. Bandykite dar kartą arba naudokite slaptažodį.",
     "login_no_credentials": "Kol kas nėra užregistruotų prieigos raktų. Pirmiausia prisijunkite naudodami slaptažodį ir pridėkite jį iš slaptažodžių skydelio.",
-    "login_unsupported": "Ši naršyklė čia nepalaiko prisijungimo prie slaptažodžio. Išbandykite dabartinę naršyklę naudodami HTTPS."
+    "login_unsupported": "Ši naršyklė čia nepalaiko prisijungimo prie slaptažodžio. Išbandykite dabartinę naršyklę naudodami HTTPS.",
+    "login_pkce_required": "Saugiam prisijungimui su prieigos raktu standartiniame prisijungimo puslapyje reikia Home Assistant Core 2026.10 arba naujesnės versijos. Atnaujinkite Core arba tiesiogiai atidarykite /auth/passkey_fido2_auth."
   },
   "lv": {
     "title": "Piekļuves atslēgas",
@@ -1837,7 +1876,8 @@
     "login_invalid": "Ar šo ieejas atslēgu nevarēja jūs pierakstīties. Mēģiniet vēlreiz vai izmantojiet savu paroli.",
     "login_error": "Ieejas atslēgas pierakstīšanos nevarēja pabeigt. Mēģiniet vēlreiz vai izmantojiet savu paroli.",
     "login_no_credentials": "Vēl nav reģistrēta neviena piekļuves atslēga. Vispirms pierakstieties ar savu paroli un pievienojiet to no piekļuves atslēgu paneļa.",
-    "login_unsupported": "Šī pārlūkprogramma neatbalsta pierakstīšanās atslēgu šeit. Izmēģiniet pašreizējo pārlūkprogrammu, izmantojot HTTPS."
+    "login_unsupported": "Šī pārlūkprogramma neatbalsta pierakstīšanās atslēgu šeit. Izmēģiniet pašreizējo pārlūkprogrammu, izmantojot HTTPS.",
+    "login_pkce_required": "Drošai pieteikšanās ar piekļuves atslēgu standarta pieteikšanās lapā nepieciešams Home Assistant Core 2026.10 vai jaunāks. Atjauniniet Core vai tieši atveriet /auth/passkey_fido2_auth."
   },
   "mk": {
     "title": "Клучеви за најава",
@@ -1883,7 +1923,8 @@
     "login_invalid": "Оваа лозинка не може да ве најави. Обидете се повторно или користете ја вашата лозинка.",
     "login_error": "Пријавувањето со лозинка не може да се заврши. Обидете се повторно или користете ја вашата лозинка.",
     "login_no_credentials": "Сè уште не се регистрирани клучеви за пристап. Најпрво најавете се со вашата лозинка и додајте една од панелот Passkeys.",
-    "login_unsupported": "Овој прелистувач не поддржува најавување со лозинка овде. Пробајте го тековниот прелистувач преку HTTPS."
+    "login_unsupported": "Овој прелистувач не поддржува најавување со лозинка овде. Пробајте го тековниот прелистувач преку HTTPS.",
+    "login_pkce_required": "За безбедна најава со passkey од стандардната страница е потребен Home Assistant Core 2026.10 или понов. Ажурирајте го Core или директно отворете /auth/passkey_fido2_auth."
   },
   "ml": {
     "title": "പാസ്‌കീകൾ",
@@ -1929,7 +1970,8 @@
     "login_invalid": "ഈ പാസ്‌കീക്ക് നിങ്ങളെ സൈൻ ഇൻ ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ നിങ്ങളുടെ പാസ്‌വേഡ് ഉപയോഗിക്കുക.",
     "login_error": "പാസ്‌കീ സൈൻ-ഇൻ പൂർത്തിയാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ നിങ്ങളുടെ പാസ്‌വേഡ് ഉപയോഗിക്കുക.",
     "login_no_credentials": "പാസ്കീകളൊന്നും ഇതുവരെ രജിസ്റ്റർ ചെയ്തിട്ടില്ല. ആദ്യം നിങ്ങളുടെ പാസ്‌വേഡ് ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്‌ത് പാസ്‌കീ പാനലിൽ നിന്ന് ഒരെണ്ണം ചേർക്കുക.",
-    "login_unsupported": "ഈ ബ്രൗസർ ഇവിടെ പാസ്‌കീ സൈൻ-ഇൻ പിന്തുണയ്ക്കുന്നില്ല. HTTPS എന്നതിൽ നിലവിലുള്ള ബ്രൗസർ പരീക്ഷിക്കുക."
+    "login_unsupported": "ഈ ബ്രൗസർ ഇവിടെ പാസ്‌കീ സൈൻ-ഇൻ പിന്തുണയ്ക്കുന്നില്ല. HTTPS എന്നതിൽ നിലവിലുള്ള ബ്രൗസർ പരീക്ഷിക്കുക.",
+    "login_pkce_required": "സാധാരണ ലോഗിൻ പേജിൽ നിന്ന് സുരക്ഷിതമായ പാസ്‌കീ പ്രവേശനത്തിന് Home Assistant Core 2026.10 അല്ലെങ്കിൽ പുതിയത് ആവശ്യമാണ്. Core അപ്‌ഡേറ്റ് ചെയ്യുക അല്ലെങ്കിൽ /auth/passkey_fido2_auth നേരിട്ട് തുറക്കുക."
   },
   "ms": {
     "title": "Kunci laluan",
@@ -1975,7 +2017,8 @@
     "login_invalid": "Kunci laluan ini tidak dapat melog masuk anda. Cuba lagi atau gunakan kata laluan anda.",
     "login_error": "Log masuk kunci laluan tidak dapat diselesaikan. Cuba lagi atau gunakan kata laluan anda.",
     "login_no_credentials": "Tiada kunci laluan didaftarkan lagi. Log masuk dengan kata laluan anda dahulu dan tambahkan satu daripada panel Passkeys.",
-    "login_unsupported": "Penyemak imbas ini tidak menyokong log masuk kunci laluan di sini. Cuba pelayar semasa melalui HTTPS."
+    "login_unsupported": "Penyemak imbas ini tidak menyokong log masuk kunci laluan di sini. Cuba pelayar semasa melalui HTTPS.",
+    "login_pkce_required": "Log masuk passkey yang selamat daripada halaman log masuk standard memerlukan Home Assistant Core 2026.10 atau lebih baharu. Kemas kini Core atau buka /auth/passkey_fido2_auth secara terus."
   },
   "nb": {
     "title": "Nøkler",
@@ -2021,7 +2064,8 @@
     "login_invalid": "Denne passordnøkkelen kunne ikke logge deg på. Prøv på nytt eller bruk passordet ditt.",
     "login_error": "Passnøkkelpålogging kunne ikke fullføres. Prøv igjen eller bruk passordet ditt.",
     "login_no_credentials": "Ingen passord er registrert ennå. Logg på med passordet ditt først og legg til et fra passordpanelet.",
-    "login_unsupported": "Denne nettleseren støtter ikke pålogging med passord her. Prøv en gjeldende nettleser over HTTPS."
+    "login_unsupported": "Denne nettleseren støtter ikke pålogging med passord her. Prøv en gjeldende nettleser over HTTPS.",
+    "login_pkce_required": "Sikker passkey-innlogging fra standardinnloggingssiden krever Home Assistant Core 2026.10 eller nyere. Oppdater Core, eller åpne /auth/passkey_fido2_auth direkte."
   },
   "nn": {
     "title": "Nøkler",
@@ -2067,7 +2111,8 @@
     "login_invalid": "Denne passordnøkkelen kunne ikke logge deg på. Prøv på nytt eller bruk passordet ditt.",
     "login_error": "Passnøkkelpålogging kunne ikke fullføres. Prøv igjen eller bruk passordet ditt.",
     "login_no_credentials": "Ingen passord er registrert ennå. Logg på med passordet ditt først og legg til et fra passordpanelet.",
-    "login_unsupported": "Denne nettleseren støtter ikke pålogging med passord her. Prøv en gjeldende nettleser over HTTPS."
+    "login_unsupported": "Denne nettleseren støtter ikke pålogging med passord her. Prøv en gjeldende nettleser over HTTPS.",
+    "login_pkce_required": "Trygg passkey-innlogging frå standardsida krev Home Assistant Core 2026.10 eller nyare. Oppdater Core eller opne /auth/passkey_fido2_auth direkte."
   },
   "pt": {
     "title": "Chaves de acesso",
@@ -2113,7 +2158,8 @@
     "login_invalid": "Esta chave de acesso não permitiu seu login. Tente novamente ou use sua senha.",
     "login_error": "Não foi possível concluir o login com chave de acesso. Tente novamente ou use sua senha.",
     "login_no_credentials": "Nenhuma senha foi registrada ainda. Faça login com sua senha primeiro e adicione uma no painel Chaves de acesso.",
-    "login_unsupported": "Este navegador não suporta login com senha aqui. Experimente um navegador atual em HTTPS."
+    "login_unsupported": "Este navegador não suporta login com senha aqui. Experimente um navegador atual em HTTPS.",
+    "login_pkce_required": "O início de sessão seguro com passkey na página padrão requer o Home Assistant Core 2026.10 ou posterior. Atualize o Core ou abra /auth/passkey_fido2_auth diretamente."
   },
   "ro": {
     "title": "Chei de acces",
@@ -2159,7 +2205,8 @@
     "login_invalid": "Această cheie de acces nu v-a putut conecta. Încercați din nou sau utilizați parola.",
     "login_error": "Conectarea cu cheia de acces nu a putut fi finalizată. Încercați din nou sau utilizați parola.",
     "login_no_credentials": "Încă nu sunt înregistrate chei de acces. Conectați-vă mai întâi cu parola și adăugați una din panoul Chei de acces.",
-    "login_unsupported": "Acest browser nu acceptă conectarea cu cheia de acces aici. Încercați un browser actual prin HTTPS."
+    "login_unsupported": "Acest browser nu acceptă conectarea cu cheia de acces aici. Încercați un browser actual prin HTTPS.",
+    "login_pkce_required": "Autentificarea sigură cu passkey din pagina standard necesită Home Assistant Core 2026.10 sau o versiune mai nouă. Actualizați Core sau deschideți direct /auth/passkey_fido2_auth."
   },
   "ru": {
     "title": "Ключи доступа",
@@ -2205,7 +2252,8 @@
     "login_invalid": "С помощью этого пароля не удалось войти в систему. Попробуйте еще раз или используйте свой пароль.",
     "login_error": "Не удалось выполнить вход с помощью пароля. Попробуйте еще раз или используйте свой пароль.",
     "login_no_credentials": "Коды доступа пока не зарегистрированы. Сначала войдите в систему, используя свой пароль, и добавьте его на панели «Ключи доступа».",
-    "login_unsupported": "Этот браузер не поддерживает вход в систему с помощью пароля. Попробуйте текущий браузер через HTTPS."
+    "login_unsupported": "Этот браузер не поддерживает вход в систему с помощью пароля. Попробуйте текущий браузер через HTTPS.",
+    "login_pkce_required": "Для безопасного входа с ключом доступа со стандартной страницы требуется Home Assistant Core 2026.10 или новее. Обновите Core или откройте /auth/passkey_fido2_auth напрямую."
   },
   "sk": {
     "title": "Prístupové kľúče",
@@ -2251,7 +2299,8 @@
     "login_invalid": "Tento prístupový kľúč vás nemohol prihlásiť. Skúste to znova alebo použite svoje heslo.",
     "login_error": "Prihlásenie prístupovým kľúčom sa nepodarilo dokončiť. Skúste to znova alebo použite svoje heslo.",
     "login_no_credentials": "Zatiaľ nie sú zaregistrované žiadne prístupové kľúče. Najprv sa prihláste pomocou svojho hesla a pridajte ho z panela Prístupové kľúče.",
-    "login_unsupported": "Tento prehliadač tu nepodporuje prihlásenie pomocou prístupového kľúča. Vyskúšajte aktuálny prehliadač cez HTTPS."
+    "login_unsupported": "Tento prehliadač tu nepodporuje prihlásenie pomocou prístupového kľúča. Vyskúšajte aktuálny prehliadač cez HTTPS.",
+    "login_pkce_required": "Bezpečné prihlásenie pomocou prístupového kľúča zo štandardnej stránky vyžaduje Home Assistant Core 2026.10 alebo novší. Aktualizujte Core alebo priamo otvorte /auth/passkey_fido2_auth."
   },
   "sl": {
     "title": "Gesla za prijavo",
@@ -2297,7 +2346,8 @@
     "login_invalid": "S tem geslom se niste mogli prijaviti. Poskusite znova ali uporabite svoje geslo.",
     "login_error": "Prijave z geslom ni bilo mogoče dokončati. Poskusite znova ali uporabite svoje geslo.",
     "login_no_credentials": "Nobeno geslo še ni registrirano. Najprej se prijavite s svojim geslom in ga dodajte na plošči Gesla.",
-    "login_unsupported": "Ta brskalnik tukaj ne podpira prijave z geslom. Preizkusite trenutni brskalnik prek HTTPS."
+    "login_unsupported": "Ta brskalnik tukaj ne podpira prijave z geslom. Preizkusite trenutni brskalnik prek HTTPS.",
+    "login_pkce_required": "Za varno prijavo z dostopnim ključem na standardni strani potrebujete Home Assistant Core 2026.10 ali novejši. Posodobite Core ali neposredno odprite /auth/passkey_fido2_auth."
   },
   "sr": {
     "title": "Ključevi za prijavu",
@@ -2343,7 +2393,8 @@
     "login_invalid": "Овај приступни кључ није могао да вас пријави. Покушајте поново или користите своју лозинку.",
     "login_error": "Пријава помоћу лозинке није могла да се заврши. Покушајте поново или користите своју лозинку.",
     "login_no_credentials": "Још увек није регистрован ниједан приступни кључ. Прво се пријавите са својом лозинком и додајте је са панела Пасскеис.",
-    "login_unsupported": "Овај прегледач не подржава пријављивање помоћу лозинке. Испробајте тренутни претраживач преко HTTPS."
+    "login_unsupported": "Овај прегледач не подржава пријављивање помоћу лозинке. Испробајте тренутни претраживач преко HTTPS.",
+    "login_pkce_required": "Bezbedno prijavljivanje pomoću pristupnog ključa sa standardne stranice zahteva Home Assistant Core 2026.10 ili noviji. Ažurirajte Core ili direktno otvorite /auth/passkey_fido2_auth."
   },
   "sr-Latn": {
     "title": "Ključevi za prijavu",
@@ -2389,7 +2440,8 @@
     "login_invalid": "Овај приступни кључ није могао да вас пријави. Покушајте поново или користите своју лозинку.",
     "login_error": "Пријава помоћу лозинке није могла да се заврши. Покушајте поново или користите своју лозинку.",
     "login_no_credentials": "Још увек није регистрован ниједан приступни кључ. Прво се пријавите са својом лозинком и додајте је са панела Пасскеис.",
-    "login_unsupported": "Овај прегледач не подржава пријављивање помоћу лозинке. Испробајте тренутни претраживач преко HTTPS."
+    "login_unsupported": "Овај прегледач не подржава пријављивање помоћу лозинке. Испробајте тренутни претраживач преко HTTPS.",
+    "login_pkce_required": "Bezbedno prijavljivanje pomoću pristupnog ključa sa standardne stranice zahteva Home Assistant Core 2026.10 ili noviji. Ažurirajte Core ili direktno otvorite /auth/passkey_fido2_auth."
   },
   "sv": {
     "title": "Passnycklar",
@@ -2435,7 +2487,8 @@
     "login_invalid": "Denna lösenordsnyckel kunde inte logga in dig. Försök igen eller använd ditt lösenord.",
     "login_error": "Lösenordsinloggning kunde inte slutföras. Försök igen eller använd ditt lösenord.",
     "login_no_credentials": "Inga lösenord är registrerade än. Logga in med ditt lösenord först och lägg till ett från panelen Nyckelnycklar.",
-    "login_unsupported": "Den här webbläsaren stöder inte inloggning med lösenord här. Prova en aktuell webbläsare över HTTPS."
+    "login_unsupported": "Den här webbläsaren stöder inte inloggning med lösenord här. Prova en aktuell webbläsare över HTTPS.",
+    "login_pkce_required": "Säker passkey-inloggning från standardsidan kräver Home Assistant Core 2026.10 eller senare. Uppdatera Core eller öppna /auth/passkey_fido2_auth direkt."
   },
   "sq": {
     "title": "Çelësat e kalimit",
@@ -2481,7 +2534,8 @@
     "login_invalid": "Ky fjalëkalim nuk mund të të identifikonte. Provo sërish ose përdor fjalëkalimin.",
     "login_error": "Hyrja me fjalëkalim nuk mund të përfundonte. Provo sërish ose përdor fjalëkalimin tënd.",
     "login_no_credentials": "Nuk është regjistruar ende asnjë çelës kalimi. Hyni fillimisht me fjalëkalimin tuaj dhe shtoni një nga paneli Passkeys.",
-    "login_unsupported": "Ky shfletues nuk e mbështet hyrjen me çelës kalimi këtu. Provoni një shfletues aktual mbi HTTPS."
+    "login_unsupported": "Ky shfletues nuk e mbështet hyrjen me çelës kalimi këtu. Provoni një shfletues aktual mbi HTTPS.",
+    "login_pkce_required": "Hyrja e sigurt me çelës kalimi nga faqja standarde kërkon Home Assistant Core 2026.10 ose më të ri. Përditësoni Core ose hapni drejtpërdrejt /auth/passkey_fido2_auth."
   },
   "ta": {
     "title": "பாஸ் கீகள்",
@@ -2527,7 +2581,8 @@
     "login_invalid": "இந்தக் கடவுச் சாவியால் உங்களை உள்நுழைய முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது உங்கள் கடவுச்சொல்லைப் பயன்படுத்தவும்.",
     "login_error": "கடவுச்சொல் உள்நுழைவை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது உங்கள் கடவுச்சொல்லைப் பயன்படுத்தவும்.",
     "login_no_credentials": "இதுவரை எந்த கடவுச்சீட்டுகளும் பதிவு செய்யப்படவில்லை. முதலில் உங்கள் கடவுச்சொல்லைக் கொண்டு உள்நுழைந்து கடவுச்சொல் பேனலில் இருந்து ஒன்றைச் சேர்க்கவும்.",
-    "login_unsupported": "இந்த உலாவி இங்கு பாஸ்கீ உள்நுழைவை ஆதரிக்காது. HTTPS இல் தற்போதைய உலாவியை முயற்சிக்கவும்."
+    "login_unsupported": "இந்த உலாவி இங்கு பாஸ்கீ உள்நுழைவை ஆதரிக்காது. HTTPS இல் தற்போதைய உலாவியை முயற்சிக்கவும்.",
+    "login_pkce_required": "நிலையான உள்நுழைவு பக்கத்திலிருந்து பாதுகாப்பான கடவுச்சாவி உள்நுழைவுக்கு Home Assistant Core 2026.10 அல்லது புதிய பதிப்பு தேவை. Core-ஐப் புதுப்பிக்கவும் அல்லது /auth/passkey_fido2_auth-ஐ நேரடியாகத் திறக்கவும்."
   },
   "te": {
     "title": "పాస్‌కీలు",
@@ -2573,7 +2628,8 @@
     "login_invalid": "ఈ పాస్‌కీ మిమ్మల్ని సైన్ ఇన్ చేయలేకపోయింది. మళ్లీ ప్రయత్నించండి లేదా మీ పాస్‌వర్డ్‌ని ఉపయోగించండి.",
     "login_error": "పాస్‌కీ సైన్-ఇన్ పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి లేదా మీ పాస్‌వర్డ్‌ని ఉపయోగించండి.",
     "login_no_credentials": "పాస్‌కీలు ఇంకా నమోదు కాలేదు. ముందుగా మీ పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి మరియు పాస్‌కీల ప్యానెల్ నుండి ఒకదాన్ని జోడించండి.",
-    "login_unsupported": "ఈ బ్రౌజర్ పాస్‌కీ సైన్-ఇన్‌కి ఇక్కడ మద్దతు ఇవ్వదు. HTTPS కంటే ప్రస్తుత బ్రౌజర్‌ని ప్రయత్నించండి."
+    "login_unsupported": "ఈ బ్రౌజర్ పాస్‌కీ సైన్-ఇన్‌కి ఇక్కడ మద్దతు ఇవ్వదు. HTTPS కంటే ప్రస్తుత బ్రౌజర్‌ని ప్రయత్నించండి.",
+    "login_pkce_required": "ప్రామాణిక లాగిన్ పేజీ నుండి సురక్షిత పాస్‌కీ సైన్-ఇన్‌కు Home Assistant Core 2026.10 లేదా కొత్తది అవసరం. Coreను నవీకరించండి లేదా /auth/passkey_fido2_authను నేరుగా తెరవండి."
   },
   "th": {
     "title": "รหัสผ่าน",
@@ -2619,7 +2675,8 @@
     "login_invalid": "รหัสผ่านนี้ไม่สามารถลงชื่อเข้าใช้ให้คุณ โปรดลองอีกครั้งหรือใช้รหัสผ่านของคุณ",
     "login_error": "ไม่สามารถลงชื่อเข้าใช้รหัสผ่านได้ ลองอีกครั้งหรือใช้รหัสผ่านของคุณ",
     "login_no_credentials": "ยังไม่มีการลงทะเบียนพาสคีย์ ลงชื่อเข้าใช้ด้วยรหัสผ่านของคุณก่อน และเพิ่มรหัสผ่านจากแผงรหัสผ่าน",
-    "login_unsupported": "เบราว์เซอร์นี้ไม่รองรับการลงชื่อเข้าใช้รหัสผ่านที่นี่ ลองใช้เบราว์เซอร์ปัจจุบันบน HTTPS"
+    "login_unsupported": "เบราว์เซอร์นี้ไม่รองรับการลงชื่อเข้าใช้รหัสผ่านที่นี่ ลองใช้เบราว์เซอร์ปัจจุบันบน HTTPS",
+    "login_pkce_required": "การลงชื่อเข้าใช้ด้วยพาสคีย์อย่างปลอดภัยจากหน้าเข้าสู่ระบบมาตรฐานต้องใช้ Home Assistant Core 2026.10 หรือใหม่กว่า อัปเดต Core หรือเปิด /auth/passkey_fido2_auth โดยตรง"
   },
   "tr": {
     "title": "Geçiş anahtarları",
@@ -2665,7 +2722,8 @@
     "login_invalid": "Bu şifre anahtarı oturum açamadı. Tekrar deneyin veya şifrenizi kullanın.",
     "login_error": "Geçiş anahtarıyla oturum açma işlemi tamamlanamadı. Tekrar deneyin veya şifrenizi kullanın.",
     "login_no_credentials": "Henüz kayıtlı bir şifre anahtarı yok. Önce şifrenizle oturum açın ve Şifre Anahtarları panelinden bir şifre ekleyin.",
-    "login_unsupported": "Bu tarayıcı burada şifreyle oturum açmayı desteklemiyor. HTTPS üzerinden güncel bir tarayıcı deneyin."
+    "login_unsupported": "Bu tarayıcı burada şifreyle oturum açmayı desteklemiyor. HTTPS üzerinden güncel bir tarayıcı deneyin.",
+    "login_pkce_required": "Standart giriş sayfasından güvenli passkey ile oturum açmak için Home Assistant Core 2026.10 veya üzeri gerekir. Core'u güncelleyin ya da /auth/passkey_fido2_auth adresini doğrudan açın."
   },
   "uk": {
     "title": "Ключі доступу",
@@ -2711,7 +2769,8 @@
     "login_invalid": "Ви не можете ввійти за допомогою цього ключа доступу. Повторіть спробу або використайте свій пароль.",
     "login_error": "Не вдалося ввійти за допомогою пароля. Спробуйте ще раз або використовуйте свій пароль.",
     "login_no_credentials": "Ключі доступу ще не зареєстровані. Спочатку увійдіть, використовуючи свій пароль, і додайте його на панелі «Паролі».",
-    "login_unsupported": "Цей браузер не підтримує вхід за допомогою ключа доступу. Спробуйте поточний браузер замість HTTPS."
+    "login_unsupported": "Цей браузер не підтримує вхід за допомогою ключа доступу. Спробуйте поточний браузер замість HTTPS.",
+    "login_pkce_required": "Для безпечного входу за допомогою ключа доступу зі стандартної сторінки потрібен Home Assistant Core 2026.10 або новіший. Оновіть Core або відкрийте /auth/passkey_fido2_auth напряму."
   },
   "ur": {
     "title": "پاس کیز",
@@ -2757,7 +2816,8 @@
     "login_invalid": "یہ پاس کی آپ کو سائن ان نہیں کر سکی۔ دوبارہ کوشش کریں یا اپنا پاس ورڈ استعمال کریں۔",
     "login_error": "پاسکی سائن ان مکمل نہیں ہو سکا۔ دوبارہ کوشش کریں یا اپنا پاس ورڈ استعمال کریں۔",
     "login_no_credentials": "ابھی تک کوئی پاسکیز رجسٹرڈ نہیں ہیں۔ پہلے اپنے پاس ورڈ کے ساتھ سائن ان کریں اور پاسکیز پینل سے ایک شامل کریں۔",
-    "login_unsupported": "یہ براؤزر یہاں پاس کی سائن ان کو سپورٹ نہیں کرتا ہے۔ موجودہ براؤزر کو HTTPS پر آزمائیں۔"
+    "login_unsupported": "یہ براؤزر یہاں پاس کی سائن ان کو سپورٹ نہیں کرتا ہے۔ موجودہ براؤزر کو HTTPS پر آزمائیں۔",
+    "login_pkce_required": "معیاری لاگ اِن صفحے سے محفوظ پاسکی سائن اِن کے لیے Home Assistant Core 2026.10 یا اس سے نیا درکار ہے۔ Core اپ ڈیٹ کریں یا براہِ راست /auth/passkey_fido2_auth کھولیں۔"
   },
   "vi": {
     "title": "Mã khóa",
@@ -2803,7 +2863,8 @@
     "login_invalid": "Mật mã này không thể giúp bạn đăng nhập. Hãy thử lại hoặc sử dụng mật khẩu của bạn.",
     "login_error": "Không thể hoàn tất đăng nhập bằng mật mã. Hãy thử lại hoặc sử dụng mật khẩu của bạn.",
     "login_no_credentials": "Chưa có mật mã nào được đăng ký. Trước tiên, hãy đăng nhập bằng mật khẩu của bạn và thêm mật khẩu từ bảng Mật mã.",
-    "login_unsupported": "Trình duyệt này không hỗ trợ đăng nhập bằng mật mã tại đây. Hãy thử trình duyệt hiện tại trên HTTPS."
+    "login_unsupported": "Trình duyệt này không hỗ trợ đăng nhập bằng mật mã tại đây. Hãy thử trình duyệt hiện tại trên HTTPS.",
+    "login_pkce_required": "Đăng nhập bằng passkey an toàn từ trang đăng nhập tiêu chuẩn yêu cầu Home Assistant Core 2026.10 trở lên. Hãy cập nhật Core hoặc mở trực tiếp /auth/passkey_fido2_auth."
   },
   "zh-Hans": {
     "title": "通行密钥",
@@ -2849,7 +2910,8 @@
     "login_invalid": "此密钥无法让您登录。请重试或使用您的密码。",
     "login_error": "无法完成密钥登录。再试一次或使用您的密码。",
     "login_no_credentials": "尚未注册任何密钥。首先使用您的密码登录，然后从“密钥”面板中添加一个。",
-    "login_unsupported": "此浏览器不支持此处的密钥登录。通过 HTTPS 尝试使用当前浏览器。"
+    "login_unsupported": "此浏览器不支持此处的密钥登录。通过 HTTPS 尝试使用当前浏览器。",
+    "login_pkce_required": "从标准登录页安全地使用通行密钥登录需要 Home Assistant Core 2026.10 或更高版本。请更新 Core，或直接打开 /auth/passkey_fido2_auth。"
   },
   "zh-Hant": {
     "title": "通行金鑰",
@@ -2895,7 +2957,8 @@
     "login_invalid": "此密鑰無法讓您登入。請重試或使用您的密碼。",
     "login_error": "無法完成密鑰登入。再試一次或使用您的密碼。",
     "login_no_credentials": "尚未註冊任何密鑰。首先使用您的密碼登錄，然後從“密鑰”面板中新增一個。",
-    "login_unsupported": "此瀏覽器不支援此處的密鑰登入。透過 HTTPS 嘗試使用目前瀏覽器。"
+    "login_unsupported": "此瀏覽器不支援此處的密鑰登入。透過 HTTPS 嘗試使用目前瀏覽器。",
+    "login_pkce_required": "從標準登入頁安全地使用通行密鑰登入需要 Home Assistant Core 2026.10 或更新版本。請更新 Core，或直接開啟 /auth/passkey_fido2_auth。"
   },
   "es-419": {
     "title": "Claves de acceso",
@@ -2941,7 +3004,8 @@
     "login_invalid": "Esta clave de acceso no pudo iniciar sesión. Inténtelo de nuevo o use su contraseña.",
     "login_error": "No se pudo completar el inicio de sesión con contraseña. Inténtalo de nuevo o utiliza tu contraseña.",
     "login_no_credentials": "Aún no se han registrado claves de acceso. Primero inicie sesión con su contraseña y agregue una desde el panel Claves de acceso.",
-    "login_unsupported": "Este navegador no admite el inicio de sesión con contraseña aquí. Pruebe con un navegador actual HTTPS."
+    "login_unsupported": "Este navegador no admite el inicio de sesión con contraseña aquí. Pruebe con un navegador actual HTTPS.",
+    "login_pkce_required": "El inicio de sesión seguro con passkey desde la página estándar requiere Home Assistant Core 2026.10 o posterior. Actualiza Core o abre /auth/passkey_fido2_auth directamente."
   },
   "en-GB": {
     "title": "Passkeys",
@@ -2987,6 +3051,7 @@
     "login_invalid": "This passkey could not sign you in. Try again or use your password.",
     "login_error": "Passkey sign-in could not be completed. Try again or use your password.",
     "login_no_credentials": "No passkeys are registered yet. Sign in with your password first and add one from the Passkeys panel.",
-    "login_unsupported": "This browser does not support passkey sign-in here. Try a current browser over HTTPS."
+    "login_unsupported": "This browser does not support passkey sign-in here. Try a current browser over HTTPS.",
+    "login_pkce_required": "Secure passkey sign-in from the standard login requires Home Assistant Core 2026.10 or newer. Update Core or open /auth/passkey_fido2_auth directly."
   }
 }

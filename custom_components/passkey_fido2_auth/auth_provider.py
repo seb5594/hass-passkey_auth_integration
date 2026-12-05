@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
@@ -13,10 +14,12 @@ from homeassistant.auth.providers import AUTH_PROVIDERS, AuthProvider, LoginFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 
-from .application import WebAuthnService
 from .const import ATTRIBUTION_TEXT, PROVIDER_NAME, PROVIDER_TYPE
 from .domain import PasskeyDomainError
 from .infrastructure import CredentialRepository
+
+if TYPE_CHECKING:
+    from .application import WebAuthnService
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,6 +41,7 @@ class PasskeyAuthProvider(AuthProvider):
         super().__init__(hass, store, config)
         self.repository = repository
         self.webauthn_service = webauthn_service
+        self._credential_lock = asyncio.Lock()
 
     @property
     def type(self) -> str:
@@ -61,11 +65,24 @@ class PasskeyAuthProvider(AuthProvider):
     ) -> Credentials:
         """Link verified Passkey user to their existing Home Assistant user account."""
         ha_user_id = flow_result["user_id"]
-        for credential in await self.async_credentials():
-            if credential.data.get("user_id") == ha_user_id:
-                return credential
+        async with self._credential_lock:
+            for credential in await self.async_credentials():
+                if credential.data.get("user_id") == ha_user_id:
+                    return credential
 
-        return self.async_create_credentials({"user_id": ha_user_id})
+            # Registering a WebAuthn key stores its HA user ID in the
+            # integration repository. Link the matching AuthProvider
+            # credential to that existing user before Core issues an auth
+            # code; otherwise Core would create a second user on first login.
+            user = await self.hass.auth.async_get_user(ha_user_id)
+            if user is None or not user.is_active:
+                raise PasskeyDomainError(
+                    "Associated Home Assistant user is missing or inactive."
+                )
+
+            credential = self.async_create_credentials({"user_id": ha_user_id})
+            await self.hass.auth.async_link_user(user, credential)
+            return credential
 
     async def async_user_meta_for_credentials(
         self, credentials: Credentials
@@ -102,10 +119,11 @@ class PasskeyAuthProvider(AuthProvider):
         if user is None or not user.is_active:
             raise PasskeyDomainError("Associated Home Assistant user is missing or inactive.")
 
-        new_sign_count = self.webauthn_service.complete_authentication(
-            challenge_id=challenge_id,
-            credential_json=assertion_data,
-            stored_credential=stored_cred,
+        new_sign_count = await self.hass.async_add_executor_job(
+            self.webauthn_service.complete_authentication,
+            challenge_id,
+            assertion_data,
+            stored_cred,
         )
         await self.repository.async_update_usage(credential_id, new_sign_count)
         return stored_cred.user_id

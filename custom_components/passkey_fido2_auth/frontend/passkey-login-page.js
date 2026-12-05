@@ -51,10 +51,45 @@
       login_options_failed: "login_error",
       login_flow_failed: "login_error",
       login_unsupported: "login_unsupported",
+      oauth_pkce_unsupported: "login_pkce_required",
     }[code] || "login_error";
     error.textContent = text(key);
     error.hidden = false;
     status.textContent = "";
+  }
+
+  const authorizationContext = window.haPasskeyAuth.getAuthorizationContext(
+    window.location.search,
+    window.location.origin,
+  );
+  let corePkceSupported = null;
+  let corePkceCheckPromise = null;
+
+  function ensureCorePkceSupport() {
+    if (!authorizationContext.codeChallenge && !authorizationContext.codeChallengeMethod) {
+      return Promise.resolve();
+    }
+    if (corePkceSupported === true) return Promise.resolve();
+    if (corePkceSupported === false) {
+      return Promise.reject(new Error("oauth_pkce_unsupported"));
+    }
+    if (!corePkceCheckPromise) {
+      corePkceCheckPromise = fetch("/.well-known/oauth-authorization-server", {
+        credentials: "same-origin",
+      })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("oauth_metadata_unavailable");
+          const metadata = await response.json();
+          corePkceSupported = Array.isArray(metadata.code_challenge_methods_supported)
+            && metadata.code_challenge_methods_supported.includes("S256");
+          if (!corePkceSupported) throw new Error("oauth_pkce_unsupported");
+        })
+        .catch((err) => {
+          corePkceCheckPromise = null;
+          throw err;
+        });
+    }
+    return corePkceCheckPromise;
   }
 
   async function createHomeAssistantLoginFlow() {
@@ -123,6 +158,7 @@
     let loginAttemptFailed = false;
     try {
       setStatus("login_starting");
+      await ensureCorePkceSupport();
       const loginFlow = createHomeAssistantLoginFlow().then((createdLogin) => {
         login = createdLogin;
         if (loginAttemptFailed) deleteHomeAssistantLoginFlow(login);
@@ -146,6 +182,13 @@
     }
   }
 
-  loadMessages();
+  loadMessages().then(() => {
+    ensureCorePkceSupport().catch((err) => {
+      if (err?.message === "oauth_pkce_unsupported") {
+        showError(err.message);
+        button.disabled = true;
+      }
+    });
+  });
   button.addEventListener("click", signIn);
 })();

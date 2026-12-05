@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from importlib import import_module
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -93,7 +94,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except ImportError:
         SupportsResponse = None
 
-    from .application import WebAuthnService
     from .const import (
         ATTRIBUTION_TEXT,
         CONF_ALLOWED_ORIGINS,
@@ -122,6 +122,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         PasskeyRegisterVerifyView,
     )
     from .infrastructure import CredentialRepository
+
+    # Importing py_webauthn and its crypto dependencies can take noticeable
+    # time on a cold start. Keep that package import off Home Assistant's event
+    # loop so startup remains responsive on slower systems.
+    application = await hass.async_add_executor_job(
+        import_module, ".application", __package__
+    )
+    WebAuthnService = application.WebAuthnService
 
     domain_data = hass.data.setdefault(DOMAIN, {})
     cfg = {**entry.data, **entry.options}
@@ -172,7 +180,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.http.register_view(
             PasskeyRegisterOptionsView(webauthn_service, repository)
         )
-        hass.http.register_view(PasskeyRegisterVerifyView(webauthn_service, repository))
+        hass.http.register_view(
+            PasskeyRegisterVerifyView(hass, webauthn_service, repository)
+        )
         hass.http.register_view(PasskeyCredentialsListView(repository))
         domain_data[DATA_VIEWS_REGISTERED] = True
 

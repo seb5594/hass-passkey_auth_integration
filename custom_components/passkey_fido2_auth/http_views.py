@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 
-from .application import WebAuthnService
 from .const import (
     API_BASE_PATH,
     ATTRIBUTION_TEXT,
@@ -18,6 +17,11 @@ from .const import (
 )
 from .domain import PasskeyDomainError
 from .infrastructure import CredentialRepository
+
+if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
+
+    from .application import WebAuthnService
 
 
 class PasskeyLoginOptionsView(HomeAssistantView):
@@ -194,9 +198,11 @@ class PasskeyRegisterVerifyView(HomeAssistantView):
 
     def __init__(
         self,
+        hass: HomeAssistant,
         webauthn_service: WebAuthnService,
         repository: CredentialRepository,
     ) -> None:
+        self._hass = hass
         self._webauthn = webauthn_service
         self._repo = repository
 
@@ -213,12 +219,13 @@ class PasskeyRegisterVerifyView(HomeAssistantView):
             )
 
         try:
-            stored = self._webauthn.complete_registration(
-                challenge_id=challenge_id,
-                user_id=user.id,
-                username=user.name or user.id,
-                label=label,
-                credential_json=credential_json,
+            stored = await self._hass.async_add_executor_job(
+                self._webauthn.complete_registration,
+                challenge_id,
+                user.id,
+                user.name or user.id,
+                label,
+                credential_json,
             )
         except PasskeyDomainError as err:
             return web.json_response({"error": str(err)}, status=400)

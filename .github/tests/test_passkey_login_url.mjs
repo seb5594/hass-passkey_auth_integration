@@ -299,6 +299,12 @@ test("starts both authentication requests together, preserves state, and cleans 
       if (url.endsWith("passkey-panel-translations.json")) {
         return Promise.resolve({ ok: true, json: async () => messages });
       }
+      if (url === "/.well-known/oauth-authorization-server") {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ code_challenge_methods_supported: ["S256"] }),
+        });
+      }
       if (url === "/auth/login_flow") {
         return new Promise((resolve) => {
           const flowId = `flow-${++flowCount}`;
@@ -339,9 +345,10 @@ test("starts both authentication requests together, preserves state, and cleans 
 
   const signIn = button.click();
   assert.equal(status.textContent, "Preparing passkey sign-in…");
+  await new Promise((resolve) => setTimeout(resolve, 0));
   assert.deepEqual(
     calls
-      .filter((call) => call.url !== "/passkey_fido2_auth_static/passkey-panel-translations.json")
+      .filter((call) => ["/auth/login_flow", "/api/passkey_fido2_auth/login/options"].includes(call.url))
       .map((call) => call.url),
     ["/auth/login_flow", "/api/passkey_fido2_auth/login/options"],
   );
@@ -356,6 +363,7 @@ test("starts both authentication requests together, preserves state, and cleans 
 
   button.disabled = false;
   const failedSignIn = button.click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
   rejectOptions(new Error("request_timeout"));
   await failedSignIn;
   assert.equal(error.hidden, false);
@@ -364,4 +372,68 @@ test("starts both authentication requests together, preserves state, and cleans 
   resolveFlow();
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.deepEqual(deletedFlowIds, ["/auth/login_flow/flow-2"]);
+});
+
+test("blocks the standard login flow when Home Assistant cannot enforce S256 PKCE", async () => {
+  const button = {
+    disabled: false,
+    addEventListener(_type, handler) {
+      this.click = handler;
+    },
+  };
+  const error = { hidden: true, textContent: "" };
+  const calls = [];
+  const messages = {
+    en: {
+      login_pkce_required: "Update Home Assistant Core to use secure passkey sign-in.",
+    },
+  };
+  const context = {
+    window: {
+      location: {
+        search: `?code_challenge=${"A".repeat(43)}&code_challenge_method=S256`,
+        origin: "https://ha.example",
+      },
+      haPasskeyAuth: {
+        getAuthorizationContext() {
+          return {
+            codeChallenge: "A".repeat(43),
+            codeChallengeMethod: "S256",
+          };
+        },
+      },
+    },
+    document: {
+      getElementById(id) {
+        return { "passkey-login": button, "login-status": { textContent: "" }, "login-error": error }[id];
+      },
+      documentElement: { lang: "" },
+      querySelectorAll() {
+        return [];
+      },
+    },
+    navigator: { language: "en" },
+    URL,
+    URLSearchParams,
+    fetch(url) {
+      calls.push(url);
+      if (url.endsWith("passkey-panel-translations.json")) {
+        return Promise.resolve({ ok: true, json: async () => messages });
+      }
+      if (url === "/.well-known/oauth-authorization-server") {
+        return Promise.resolve({ ok: true, json: async () => ({}) });
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    },
+  };
+
+  vm.runInNewContext(loginPageScript, context);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+
+  assert.equal(button.disabled, true);
+  assert.equal(error.hidden, false);
+  assert.equal(error.textContent, messages.en.login_pkce_required);
+  assert.ok(calls.includes("/.well-known/oauth-authorization-server"));
+  assert.equal(calls.some((url) => url === "/auth/login_flow"), false);
+  assert.equal(calls.some((url) => url === "/api/passkey_fido2_auth/login/options"), false);
 });

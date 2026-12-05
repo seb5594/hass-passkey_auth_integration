@@ -6,6 +6,7 @@ from collections import OrderedDict
 from importlib.metadata import version as package_version
 import json
 import secrets
+from threading import Lock
 import time
 from typing import Any
 
@@ -37,36 +38,42 @@ class ChallengeStore:
         if max_pending < 1:
             raise ValueError("max_pending must be greater than zero")
         self._ttl = ttl_seconds
+        # Authentication and registration verification run in Home Assistant's
+        # executor. Keep the shared challenge registry safe across that worker
+        # thread and the event loop issuing new challenges.
+        self._lock = Lock()
         # A challenge's expiry increases with its issue time, so oldest-first
         # eviction avoids scanning every active challenge on every request.
         self._items: OrderedDict[str, AuthChallenge] = OrderedDict()
         self._max_pending = max_pending
 
     def issue(self, purpose: str, user_id: str | None = None) -> AuthChallenge:
-        self._purge_expired()
-        if len(self._items) >= self._max_pending:
-            raise PasskeyDomainError("Too many active WebAuthn challenges.")
-        challenge_id = secrets.token_urlsafe(24)
-        challenge = AuthChallenge(
-            challenge_id=challenge_id,
-            challenge_bytes=secrets.token_bytes(32),
-            purpose=purpose,
-            expires_at_monotonic=time.monotonic() + self._ttl,
-            user_id=user_id,
-        )
-        self._items[challenge_id] = challenge
-        return challenge
+        with self._lock:
+            self._purge_expired()
+            if len(self._items) >= self._max_pending:
+                raise PasskeyDomainError("Too many active WebAuthn challenges.")
+            challenge_id = secrets.token_urlsafe(24)
+            challenge = AuthChallenge(
+                challenge_id=challenge_id,
+                challenge_bytes=secrets.token_bytes(32),
+                purpose=purpose,
+                expires_at_monotonic=time.monotonic() + self._ttl,
+                user_id=user_id,
+            )
+            self._items[challenge_id] = challenge
+            return challenge
 
     def consume(self, challenge_id: str, expected_purpose: str) -> AuthChallenge:
-        self._purge_expired()
-        challenge = self._items.pop(challenge_id, None)
-        if challenge is None:
-            raise PasskeyDomainError("Challenge not found or expired.")
-        if challenge.purpose != expected_purpose:
-            raise PasskeyDomainError("Challenge purpose mismatch.")
-        if time.monotonic() > challenge.expires_at_monotonic:
-            raise PasskeyDomainError("Challenge has expired.")
-        return challenge
+        with self._lock:
+            self._purge_expired()
+            challenge = self._items.pop(challenge_id, None)
+            if challenge is None:
+                raise PasskeyDomainError("Challenge not found or expired.")
+            if challenge.purpose != expected_purpose:
+                raise PasskeyDomainError("Challenge purpose mismatch.")
+            if time.monotonic() > challenge.expires_at_monotonic:
+                raise PasskeyDomainError("Challenge has expired.")
+            return challenge
 
     def _purge_expired(self) -> None:
         now = time.monotonic()
