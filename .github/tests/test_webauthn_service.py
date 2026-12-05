@@ -17,6 +17,7 @@ from custom_components.passkey_fido2_auth.domain import (
     PasskeyDomainError,
     StoredPasskeyCredential,
 )
+from tests_support.performance_reporting import report_performance_metric
 
 
 def test_challenge_store_single_use_and_ttl() -> None:
@@ -82,7 +83,7 @@ def test_challenge_store_burst_performance_stays_below_event_loop_budget(capsys)
 
     p95_ms = max(durations_ms)
     with capsys.disabled():
-        print(
+        report_performance_metric(
             "ChallengeStore burst: 4,000 pending challenges, 3 runs; "
             f"p95 total={p95_ms:.2f} ms"
         )

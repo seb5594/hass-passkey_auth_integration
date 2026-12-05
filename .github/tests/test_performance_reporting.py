@@ -1,0 +1,27 @@
+"""Tests for CI performance metric reporting."""
+
+from __future__ import annotations
+
+from tests_support.performance_reporting import report_performance_metric
+
+
+def test_performance_metric_is_printed_without_github_actions(
+    monkeypatch, capsys
+) -> None:
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+
+    report_performance_metric("login-flow p95=1.25 ms")
+
+    assert capsys.readouterr().out == "login-flow p95=1.25 ms\n"
+
+
+def test_performance_metric_is_added_to_github_actions_summary(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    summary_path = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_path))
+
+    report_performance_metric("login-flow p95=1.25 ms")
+
+    assert capsys.readouterr().out == "login-flow p95=1.25 ms\n"
+    assert summary_path.read_text(encoding="utf-8") == "login-flow p95=1.25 ms\n"

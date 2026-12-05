@@ -25,6 +25,7 @@ from custom_components.passkey_fido2_auth.const import (
 )
 from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
 from custom_components.passkey_fido2_auth.http_views import PasskeyRegisterVerifyView
+from tests_support.performance_reporting import report_performance_metric
 
 
 def _entry(hass) -> MockConfigEntry:
@@ -451,7 +452,7 @@ async def test_core_only_login_flow_baseline_under_100ms(
         ceil(len(baseline_login_flow_samples) * 0.95) - 1
     ]
     with capsys.disabled():
-        print(
+        report_performance_metric(
             "Core-only login-flow baseline p95="
             f"{baseline_login_flow_p95:.2f} ms (30 requests)"
         )
@@ -552,7 +553,7 @@ async def test_setup_and_login_options_meet_performance_budgets(
 
     options_p95 = sorted(options_samples)[ceil(len(options_samples) * 0.95) - 1]
     with capsys.disabled():
-        print(
+        report_performance_metric(
             "Passkey performance: config-entry setup p95="
             f"{setup_p95:.2f} ms (3 reloads); Core login-flow p95="
             f"{native_flow_p95:.2f} ms (100 requests); passkey login-flow p95="
