@@ -27,10 +27,10 @@ def _entry(hass) -> MockConfigEntry:
 
 async def test_login_page_is_available_before_authentication(hass, hass_client) -> None:
     """The login page is public so a signed-out browser can start WebAuthn."""
+    client = await hass_client()
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    client = await hass_client()
     response = await client.get("/auth/passkey_fido2_auth")
 
     assert response.status == 200
@@ -39,10 +39,10 @@ async def test_login_page_is_available_before_authentication(hass, hass_client) 
 
 async def test_login_page_script_is_available_before_authentication(hass, hass_client) -> None:
     """Browsers can load the WebAuthn client script before starting an HA session."""
+    client = await hass_client()
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    client = await hass_client()
     response = await client.get(
         "/passkey_fido2_auth_static/passkey-login-page.js"
     )
@@ -55,10 +55,10 @@ async def test_android_asset_links_are_public_and_include_official_signing_keys(
     hass, hass_client
 ) -> None:
     """Android Credential Manager can verify the official Companion app on this RP domain."""
+    client = await hass_client()
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    client = await hass_client()
     response = await client.get("/.well-known/assetlinks.json")
 
     assert response.status == 200
@@ -78,10 +78,10 @@ async def test_login_options_report_empty_credentials_without_auth(
     hass, hass_client
 ) -> None:
     """The public options endpoint gives a clear response before any key exists."""
+    client = await hass_client()
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    client = await hass_client()
     response = await client.post("/api/passkey_fido2_auth/login/options")
 
     assert response.status == 404
@@ -92,11 +92,11 @@ async def test_auth_provider_starts_a_native_home_assistant_login_flow(
     hass, hass_client
 ) -> None:
     """The passkey provider must be selectable by HA's public login-flow endpoint."""
+    client = await hass_client()
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert any(provider.type == DOMAIN for provider in hass.auth.auth_providers)
 
-    client = await hass_client()
     client_id = str(client.make_url("/"))
     response = await client.post(
         "/auth/login_flow",
@@ -118,8 +118,9 @@ async def test_auth_provider_starts_a_native_home_assistant_login_flow(
     }
 
 
-async def test_auth_provider_reuses_credentials_asynchronously(hass) -> None:
+async def test_auth_provider_reuses_credentials_asynchronously(hass, hass_client) -> None:
     """Existing provider credentials are awaited before a passkey login completes."""
+    await hass_client()
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     provider = hass.auth.get_auth_provider(DOMAIN, None)
