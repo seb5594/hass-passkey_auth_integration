@@ -6,7 +6,7 @@
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Status: Vorabversion](https://img.shields.io/badge/Status-Vorabversion-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
 
-> **Vorabversion: `2026.12.05.dev24`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
+> **Vorabversion: `2026.12.05.dev25`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
