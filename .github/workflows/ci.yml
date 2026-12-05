@@ -35,6 +35,8 @@ jobs:
           node-version: 26
       - name: Test passkey login URL handling
         run: node --test .github/tests/test_passkey_login_url.mjs
+      - name: Test native passkey provider redirect and frontend cost
+        run: node --test .github/tests/test_passkey_auth_redirect.mjs
       # Reuse the shared engine instead of duplicating workflow code in every project.
       - uses: actions/checkout@v7
         with:

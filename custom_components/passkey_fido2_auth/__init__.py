@@ -156,8 +156,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             # Older Core has no async static-path API. Serve these fixed files
             # through public integration views so sign-in works before auth.
             hass.http.register_view(PasskeyFrontendAssetView(frontend_dir))
-        add_extra_js_url(hass, f"{STATIC_BASE_URL}/passkey-auth-login.js")
         domain_data[DATA_STATIC_REGISTERED] = True
+
+    # The heavy WebAuthn helpers are loaded only by the standalone login page.
+    # Keep the globally loaded bridge tiny: it only redirects the selected HA
+    # provider into that page while preserving the original OAuth query.
+    add_extra_js_url(hass, f"{STATIC_BASE_URL}/passkey-auth-redirect.js")
 
     if not domain_data.get(DATA_VIEWS_REGISTERED):
         hass.http.register_view(
@@ -222,10 +226,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload Passkey / WebAuthn Auth Provider cleanly."""
     from homeassistant.components import frontend
 
-    from .const import DOMAIN, PANEL_URL_PATH
+    from .const import DOMAIN, PANEL_URL_PATH, STATIC_BASE_URL
 
     _unregister_dynamic_auth_provider(hass)
     frontend.async_remove_panel(hass, PANEL_URL_PATH)
+    remove_extra_js_url = getattr(frontend, "remove_extra_js_url", None)
+    if remove_extra_js_url is not None:
+        remove_extra_js_url(hass, f"{STATIC_BASE_URL}/passkey-auth-redirect.js")
     hass.services.async_remove(DOMAIN, "list_credentials")
     hass.services.async_remove(DOMAIN, "revoke_credential")
     return True

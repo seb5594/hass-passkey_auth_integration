@@ -6,7 +6,7 @@
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Status: Vorabversion](https://img.shields.io/badge/Status-Vorabversion-orange.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
 
-> **Vorabversion: `2026.12.05.dev16`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
+> **Vorabversion: `2026.12.05.dev17`** — Dieser Entwicklungsstand ist zum Testen gedacht und kann sich bis zur stabilen Veröffentlichung noch ändern.
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -54,7 +54,7 @@ Die Integration stellt unter `/.well-known/assetlinks.json` die Digital-Asset-Li
 
 ## Mit einem Passkey anmelden
 
-Home Assistants normale Anmeldeseite `/auth/authorize` lädt keine JavaScript-Erweiterungen von Integrationen. Der Anbieter kann dort in der Liste erscheinen, ohne eine Passkey-Abfrage zu starten. Öffne stattdessen die eigene Anmeldeseite der Integration:
+Wähle auf Home Assistants normaler Anmeldeseite `/auth/authorize` **Passkey / YubiKey (WebAuthn)** aus. Eine kleine Integrationsweiterleitung öffnet dann die eigene Passkey-Anmeldeseite und übernimmt die vorhandenen OAuth- und PKCE-Parameter. Passwort und weitere Anbieter verwenden weiterhin den normalen Home-Assistant-Ablauf. Du kannst die Passkey-Seite auch direkt öffnen:
 
 `https://<dein-home-assistant-host>/auth/passkey_fido2_auth`
 
