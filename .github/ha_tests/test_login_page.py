@@ -7,6 +7,7 @@ import hashlib
 import json
 import threading
 from math import ceil
+from statistics import median
 from time import perf_counter
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock
@@ -99,7 +100,9 @@ async def test_login_page_is_available_before_authentication(hass, hass_client) 
     assert "Sign in with a passkey" in await response.text()
 
 
-async def test_login_page_script_is_available_before_authentication(hass, hass_client) -> None:
+async def test_login_page_script_is_available_before_authentication(
+    hass, hass_client
+) -> None:
     """Browsers can load the WebAuthn client script before starting an HA session."""
     await _setup_integration(hass)
 
@@ -151,7 +154,7 @@ async def test_login_page_uses_the_compatible_home_assistant_flow_request(
 async def test_android_asset_links_are_public_and_include_official_signing_keys(
     hass, hass_client
 ) -> None:
-    """Android Credential Manager can verify the official Companion app on this RP domain."""
+    """Android Credential Manager can verify official Companion builds here."""
     await _setup_integration(hass)
 
     client = await hass_client()
@@ -349,7 +352,9 @@ async def test_passkey_login_flow_links_the_existing_user_and_supports_pkce(
         assert access_token.user.id == user.id
 
 
-async def test_passkey_registration_verification_uses_executor(hass, monkeypatch) -> None:
+async def test_passkey_registration_verification_uses_executor(
+    hass, monkeypatch
+) -> None:
     """WebAuthn attestation crypto must not block Home Assistant's event loop."""
     await _setup_integration(hass)
     from custom_components.passkey_fido2_auth.application import webauthn_service
@@ -473,25 +478,51 @@ async def test_setup_and_login_options_meet_performance_budgets(
         assert asset_url in hass.data["frontend_extra_module_url"]
 
     setup_p95 = sorted(setup_samples)[ceil(len(setup_samples) * 0.95) - 1]
-    assert setup_p95 < 50, f"Passkey config-entry setup p95: {setup_p95:.2f} ms (limit 50 ms)"
+    assert setup_p95 < 50, (
+        f"Passkey config-entry setup p95: {setup_p95:.2f} ms (limit 50 ms)"
+    )
 
-    login_flow_samples: list[float] = []
-    for _ in range(30):
-        started = perf_counter()
-        response = await client.post(
-            "/auth/login_flow",
-            json={
-                "client_id": client_id,
-                "redirect_uri": client_id,
-                "handler": [DOMAIN, None],
-            },
-        )
-        assert response.status == 200
-        passkey_flow = await response.json()
-        login_flow_samples.append((perf_counter() - started) * 1000)
+    native_flow_samples: list[float] = []
+    passkey_flow_samples: list[float] = []
+    handlers = (["homeassistant", None], [DOMAIN, None])
+    for index in range(100):
+        order = handlers if index % 2 == 0 else handlers[::-1]
+        for handler in order:
+            started = perf_counter()
+            response = await client.post(
+                "/auth/login_flow",
+                json={
+                    "client_id": client_id,
+                    "redirect_uri": client_id,
+                    "handler": handler,
+                },
+            )
+            assert response.status == 200
+            await response.json()
+            sample = (perf_counter() - started) * 1000
+            samples = (
+                native_flow_samples
+                if handler[0] == "homeassistant"
+                else passkey_flow_samples
+            )
+            samples.append(sample)
 
-    login_flow_p95 = sorted(login_flow_samples)[ceil(len(login_flow_samples) * 0.95) - 1]
-    assert login_flow_p95 < 100, f"Passkey login-flow p95: {login_flow_p95:.2f} ms (limit 100 ms)"
+    native_flow_p95 = sorted(native_flow_samples)[
+        ceil(len(native_flow_samples) * 0.95) - 1
+    ]
+    login_flow_p95 = sorted(passkey_flow_samples)[
+        ceil(len(passkey_flow_samples) * 0.95) - 1
+    ]
+    flow_overhead_percent = (
+        median(passkey_flow_samples) / median(native_flow_samples) - 1
+    ) * 100
+    assert login_flow_p95 < 100, (
+        f"Passkey login-flow p95: {login_flow_p95:.2f} ms (limit 100 ms)"
+    )
+    assert flow_overhead_percent <= 5, (
+        "Passkey login-flow median overhead against the interleaved Core provider "
+        f"is {flow_overhead_percent:.1f}% (limit 5%)"
+    )
 
     repository = hass.data[DOMAIN][DATA_REPOSITORY]
     await repository.async_add(
@@ -516,8 +547,12 @@ async def test_setup_and_login_options_meet_performance_budgets(
     with capsys.disabled():
         print(
             "Passkey performance: config-entry setup p95="
-            f"{setup_p95:.2f} ms (3 reloads); passkey login-flow p95="
-            f"{login_flow_p95:.2f} ms (30 requests); login-options HTTP p95="
+            f"{setup_p95:.2f} ms (3 reloads); Core login-flow p95="
+            f"{native_flow_p95:.2f} ms (100 requests); passkey login-flow p95="
+            f"{login_flow_p95:.2f} ms (100 requests); paired median overhead="
+            f"{flow_overhead_percent:+.1f}%; login-options HTTP p95="
             f"{options_p95:.2f} ms (30 requests)"
         )
-    assert options_p95 < 100, f"Login-options HTTP p95: {options_p95:.2f} ms (limit 100 ms)"
+    assert options_p95 < 100, (
+        f"Login-options HTTP p95: {options_p95:.2f} ms (limit 100 ms)"
+    )
