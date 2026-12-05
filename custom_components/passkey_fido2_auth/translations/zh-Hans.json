@@ -2,10 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "Passkey / FIDO2 Auth Provider Setup",
+        "title": "设置 Passkey / FIDO2 身份验证提供方",
         "description": "使用密码和 WebAuthn 安全密钥启用本机无密码登录，同时保持标准用户名和密码登录处于活动状态。 Passkey support provided by seb5594.",
         "data": {
-          "rp_id": "Relying Party ID (domain, e.g. ha.example.com)",
+          "rp_id": "依赖方 ID（域名，例如 ha.example.com）",
           "rp_name": "依赖方显示名称",
           "allowed_origins": "允许的来源（以逗号分隔的 HTTPS 来源）",
           "require_user_verification": "需要 PIN 或生物识别（仅适用于触摸安全密钥）"
@@ -14,7 +14,7 @@
     },
     "error": {
       "invalid_rp_id": "输入有效的域名，不带方案、路径或端口。",
-      "invalid_origin": "Origins must use https:// (or http://localhost for local testing)."
+      "invalid_origin": "来源必须使用 https://（本地测试可使用 http://localhost）。"
     },
     "abort": {
       "single_instance_allowed": "Passkey / FIDO2 身份验证提供程序已配置。"
@@ -23,12 +23,12 @@
   "options": {
     "step": {
       "init": {
-        "title": "Passkey / FIDO2 options",
+        "title": "Passkey / FIDO2 选项",
         "data": {
           "rp_id": "依赖方 ID（域）",
           "rp_name": "依赖方显示名称",
           "allowed_origins": "允许的来源（以逗号分隔的 HTTPS 来源）",
-          "require_user_verification": "Require PIN or biometrics"
+          "require_user_verification": "需要 PIN 或生物识别验证"
         }
       }
     }
@@ -40,12 +40,12 @@
       "fields": {
         "user_id": {
           "name": "Home Assistant 用户 ID",
-          "description": "Optional filter by Home Assistant user ID."
+          "description": "按 Home Assistant 用户 ID 筛选（可选）。"
         }
       }
     },
     "revoke_credential": {
-      "name": "Revoke passkey / YubiKey",
+      "name": "撤销 Passkey / YubiKey",
       "description": "通过凭证 ID 删除已注册的密钥或 YubiKey。",
       "fields": {
         "credential_id": {

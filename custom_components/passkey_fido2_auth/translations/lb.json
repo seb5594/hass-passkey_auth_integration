@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Passkey / FIDO2 Auth Provider Setup",
+        "title": "Passkey / FIDO2-Authentifizéierungsprovider astellen",
         "description": "Aktivéiert native Passwuertloser Login mat Passwuert an WebAuthn Sécherheetsschlësselen wärend de Standard Benotzernumm a Passwuert Login aktiv bleift. Passkey Ënnerstëtzung gëtt vun seb5594.",
         "data": {
           "rp_id": "Vertrauen Partei ID (Domain, z.B. ha.example.com)",

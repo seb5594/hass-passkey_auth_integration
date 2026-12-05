@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Passkey / FIDO2 Auth Provider Setup",
+        "title": "Gosod darparwr dilysu Passkey / FIDO2",
         "description": "Galluogi mewngofnodi brodorol heb gyfrinair gyda passkeys ac allweddi diogelwch WebAuthn tra'n cadw mewngofnodi enw defnyddiwr a chyfrinair safonol yn weithredol. Cefnogaeth Passkey a ddarperir gan seb5594.",
         "data": {
           "rp_id": "ID Parti Dibynnol (parth, e.e. ha.example.com)",

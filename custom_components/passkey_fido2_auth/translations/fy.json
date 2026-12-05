@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Passkey / FIDO2 Auth Provider Setup",
+        "title": "De Passkey / FIDO2-ferifikaasjeprovider ynstelle",
         "description": "Ynskeakelje native wachtwurdleaze oanmelding mei wachtwurden en WebAuthn befeiligingskaaien wylst standert brûkersnamme en wachtwurd oanmelde aktyf. Passkey-stipe fersoarge troch seb5594.",
         "data": {
           "rp_id": "Relying Party ID (domein, bgl. ha.example.com)",
@@ -49,7 +49,7 @@
       "description": "Wiskje in registrearre wachtwurd of YubiKey troch syn credential ID.",
       "fields": {
         "credential_id": {
-          "name": "Credential ID",
+          "name": "Referinsje-ID",
           "description": "De credential ID om te ferwiderjen."
         }
       }
