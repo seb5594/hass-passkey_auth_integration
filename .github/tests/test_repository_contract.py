@@ -266,20 +266,21 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert "passkey-auth-redirect.js" in setup
     assert '"/auth/authorize"' in setup
     assert "webauthn>=2.1.0,<3.0" in dev_requirements
-    assert manifest["version"] == "2026.12.05.2b32"
-    assert "b32" in manifest["version"]
+    assert manifest["version"] == "2026.12.06"
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
 
 
-def test_readme_keeps_stable_release_distinct_from_dev_build() -> None:
+def test_readme_identifies_the_current_stable_release() -> None:
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     german = (ROOT / "README.de.md").read_text(encoding="utf-8")
 
     for readme in (english, german):
-        assert "2026.12.05.1" in readme
-        assert "2026.12.05.2b32" in readme
+        assert "2026.12.06" in readme
+        assert "2026.12.05.2b32" not in readme
+        assert "Pre-release:" not in readme
+        assert "Vorabversion:" not in readme
 
 
 def test_standard_provider_selection_uses_overlay_and_keeps_direct_page() -> None:

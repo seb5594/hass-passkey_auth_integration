@@ -229,6 +229,10 @@ test("starts WebAuthn from the provider-selection click and preserves OAuth/PKCE
       document.getElementById("ha-passkey-auth-loading-style").textContent,
       /#ha-passkey-auth-logo\s*\{[^}]*width:\s*min\(100%,\s*320px\)[^}]*height:\s*auto/s,
     );
+    assert.match(
+      document.getElementById("ha-passkey-auth-loading-style").textContent,
+      /#ha-passkey-auth-logo\s*\{[^}]*animation:\s*none/s,
+    );
     return originalGet(...args);
   };
   const event = {

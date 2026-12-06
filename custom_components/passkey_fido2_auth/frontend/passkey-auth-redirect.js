@@ -154,6 +154,7 @@
         width: min(100%, 320px);
         height: auto;
         object-fit: contain;
+        animation: none;
       }
       #ha-passkey-auth-status {
         margin: 0;
