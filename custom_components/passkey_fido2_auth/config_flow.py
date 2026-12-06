@@ -44,22 +44,44 @@ def _infer_defaults(hass: Any) -> tuple[str, str]:
     return rp_id, origin
 
 
+def _authenticator_selector() -> Any:
+    """Build the authenticator selector, including on older Core releases."""
+    if (
+        selector is None
+        or not hasattr(selector, "SelectSelector")
+        or not hasattr(selector, "SelectSelectorConfig")
+        or not hasattr(selector, "SelectSelectorMode")
+        or not hasattr(selector.SelectSelectorMode, "DROPDOWN")
+    ):
+        return vol.In((AUTHENTICATOR_MODE_ALL, AUTHENTICATOR_MODE_EXTERNAL_KEYS))
+
+    options = [AUTHENTICATOR_MODE_ALL, AUTHENTICATOR_MODE_EXTERNAL_KEYS]
+    config = {
+        "options": options,
+        "mode": selector.SelectSelectorMode.DROPDOWN,
+        "translation_key": CONF_AUTHENTICATOR_MODE,
+    }
+    try:
+        return selector.SelectSelector(selector.SelectSelectorConfig(**config))
+    except (vol.Invalid, TypeError):
+        # Older Core versions validate selector options against a schema that
+        # predates translation_key. Use explicit labels there; current versions
+        # continue to get translated labels from the integration translations.
+        legacy_config = {
+            "options": [
+                {"value": AUTHENTICATOR_MODE_ALL, "label": "Allow all passkeys"},
+                {
+                    "value": AUTHENTICATOR_MODE_EXTERNAL_KEYS,
+                    "label": "External security keys only",
+                },
+            ],
+            "mode": selector.SelectSelectorMode.DROPDOWN,
+        }
+        return selector.SelectSelector(selector.SelectSelectorConfig(**legacy_config))
+
+
 def _build_schema(defaults: dict[str, Any]) -> vol.Schema:
-    authenticator_mode = (
-        selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=[AUTHENTICATOR_MODE_ALL, AUTHENTICATOR_MODE_EXTERNAL_KEYS],
-                mode=selector.SelectSelectorMode.DROPDOWN,
-                translation_key=CONF_AUTHENTICATOR_MODE,
-            )
-        )
-        if selector is not None
-        and hasattr(selector, "SelectSelector")
-        and hasattr(selector, "SelectSelectorConfig")
-        and hasattr(selector, "SelectSelectorMode")
-        and hasattr(selector.SelectSelectorMode, "DROPDOWN")
-        else vol.In((AUTHENTICATOR_MODE_ALL, AUTHENTICATOR_MODE_EXTERNAL_KEYS))
-    )
+    authenticator_mode = _authenticator_selector()
     return vol.Schema(
         {
             vol.Required(CONF_RP_ID, default=defaults.get(CONF_RP_ID, "")): str,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
@@ -275,7 +276,8 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert "passkey-auth-redirect.js" in setup
     assert '"/auth/authorize"' in setup
     assert "webauthn>=2.1.0,<3.0" in dev_requirements
-    assert manifest["version"] == "2026.12.06.1"
+    version = manifest["version"]
+    assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?", version)
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
@@ -284,9 +286,11 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
 def test_readme_identifies_the_current_stable_release() -> None:
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     german = (ROOT / "README.de.md").read_text(encoding="utf-8")
+    manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
+    version = manifest["version"]
 
     for readme in (english, german):
-        assert "2026.12.06.1" in readme
+        assert version in readme
         assert "2026.12.05.2b32" not in readme
         assert "Pre-release:" not in readme
         assert "Vorabversion:" not in readme

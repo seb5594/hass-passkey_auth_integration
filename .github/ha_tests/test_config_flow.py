@@ -5,7 +5,9 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+import voluptuous as vol
 from homeassistant.config_entries import SOURCE_USER
+from homeassistant.helpers import selector
 
 from custom_components.passkey_fido2_auth.const import (
     AUTHENTICATOR_MODE_ALL,
@@ -66,6 +68,34 @@ async def test_options_flow_saves_external_security_key_policy(hass) -> None:
 
     assert saved["type"] == "create_entry"
     assert saved["data"][CONF_AUTHENTICATOR_MODE] == AUTHENTICATOR_MODE_EXTERNAL_KEYS
+
+
+def test_authenticator_selector_falls_back_when_translations_are_unsupported(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from custom_components.passkey_fido2_auth.config_flow import (
+        _authenticator_selector,
+    )
+
+    current_selector = selector.SelectSelector
+
+    def legacy_selector(config):
+        if "translation_key" in config:
+            raise vol.Invalid("translation_key is not supported by this Core")
+        return current_selector(config)
+
+    monkeypatch.setattr(selector, "SelectSelector", legacy_selector)
+
+    authenticator_selector = _authenticator_selector()
+
+    assert authenticator_selector("all") == "all"
+    assert authenticator_selector.config["options"] == [
+        {"value": "all", "label": "Allow all passkeys"},
+        {
+            "value": "external_keys",
+            "label": "External security keys only",
+        },
+    ]
 
 
 async def test_user_flow_rejects_origin_without_secure_context(hass) -> None:
