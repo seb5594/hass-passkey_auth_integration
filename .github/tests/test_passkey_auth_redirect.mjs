@@ -18,7 +18,7 @@ const bridgeSource = readFileSync(
   "utf8",
 );
 
-function loadBridge(path, href, fetch, setupNativeFlow = null) {
+function loadBridge(path, href, fetch, setupNativeFlow = null, providerPicker = null) {
   const listeners = new Map();
   const elements = [];
   function findDescendant(element, selector) {
@@ -105,7 +105,9 @@ function loadBridge(path, href, fetch, setupNativeFlow = null) {
       return elements.find((element) => element.id === id && element.parent) || null;
     },
     querySelector(selector) {
-      return selector === "ha-authorize ha-auth-flow" ? nativeFlow : null;
+      if (selector === "ha-authorize ha-auth-flow") return nativeFlow;
+      if (selector === "ha-authorize ha-pick-auth-provider") return providerPicker;
+      return null;
     },
     createElement(tagName) {
       return createElement(tagName);
@@ -117,6 +119,7 @@ function loadBridge(path, href, fetch, setupNativeFlow = null) {
     credentials: {
       async get({ publicKey }) {
         assert.ok(publicKey.challenge instanceof ArrayBuffer);
+        assert.equal(Object.hasOwn(publicKey, "allowCredentials"), false);
         return {
           id: "credential-id",
           rawId: Uint8Array.from([1, 2, 3]).buffer,
@@ -195,7 +198,7 @@ test("starts WebAuthn from the provider-selection click and preserves OAuth/PKCE
     if (url === "/api/passkey_fido2_auth/login/options") {
       return jsonResponse({
         challenge_id: "challenge-1",
-        publicKey: { challenge: "AQID", allowCredentials: [] },
+        publicKey: { challenge: "AQID" },
       });
     }
     if (url === "/auth/login_flow/flow-1") {
@@ -203,11 +206,14 @@ test("starts WebAuthn from the provider-selection click and preserves OAuth/PKCE
     }
     throw new Error(`Unexpected request: ${url}`);
   };
-  const { location, listeners, navigator, document } = loadBridge(
+  const { window, location, listeners, navigator, document } = loadBridge(
     "/auth/authorize",
     authorizationUrl(),
     fetch,
+    null,
+    { authProviders: [{ type: "passkey_fido2_auth" }] },
   );
+  await window.haPasskeyAuth?.preloadPasskeyLoginOptions?.();
   const originalGet = navigator.credentials.get;
   navigator.credentials.get = async (...args) => {
     credentialPromptStarted = true;
@@ -308,7 +314,7 @@ test("keeps the original Home Assistant login page after preparation errors", as
   assert.deepEqual(deleted, ["/auth/login_flow/flow-2"]);
 });
 
-test("keeps the original login page if browser activation expires", async () => {
+test("starts the WebAuthn chooser from the click even if activation expires afterward", async () => {
   const deleted = [];
   const fetch = async (url, init = {}) => {
     if (url === "/.well-known/oauth-authorization-server") {
@@ -318,7 +324,7 @@ test("keeps the original login page if browser activation expires", async () => 
     if (url === "/api/passkey_fido2_auth/login/options") {
       return jsonResponse({
         challenge_id: "challenge-3",
-        publicKey: { challenge: "AQID", allowCredentials: [] },
+        publicKey: { challenge: "AQID" },
       });
     }
     if (url === "/auth/login_flow/flow-3" && init.method === "DELETE") {
@@ -328,24 +334,31 @@ test("keeps the original login page if browser activation expires", async () => 
     throw new Error("Unexpected request: " + url);
   };
   const bridge = loadBridge("/auth/authorize", authorizationUrl(), fetch);
-  bridge.navigator.userActivation.isActive = false;
+  await bridge.window.haPasskeyAuth.preloadPasskeyLoginOptions();
   let promptStarted = false;
-  bridge.navigator.credentials.get = async () => {
+  let resolveCredential;
+  bridge.navigator.credentials.get = () => {
     promptStarted = true;
-    return null;
+    return new Promise((resolve) => {
+      resolveCredential = resolve;
+    });
   };
 
-  await bridge.listeners.get("pick-auth-provider").callback({
+  const signIn = bridge.listeners.get("pick-auth-provider").callback({
     detail: { type: "passkey_fido2_auth" },
     preventDefault() {},
     stopImmediatePropagation() {},
   });
+  assert.equal(promptStarted, true);
+  bridge.navigator.userActivation.isActive = false;
+  resolveCredential(null);
+  await signIn;
 
   assert.equal(bridge.location.pathname, "/auth/authorize");
   assert.equal(bridge.location.href, authorizationUrl());
   assert.equal(bridge.location.assigned, null);
   assert.equal(bridge.document.getElementById("ha-passkey-auth-overlay"), null);
-  assert.equal(promptStarted, false);
+  assert.equal(promptStarted, true);
   assert.deepEqual(deleted, ["/auth/login_flow/flow-3"]);
 });
 
@@ -360,7 +373,7 @@ for (const errorName of ["AbortError", "NotAllowedError"]) {
       if (url === "/api/passkey_fido2_auth/login/options") {
         return jsonResponse({
           challenge_id: "challenge-cancel",
-          publicKey: { challenge: "AQID", allowCredentials: [] },
+          publicKey: { challenge: "AQID" },
         });
       }
       if (url === "/auth/login_flow/flow-cancel" && init.method === "DELETE") {
@@ -458,7 +471,7 @@ test("renders a native passkey action in Core's light-DOM MFA flow", async () =>
     if (url === "/api/passkey_fido2_auth/login/options") {
       return jsonResponse({
         challenge_id: "mfa-challenge-1",
-        publicKey: { challenge: "AQID", allowCredentials: [] },
+        publicKey: { challenge: "AQID" },
       });
     }
     if (url === "/auth/login_flow/mfa-flow-1") {
@@ -505,7 +518,7 @@ test("keeps the native MFA screen available when WebAuthn is cancelled", async (
     if (url === "/api/passkey_fido2_auth/login/options") {
       return jsonResponse({
         challenge_id: "mfa-challenge-2",
-        publicKey: { challenge: "AQID", allowCredentials: [] },
+        publicKey: { challenge: "AQID" },
       });
     }
     throw new Error(`Unexpected request: ${url}`);

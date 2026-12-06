@@ -310,7 +310,9 @@ def test_standard_provider_selection_uses_overlay_and_keeps_direct_page() -> Non
 
     assert '"pick-auth-provider"' in bridge
     assert "completePasskeyLogin" in bridge
-    assert "userActivation" in bridge
+    assert "takePreloadedPasskeyLoginOptions" in bridge
+    assert "preloadPasskeyLoginOptions" in bridge
+    assert "userActivation" not in bridge
     assert "fallbackToDedicatedPage" not in bridge
     assert "clearLoadingOverlay" in bridge
     assert "backdrop-filter: blur(9px)" in bridge

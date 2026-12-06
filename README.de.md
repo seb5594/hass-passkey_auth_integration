@@ -4,9 +4,9 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2021.10.0%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![WebAuthn](https://img.shields.io/badge/Authentifizierung-WebAuthn%20%2F%20FIDO2-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
-[![Version 2026.12.06.2](https://img.shields.io/badge/Version-2026.12.06.2-1877A5.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06.2)
+[![Version 2026.12.06.3](https://img.shields.io/badge/Version-2026.12.06.3-1877A5.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06.3)
 
-> **Stabile Veröffentlichung: `2026.12.06.2`**
+> **Stabile Veröffentlichung: `2026.12.06.3`**
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 

@@ -217,7 +217,7 @@ test("does not retain a stale storeToken flag for opt-out callbacks", () => {
   assert.equal(new URL(callback).searchParams.has("storeToken"), false);
 });
 
-test("starts both authentication requests together, preserves state, and cleans up failures", async () => {
+test("uses preloaded options immediately, preserves state, and cleans up failures", async () => {
   const button = {
     disabled: false,
     addEventListener(_type, handler) {
@@ -272,7 +272,7 @@ test("starts both authentication requests together, preserves state, and cleans 
       credentials: {
         async get({ publicKey }) {
           assert.ok(publicKey.challenge instanceof ArrayBuffer);
-          assert.equal(publicKey.allowCredentials.length, 0);
+          assert.equal(Object.hasOwn(publicKey, "allowCredentials"), false);
           const bytes = (value) => new Uint8Array(value).buffer;
           return {
             id: "credential-id",
@@ -344,18 +344,20 @@ test("starts both authentication requests together, preserves state, and cleans 
   vm.runInNewContext(loginPageScript, context);
   await new Promise((resolve) => setTimeout(resolve, 0));
 
+  resolveOptions();
+  await context.window.haPasskeyAuth.preloadPasskeyLoginOptions();
+
   const signIn = button.click();
-  assert.equal(status.textContent, "Preparing passkey sign-in…");
+  assert.equal(status.textContent, "Follow the device prompt.");
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.deepEqual(
     calls
       .filter((call) => ["/auth/login_flow", "/api/passkey_fido2_auth/login/options"].includes(call.url))
       .map((call) => call.url),
-    ["/auth/login_flow", "/api/passkey_fido2_auth/login/options"],
+    ["/api/passkey_fido2_auth/login/options", "/auth/login_flow"],
   );
 
   resolveFlow();
-  resolveOptions();
   await signIn;
 
   const callback = new URL(redirect.url);

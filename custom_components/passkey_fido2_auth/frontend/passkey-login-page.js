@@ -160,40 +160,71 @@
     button.disabled = true;
     let login;
     let loginAttemptFailed = false;
+    let credentialController;
     try {
       setStatus("login_starting");
-      await ensureCorePkceSupport();
-      const loginFlow = createHomeAssistantLoginFlow().then((createdLogin) => {
+      const preloadedOptions = window.haPasskeyAuth.takePreloadedPasskeyLoginOptions();
+      if (preloadedOptions) {
+        credentialController = typeof AbortController === "function"
+          ? new AbortController()
+          : null;
+      }
+      const loginFlow = ensureCorePkceSupport()
+        .then(createHomeAssistantLoginFlow)
+        .then((createdLogin) => {
         login = createdLogin;
         if (loginAttemptFailed) deleteHomeAssistantLoginFlow(login);
         return createdLogin;
       });
-      const [, loginOptions] = await Promise.all([
-        loginFlow,
-        window.haPasskeyAuth.loadPasskeyLoginOptions(setStatus),
-      ]);
-      const assertion = await window.haPasskeyAuth.completePasskeyLogin(
-        loginOptions,
-        setStatus,
-      );
+      let assertion;
+      if (preloadedOptions) {
+        const assertionPromise = window.haPasskeyAuth.completePasskeyLogin(
+          preloadedOptions,
+          setStatus,
+          credentialController?.signal,
+        );
+        loginFlow.catch(() => credentialController?.abort());
+        const [loginResult, assertionResult] = await Promise.allSettled([
+          loginFlow,
+          assertionPromise,
+        ]);
+        if (loginResult.status === "rejected") throw loginResult.reason;
+        if (assertionResult.status === "rejected") throw assertionResult.reason;
+        login = loginResult.value;
+        assertion = assertionResult.value;
+      } else {
+        const [createdLogin, loginOptions] = await Promise.all([
+          loginFlow,
+          window.haPasskeyAuth.loadPasskeyLoginOptions(setStatus),
+        ]);
+        login = createdLogin;
+        assertion = await window.haPasskeyAuth.completePasskeyLogin(
+          loginOptions,
+          setStatus,
+        );
+      }
       setStatus("login_submitting");
       await submitHomeAssistantLoginFlow(login, assertion);
     } catch (err) {
       loginAttemptFailed = true;
+      credentialController?.abort();
       deleteHomeAssistantLoginFlow(login);
       showError(err?.message || "login_error");
       button.disabled = false;
     }
   }
 
+  if (typeof window.haPasskeyAuth.preloadPasskeyLoginOptions === "function") {
+    void window.haPasskeyAuth.preloadPasskeyLoginOptions().catch(() => {});
+  }
+  ensureCorePkceSupport().catch((err) => {
+    if (err?.message === "oauth_pkce_unsupported") {
+      showError(err.message);
+      button.disabled = true;
+    }
+  });
   loadMessages().then(() => {
     if (initialError) showError(initialError);
-    ensureCorePkceSupport().catch((err) => {
-      if (err?.message === "oauth_pkce_unsupported") {
-        showError(err.message);
-        button.disabled = true;
-      }
-    });
   });
   button.addEventListener("click", signIn);
 })();

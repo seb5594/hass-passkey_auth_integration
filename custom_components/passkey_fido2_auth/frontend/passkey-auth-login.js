@@ -4,6 +4,9 @@
 (function () {
   if (window.__haPasskeyAuthLoaded) return;
   window.__haPasskeyAuthLoaded = true;
+  const LOGIN_OPTIONS_MAX_AGE_MS = 90_000;
+  let cachedLoginOptions = null;
+  let loginOptionsPromise = null;
 
   function b64urlToBuffer(b64url) {
     const pad = "=".repeat((4 - (b64url.length % 4)) % 4);
@@ -103,14 +106,20 @@
   }
 
   function prepareGetOptions(pk) {
-    return {
+    const options = {
       ...pk,
       challenge: b64urlToBuffer(pk.challenge),
-      allowCredentials: (pk.allowCredentials || []).map((c) => ({
+    };
+    if (Array.isArray(pk.allowCredentials)) {
+      options.allowCredentials = pk.allowCredentials.map((c) => ({
         ...c,
         id: b64urlToBuffer(c.id),
-      })),
-    };
+      }));
+    } else {
+      // Keep username-less requests discoverable for browser passkey managers.
+      delete options.allowCredentials;
+    }
+    return options;
   }
 
   function prepareCreateOptions(pk) {
@@ -159,31 +168,70 @@
     };
   }
 
-  async function loadPasskeyLoginOptions(statusCb = () => {}) {
+  async function preloadPasskeyLoginOptions() {
     if (!window.PublicKeyCredential) {
       throw new Error("WebAuthn is not supported in this browser or requires HTTPS.");
     }
-    statusCb("login_starting");
-    const optResp = await fetch("/api/passkey_fido2_auth/login/options", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    });
-    const optData = await optResp.json();
-    if (!optResp.ok) {
-      throw new Error(optData.error || "login_options_failed");
+    if (
+      cachedLoginOptions
+      && Date.now() - cachedLoginOptions.createdAt < LOGIN_OPTIONS_MAX_AGE_MS
+    ) {
+      return cachedLoginOptions.value;
     }
+    if (loginOptionsPromise) return loginOptionsPromise;
 
-    return {
-      challengeId: optData.challenge_id,
-      publicKey: optData.publicKey,
-    };
+    const request = (async () => {
+      const optResp = await fetch("/api/passkey_fido2_auth/login/options", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      const optData = await optResp.json();
+      if (!optResp.ok) {
+        throw new Error(optData.error || "login_options_failed");
+      }
+
+      const value = {
+        challengeId: optData.challenge_id,
+        publicKey: optData.publicKey,
+      };
+      cachedLoginOptions = { value, createdAt: Date.now() };
+      return value;
+    })();
+    loginOptionsPromise = request;
+    try {
+      return await request;
+    } finally {
+      if (loginOptionsPromise === request) loginOptionsPromise = null;
+    }
   }
 
-  async function completePasskeyLogin(loginOptions, statusCb = () => {}) {
+  function takePreloadedPasskeyLoginOptions() {
+    if (
+      !cachedLoginOptions
+      || Date.now() - cachedLoginOptions.createdAt >= LOGIN_OPTIONS_MAX_AGE_MS
+    ) {
+      cachedLoginOptions = null;
+      return null;
+    }
+    const { value } = cachedLoginOptions;
+    cachedLoginOptions = null;
+    return value;
+  }
+
+  async function loadPasskeyLoginOptions(statusCb = () => {}) {
+    statusCb("login_starting");
+    const options = await preloadPasskeyLoginOptions();
+    if (cachedLoginOptions?.value === options) cachedLoginOptions = null;
+    return options;
+  }
+
+  async function completePasskeyLogin(loginOptions, statusCb = () => {}, signal) {
     statusCb("login_touch");
-    const assertion = await navigator.credentials.get({
+    const request = {
       publicKey: prepareGetOptions(loginOptions.publicKey),
-    });
+    };
+    if (signal) request.signal = signal;
+    const assertion = await navigator.credentials.get(request);
     if (!assertion) {
       throw new Error("No credential returned by authenticator.");
     }
@@ -250,6 +298,8 @@
   window.haPasskeyAuth = {
     triggerPasskeyLogin,
     loadPasskeyLoginOptions,
+    preloadPasskeyLoginOptions,
+    takePreloadedPasskeyLoginOptions,
     completePasskeyLogin,
     registerNewPasskey,
     getAuthorizationContext,

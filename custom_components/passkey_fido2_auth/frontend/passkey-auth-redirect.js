@@ -26,6 +26,7 @@
   let currentStatusKey = "login_starting";
   let translations = {};
   let translationsPromise = null;
+  let corePkceCheckPromise = null;
 
   const FALLBACK_MESSAGES = {
     de: {
@@ -213,19 +214,26 @@
 
   async function ensureCorePkceSupport(context) {
     if (!context.codeChallenge && !context.codeChallengeMethod) return;
+    if (corePkceCheckPromise) return corePkceCheckPromise;
 
-    const response = await fetch("/.well-known/oauth-authorization-server", {
-      credentials: "same-origin",
+    corePkceCheckPromise = (async () => {
+      const response = await fetch("/.well-known/oauth-authorization-server", {
+        credentials: "same-origin",
+      });
+      if (!response.ok) throw new Error("oauth_pkce_metadata_unavailable");
+
+      const metadata = await response.json();
+      if (
+        !Array.isArray(metadata.code_challenge_methods_supported) ||
+        !metadata.code_challenge_methods_supported.includes("S256")
+      ) {
+        throw new Error("oauth_pkce_unsupported");
+      }
+    })().catch((error) => {
+      corePkceCheckPromise = null;
+      throw error;
     });
-    if (!response.ok) throw new Error("oauth_pkce_metadata_unavailable");
-
-    const metadata = await response.json();
-    if (
-      !Array.isArray(metadata.code_challenge_methods_supported) ||
-      !metadata.code_challenge_methods_supported.includes("S256")
-    ) {
-      throw new Error("oauth_pkce_unsupported");
-    }
+    return corePkceCheckPromise;
   }
 
   async function createLoginFlow(context) {
@@ -278,6 +286,8 @@
     if (busy) return;
     busy = true;
     let login;
+    let loginAttemptFailed = false;
+    let credentialController;
     setStatus("login_starting");
     void loadTranslations();
 
@@ -294,26 +304,48 @@
         window.location.search,
         window.location.origin,
       );
-      await ensureCorePkceSupport(context);
-
-      // Start both requests only after the user chose Passkey. This avoids
-      // loading the credential store on ordinary password-based page visits.
-      const [flowResult, optionsResult] = await Promise.allSettled([
-        createLoginFlow(context),
-        auth.loadPasskeyLoginOptions(),
-      ]);
-      if (flowResult.status === "fulfilled") login = flowResult.value;
-      if (flowResult.status === "rejected") throw flowResult.reason;
-      if (optionsResult.status === "rejected") throw optionsResult.reason;
-
-      // Keep the WebAuthn request in the original provider-selection gesture.
-      // If activation expires, clean up and leave Core's login page untouched.
-      if (navigator.userActivation?.isActive === false) {
-        throw new Error("user_activation_required");
+      const preloadedOptions = auth.takePreloadedPasskeyLoginOptions();
+      if (preloadedOptions) {
+        credentialController = typeof AbortController === "function"
+          ? new AbortController()
+          : null;
       }
+      const flowPromise = ensureCorePkceSupport(context)
+        .then(() => createLoginFlow(context))
+        .then((createdLogin) => {
+          login = createdLogin;
+          if (loginAttemptFailed) void deleteLoginFlow(login);
+          return createdLogin;
+        });
 
-      setStatus("login_touch");
-      const assertion = await auth.completePasskeyLogin(optionsResult.value);
+      let assertion;
+      if (preloadedOptions) {
+        // Start WebAuthn in the provider click's gesture. The HA flow and PKCE
+        // metadata can finish while the native authenticator chooser is open.
+        const assertionPromise = auth.completePasskeyLogin(
+          preloadedOptions,
+          setStatus,
+          credentialController?.signal,
+        );
+        flowPromise.catch(() => credentialController?.abort());
+        const [flowResult, assertionResult] = await Promise.allSettled([
+          flowPromise,
+          assertionPromise,
+        ]);
+        if (flowResult.status === "rejected") throw flowResult.reason;
+        if (assertionResult.status === "rejected") throw assertionResult.reason;
+        login = flowResult.value;
+        assertion = assertionResult.value;
+      } else {
+        const [flowResult, optionsResult] = await Promise.allSettled([
+          flowPromise,
+          auth.loadPasskeyLoginOptions(),
+        ]);
+        if (flowResult.status === "rejected") throw flowResult.reason;
+        if (optionsResult.status === "rejected") throw optionsResult.reason;
+        login = flowResult.value;
+        assertion = await auth.completePasskeyLogin(optionsResult.value, setStatus);
+      }
       setStatus("login_submitting");
       const callbackUrl = await completeLogin(login, assertion);
       clearLoadingOverlay();
@@ -321,6 +353,8 @@
     } catch {
       // Cancellation (NotAllowedError/AbortError) and setup failures both
       // return to the untouched Home Assistant authorization form.
+      loginAttemptFailed = true;
+      credentialController?.abort();
       clearLoadingOverlay();
       await deleteLoginFlow(login);
     } finally {
@@ -380,8 +414,14 @@
         throw new Error("mfa_flow_unavailable");
       }
 
-      const options = await auth.loadPasskeyLoginOptions(setStatus);
-      const assertion = await auth.completePasskeyLogin(options, setStatus);
+      const preloadedOptions = auth.takePreloadedPasskeyLoginOptions();
+      let assertion;
+      if (preloadedOptions) {
+        assertion = await auth.completePasskeyLogin(preloadedOptions, setStatus);
+      } else {
+        const options = await auth.loadPasskeyLoginOptions(setStatus);
+        assertion = await auth.completePasskeyLogin(options, setStatus);
+      }
       setStatus("login_submitting");
 
       const response = await fetch(
@@ -456,6 +496,9 @@
     if (!action || !form) return;
 
     const step = flow.step;
+    if (isPasskeyMfaStep(flow)) {
+      void auth.preloadPasskeyLoginOptions().catch(() => {});
+    }
     const button = action.querySelector("#ha-passkey-mfa-action");
     const feedback = action.querySelector("#ha-passkey-mfa-feedback");
     const nativeSubmit = action.querySelector("ha-button:not(#ha-passkey-mfa-action)");
@@ -530,7 +573,34 @@
     void loadTranslations().then(updateNativeMfaUi);
   }
 
+  function observePasskeyProvider() {
+    if (typeof MutationObserver !== "function" || !document.documentElement) return;
+
+    let observer;
+    const check = () => {
+      const picker = document.querySelector("ha-authorize ha-pick-auth-provider");
+      if (!picker?.authProviders?.some((provider) => provider?.type === DOMAIN)) {
+        return;
+      }
+
+      observer?.disconnect();
+      const context = auth.getAuthorizationContext(
+        window.location.search,
+        window.location.origin,
+      );
+      // Only prefetch after Core has rendered the passkey provider. The form
+      // remains interactive while these same-origin requests warm the click.
+      void auth.preloadPasskeyLoginOptions().catch(() => {});
+      void ensureCorePkceSupport(context).catch(() => {});
+    };
+
+    observer = new MutationObserver(check);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    check();
+  }
+
   observeNativeMfaUi();
+  observePasskeyProvider();
 
   document.addEventListener(
     "pick-auth-provider",
