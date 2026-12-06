@@ -293,9 +293,9 @@ def test_readme_identifies_the_current_pre_release() -> None:
 
     for readme in (english, german):
         assert version in readme
-    assert "Pre-release · dev build 30:" in english
+    assert "Pre-release · dev build 31:" in english
     assert "pre-release marker on GitHub" in english
-    assert "Vorabversion · Dev-Build 30:" in german
+    assert "Vorabversion · Dev-Build 31:" in german
     assert "Stable release:" not in english
     assert "Stabile Veröffentlichung:" not in german
 

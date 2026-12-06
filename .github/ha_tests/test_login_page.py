@@ -142,6 +142,7 @@ async def test_core_authorize_page_contains_the_passkey_redirect(
     hass, hass_client, monkeypatch
 ) -> None:
     """Verify the bridge on Core's public authorize page throughout the matrix."""
+    from homeassistant.components import frontend as frontend_component
     from homeassistant.components import http as http_component
 
     # Older Core versions start a real TCP listener as soon as the frontend is
@@ -155,10 +156,13 @@ async def test_core_authorize_page_contains_the_passkey_redirect(
         )
 
     await _setup_http_auth_dependencies(hass)
-    _reset_component_setup_state(hass, "frontend")
-    assert await async_setup_component(hass, "frontend", {})
+    # Setting up the whole frontend also boots onboarding and analytics. Some
+    # older Core pins require optional telemetry wheels that the isolated test
+    # environment intentionally does not install. Set up only the Core modules
+    # needed to register its real /auth/authorize route.
+    assert await async_setup_component(hass, "websocket_api", {})
+    assert await frontend_component.async_setup(hass, {})
     entry = _entry(hass)
-    entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
 
     patch = hass.data[DOMAIN].get("authorize_route_patch")
