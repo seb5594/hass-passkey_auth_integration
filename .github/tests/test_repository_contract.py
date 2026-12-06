@@ -258,12 +258,13 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert manifest["domain"] == COMPONENT.name
     assert manifest["config_flow"] is True
     assert manifest["requirements"] == [
-        "webauthn >= 1.2.0, < 2.0; python_version < '3.12'",
-        "pydantic < 2; python_version < '3.12'",
-        "cbor2 < 6; python_version < '3.12'",
-        "webauthn >= 2.1.0, < 3.0; python_version >= '3.12' and python_version < '3.14'",
-        ("webauthn >= 2.8.0, < 4.0; python_version >= '3.14'"),
+        "webauthn>=1.2.0,<2.0;python_version<'3.12'",
+        "pydantic<2;python_version<'3.12'",
+        "cbor2<6;python_version<'3.12'",
+        "webauthn>=2.1.0,<3.0;python_version>='3.12'and(python_version<'3.14')",
+        "webauthn>=2.8.0,<4.0;python_version>='3.14'",
     ]
+    assert all(" " not in requirement for requirement in manifest["requirements"])
     assert f'DOMAIN = "{COMPONENT.name}"' in constants
     assert f'PROVIDER_TYPE = "{COMPONENT.name}"' in constants
     assert "add_extra_js_url(hass" not in setup
