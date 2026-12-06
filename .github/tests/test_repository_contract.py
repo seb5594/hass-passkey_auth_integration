@@ -257,6 +257,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
 
     assert manifest["domain"] == COMPONENT.name
     assert manifest["config_flow"] is True
+    assert manifest["categories"] == ["security_safety"]
     assert manifest["requirements"] == [
         "webauthn>=1.2.0,<2.0;python_version<'3.12'",
         "pydantic<2;python_version<'3.12'",

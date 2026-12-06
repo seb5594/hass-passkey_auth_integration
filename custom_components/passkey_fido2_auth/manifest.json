@@ -1,6 +1,9 @@
 {
   "domain": "passkey_fido2_auth",
   "name": "Passkey / FIDO2 / WebAuthn Auth Provider",
+  "categories": [
+    "security_safety"
+  ],
   "codeowners": [
     "@seb5594"
   ],
@@ -22,5 +25,5 @@
     "webauthn>=2.1.0,<3.0;python_version>='3.12'and(python_version<'3.14')",
     "webauthn>=2.8.0,<4.0;python_version>='3.14'"
   ],
-  "version": "2026.12.06.3"
+  "version": "2026.12.06.4"
 }
