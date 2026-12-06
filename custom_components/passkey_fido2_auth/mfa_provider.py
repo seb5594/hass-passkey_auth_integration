@@ -48,13 +48,26 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
         self._auth_provider = auth_provider
         # Avoid runtime generic subscription so this module can be imported by
         # Core releases that expose Store without generic runtime support.
-        self._store = Store(
-            hass,
-            _STORAGE_VERSION,
-            _STORAGE_KEY,
-            private=True,
-            atomic_writes=True,
-        )
+        try:
+            self._store = Store(
+                hass,
+                _STORAGE_VERSION,
+                _STORAGE_KEY,
+                private=True,
+                atomic_writes=True,
+            )
+        except TypeError as err:
+            # Core added the atomic_writes option after the oldest releases in
+            # our support window. Those Store versions already use the safe
+            # default write path, so retry without that newer keyword only.
+            if "atomic_writes" not in str(err):
+                raise
+            self._store = Store(
+                hass,
+                _STORAGE_VERSION,
+                _STORAGE_KEY,
+                private=True,
+            )
         self._enabled_user_ids: set[str] | None = None
         self._credential_removal_lock = asyncio.Lock()
 

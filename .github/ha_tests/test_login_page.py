@@ -139,9 +139,21 @@ async def test_login_page_script_is_available_before_authentication(
 
 
 async def test_core_authorize_page_contains_the_passkey_redirect(
-    hass, hass_client
+    hass, hass_client, monkeypatch
 ) -> None:
     """Verify the bridge on Core's public authorize page throughout the matrix."""
+    from homeassistant.components import http as http_component
+
+    # Older Core versions start a real TCP listener as soon as the frontend is
+    # set up. The compatibility harness blocks network sockets; the aiohttp
+    # test client can serve the registered Core routes without that listener.
+    if hasattr(http_component, "start_http_server_and_save_config"):
+        monkeypatch.setattr(
+            http_component,
+            "start_http_server_and_save_config",
+            AsyncMock(),
+        )
+
     await _setup_http_auth_dependencies(hass)
     _reset_component_setup_state(hass, "frontend")
     assert await async_setup_component(hass, "frontend", {})
