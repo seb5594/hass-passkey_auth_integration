@@ -7,7 +7,13 @@ import hmac
 import json
 from typing import Any
 
-import probatio
+try:
+    # Home Assistant replaced voluptuous with probatio in newer Core releases.
+    # The MFA module protocol predates that change, so keep its schema working
+    # on older Core versions without adding a separate integration dependency.
+    import probatio as _schema
+except ImportError:
+    import voluptuous as _schema
 from homeassistant.auth.mfa_modules import MultiFactorAuthModule, SetupFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
@@ -53,9 +59,9 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
         self._credential_removal_lock = asyncio.Lock()
 
     @property
-    def input_schema(self) -> probatio.Schema:
+    def input_schema(self) -> _schema.Schema:
         """Accept the serialized WebAuthn assertion from the authorization page."""
-        return probatio.Schema({probatio.Required(_ASSERTION_FIELD): str})
+        return _schema.Schema({_schema.Required(_ASSERTION_FIELD): str})
 
     async def async_setup_flow(self, user_id: str) -> PasskeyMfaSetupFlow:
         """Return the native Security-page setup flow."""
@@ -94,9 +100,16 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
 
         try:
             data = json.loads(payload)
+            if not isinstance(data, dict):
+                return False
             challenge_id = data["challenge_id"]
             assertion = data["assertion"]
-            if not isinstance(challenge_id, str) or not isinstance(assertion, dict):
+            if (
+                not isinstance(challenge_id, str)
+                or not challenge_id.strip()
+                or not isinstance(assertion, dict)
+                or not assertion
+            ):
                 return False
             authenticated_user_id = await self._auth_provider.async_verify_assertion(
                 challenge_id,
@@ -105,6 +118,8 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
         except (KeyError, TypeError, ValueError, PasskeyDomainError):
             return False
 
+        if not isinstance(authenticated_user_id, str):
+            return False
         return hmac.compare_digest(authenticated_user_id, user_id)
 
     async def async_has_enabled_users(self) -> bool:
@@ -141,8 +156,17 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
     async def _async_load(self) -> None:
         if self._enabled_user_ids is not None:
             return
-        data = await self._store.async_load() or {_ENABLED_USERS: []}
-        self._enabled_user_ids = set(data.get(_ENABLED_USERS, []))
+        data = await self._store.async_load()
+        raw_user_ids = data.get(_ENABLED_USERS, []) if isinstance(data, dict) else []
+        self._enabled_user_ids = (
+            {
+                user_id
+                for user_id in raw_user_ids
+                if isinstance(user_id, str) and user_id
+            }
+            if isinstance(raw_user_ids, list)
+            else set()
+        )
 
     async def _async_save(self) -> None:
         assert self._enabled_user_ids is not None
@@ -153,7 +177,7 @@ class PasskeyMfaSetupFlow(SetupFlow):
     """Enable this MFA method from Home Assistant's built-in Security page."""
 
     def __init__(self, auth_module: PasskeyMfaAuthModule, user_id: str) -> None:
-        super().__init__(auth_module, probatio.Schema({}), user_id)
+        super().__init__(auth_module, _schema.Schema({}), user_id)
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -164,7 +188,7 @@ class PasskeyMfaSetupFlow(SetupFlow):
             except HomeAssistantError:
                 return self.async_show_form(
                     step_id="init",
-                    data_schema=probatio.Schema({}),
+                    data_schema=_schema.Schema({}),
                     errors={"base": "passkey_required"},
                     description_placeholders={
                         "message": "Register a passkey in the Passkeys panel first."
@@ -174,7 +198,7 @@ class PasskeyMfaSetupFlow(SetupFlow):
 
         return self.async_show_form(
             step_id="init",
-            data_schema=probatio.Schema({}),
+            data_schema=_schema.Schema({}),
             description_placeholders={
                 "message": "This requires at least one passkey registered to your account."
             },

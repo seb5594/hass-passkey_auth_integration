@@ -13,12 +13,10 @@ from time import perf_counter
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock
 
-from awesomeversion import AwesomeVersion
 from homeassistant.auth.models import Credentials
-from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.setup import async_setup_component
-import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from tests_support.performance_reporting import report_performance_metric
 
 from custom_components.passkey_fido2_auth.const import (
     DATA_REPOSITORY,
@@ -27,7 +25,6 @@ from custom_components.passkey_fido2_auth.const import (
 )
 from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
 from custom_components.passkey_fido2_auth.http_views import PasskeyRegisterVerifyView
-from tests_support.performance_reporting import report_performance_metric
 
 _PERFORMANCE_REPEAT_COUNT = 5
 _LOGIN_PAIRS_PER_REPEAT = 100
@@ -135,19 +132,16 @@ async def test_login_page_script_is_available_before_authentication(
     await _setup_integration(hass)
 
     client = await hass_client()
-    response = await client.get(
-        "/passkey_fido2_auth_static/passkey-login-page.js"
-    )
+    response = await client.get("/passkey_fido2_auth_static/passkey-login-page.js")
 
     assert response.status == 200
     assert "navigator.credentials" in await response.text()
 
 
-async def test_core_authorize_page_contains_the_passkey_redirect(hass, hass_client) -> None:
-    """Verify injection against the real Core 2026.12 static authorize route."""
-    if AwesomeVersion(HA_VERSION) < AwesomeVersion("2026.12.0"):
-        pytest.skip("The authorize response patch is verified against Core 2026.12+")
-
+async def test_core_authorize_page_contains_the_passkey_redirect(
+    hass, hass_client
+) -> None:
+    """Verify the bridge on Core's public authorize page throughout the matrix."""
     await _setup_http_auth_dependencies(hass)
     _reset_component_setup_state(hass, "frontend")
     assert await async_setup_component(hass, "frontend", {})
@@ -185,9 +179,7 @@ async def test_login_page_uses_the_compatible_home_assistant_flow_request(
     await _setup_integration(hass)
 
     client = await hass_client()
-    response = await client.get(
-        "/passkey_fido2_auth_static/passkey-login-page.js"
-    )
+    response = await client.get("/passkey_fido2_auth_static/passkey-login-page.js")
 
     assert response.status == 200
     script = await response.text()
@@ -339,9 +331,11 @@ async def test_passkey_login_flow_links_the_existing_user_and_supports_pkce(
     )
 
     verifier = "A" * 43
-    challenge = base64.urlsafe_b64encode(
-        hashlib.sha256(verifier.encode("ascii")).digest()
-    ).rstrip(b"=").decode("ascii")
+    challenge = (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest())
+        .rstrip(b"=")
+        .decode("ascii")
+    )
     client_id = str(client.make_url("/"))
     redirect_uri = str(client.make_url("/?auth_callback=1"))
     flow_payload = {
@@ -442,9 +436,9 @@ async def test_passkey_registration_verification_uses_executor(
         }
     )
 
-    response = await PasskeyRegisterVerifyView(
-        hass, service_loader, repository
-    ).post(request)
+    response = await PasskeyRegisterVerifyView(hass, service_loader, repository).post(
+        request
+    )
 
     assert response.status == 200
     assert verification_threads and verification_threads[0] != threading.get_ident()
@@ -549,9 +543,7 @@ async def test_setup_and_login_options_meet_performance_budgets(
                 await response.json()
                 sample = (perf_counter() - started) * 1000
                 samples = (
-                    native_repeat
-                    if handler[0] == "homeassistant"
-                    else passkey_repeat
+                    native_repeat if handler[0] == "homeassistant" else passkey_repeat
                 )
                 samples.append(sample)
         native_flow_samples.extend(native_repeat)

@@ -8,8 +8,8 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-passkey_fido2_auth_integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.10.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06.4"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06.4&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.06.4/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/static/v1?label=integration%20pre-release&amp;message=2026.12.06.5.dev30&amp;color=E69500&amp;style=for-the-badge" alt="integration pre-release" height="28"></a>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads-pre/seb5594/hass-passkey_fido2_auth_integration/2026.12.06.5.dev30/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="pre-release downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-passkey_fido2_auth_integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=46%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-passkey_fido2_auth_integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -19,7 +19,7 @@
 </p>
 <!-- header:end -->
 
-> **Stable release: `2026.12.06.4`**
+> **Pre-release build: `2026.12.06.5.dev30`**
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
@@ -89,7 +89,7 @@ WebAuthn requires a secure context. If your browser or the Android Companion App
 
 ## Use a passkey as a second factor (MFA)
 
-To require a passkey in addition to the password, enable Passkey / WebAuthn as an MFA method for Home Assistant's built-in password provider. This feature has been checked against Home Assistant Core 2026.12.0. Older Core versions may hide it when their private MFA manager differs. The passwordless Passkey provider remains a separate option.
+To require a passkey in addition to the password, enable Passkey / WebAuthn as an MFA method for Home Assistant's built-in password provider. The compatibility workflow runs the MFA setup and password-login flow against every available monthly Core release in its rolling five-year matrix. It also checks the integration's `/auth/authorize` bridge against Core's actual route in each target.
 
 1. Sign in with your username and password, then register at least one passkey in the **Passkeys** sidebar panel.
 2. Open **Profile → Security → Multi-factor authentication**.
@@ -98,7 +98,7 @@ To require a passkey in addition to the password, enable Passkey / WebAuthn as a
 
 The passkey prompt starts on Home Assistant's authorization page. Cancelling leaves the same login flow open so you can retry or choose another enabled MFA method. The separate passwordless **Passkey** provider remains available as well.
 
-**Core integration detail:** Home Assistant Core 2026.12.0 loads MFA modules only from `homeassistant.auth.mfa_modules.<type>` and has no public registration API for custom integrations. The integration therefore adds its module to Core's existing private MFA-manager mapping and adds the browser passkey control to `/auth/authorize`. The relevant Core code is [`mfa_modules`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/mfa_modules/__init__.py) and [`MfaLoginFlow`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/auth/providers/__init__.py). This adapter is guarded against Core changes, but it relies on a private interface; on unsupported Core versions the separate passwordless passkey provider remains available while the MFA option is omitted.
+**Core integration detail:** Core exposes the MFA module protocol throughout the supported five-year window but has no public registration API for custom integrations. This integration registers its MFA module in Core's existing manager and adds the WebAuthn control to `/auth/authorize`. Core's MFA schemas use `voluptuous` in older releases and `probatio` in newer ones; the integration selects the available Core schema implementation. The registration and authorize-page adapters use private Core internals, so the monthly Core matrix checks that both the native MFA flow and standard login route continue working. See Core's [`mfa_modules`](https://github.com/home-assistant/core/blob/2021.11.5/homeassistant/auth/mfa_modules/__init__.py) and [`login_flow`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/auth/login_flow.py) implementations.
 
 The native MFA selector and setup dialog use Home Assistant Core's `auth` translation namespace. Core currently exposes no public way for custom MFA modules to contribute strings to that namespace, so this Core-owned view is not included in the integration's 65-language catalog.
 

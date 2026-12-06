@@ -279,13 +279,13 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert '"/auth/authorize"' in setup
     assert "webauthn>=2.1.0,<3.0" in dev_requirements
     version = manifest["version"]
-    assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?", version)
+    assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?(?:\.dev\d+)?", version)
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
 
 
-def test_readme_identifies_the_current_stable_release() -> None:
+def test_readme_identifies_the_current_pre_release() -> None:
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     german = (ROOT / "README.de.md").read_text(encoding="utf-8")
     manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
@@ -293,9 +293,10 @@ def test_readme_identifies_the_current_stable_release() -> None:
 
     for readme in (english, german):
         assert version in readme
-        assert "2026.12.05.2b32" not in readme
-        assert "Pre-release:" not in readme
-        assert "Vorabversion:" not in readme
+    assert "Pre-release build:" in english
+    assert "Vorabversion:" in german
+    assert "Stable release:" not in english
+    assert "Stabile Veröffentlichung:" not in german
 
 
 def test_standard_provider_selection_uses_overlay_and_keeps_direct_page() -> None:
@@ -353,13 +354,23 @@ def test_native_mfa_wiring_and_user_documentation() -> None:
     )
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     german = (ROOT / "README.de.md").read_text(encoding="utf-8")
+    native_mfa_tests = (ROOT / ".github" / "ha_tests" / "test_native_mfa.py").read_text(
+        encoding="utf-8"
+    )
+    authorize_tests = (ROOT / ".github" / "ha_tests" / "test_login_page.py").read_text(
+        encoding="utf-8"
+    )
 
     assert "_mfa_modules" in setup
     assert "async_is_user_setup" in mfa
+    assert "import probatio as _schema" in mfa
+    assert "import voluptuous as _schema" in mfa
     assert "hmac.compare_digest(authenticated_user_id, user_id)" in mfa
     assert "mfa_module_id === DOMAIN" in bridge
     assert "passkey_response: JSON.stringify" in bridge
     assert "/auth/login_flow/${encodeURIComponent(step.flow_id)}" in bridge
+    assert "pytest.skip(" not in native_mfa_tests
+    assert "pytest.skip(" not in authorize_tests
     assert "second factor (MFA)" in english
     assert "zweite Anmeldestufe (MFA)" in german
 

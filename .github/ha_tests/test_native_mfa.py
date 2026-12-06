@@ -6,6 +6,7 @@ import json
 from unittest.mock import AsyncMock
 
 import pytest
+from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.passkey_fido2_auth.const import (
@@ -62,13 +63,11 @@ def _stored_credential(
     )
 
 
-@pytest.mark.asyncio
 async def test_native_mfa_module_is_registered_and_can_be_enabled(hass) -> None:
     await _setup_integration(hass)
 
     module = hass.data[DOMAIN][DATA_MFA_MODULE]
-    if module is None:
-        pytest.skip("This Core release has no compatible dynamic MFA module API")
+    assert module is not None, "Native MFA must load on every supported Core release"
     assert module is hass.auth.get_auth_mfa_module(DOMAIN)
     assert module in hass.auth.auth_mfa_modules
 
@@ -101,7 +100,6 @@ async def test_native_mfa_module_is_registered_and_can_be_enabled(hass) -> None:
     assert not await module.async_is_user_setup(user.id)
 
 
-@pytest.mark.asyncio
 async def test_homeassistant_password_login_uses_passkey_as_native_second_factor(
     hass, monkeypatch
 ) -> None:
@@ -110,8 +108,6 @@ async def test_homeassistant_password_login_uses_passkey_as_native_second_factor
     user = await hass.auth.async_create_user("Passkey MFA flow user")
     repository = hass.data[DOMAIN][DATA_REPOSITORY]
     await repository.async_add(_stored_credential(user))
-    if hass.data[DOMAIN][DATA_MFA_MODULE] is None:
-        pytest.skip("This Core release has no compatible dynamic MFA module API")
 
     module = hass.auth.get_auth_mfa_module(DOMAIN)
     passkey_provider = hass.auth.get_auth_provider(DOMAIN, None)
@@ -172,3 +168,100 @@ async def test_homeassistant_password_login_uses_passkey_as_native_second_factor
         )
     finally:
         await hass.auth.async_disable_user_mfa(user, DOMAIN)
+
+
+async def test_native_mfa_rejects_malformed_assertions_and_wrong_users(
+    hass, monkeypatch
+) -> None:
+    """Malformed and cross-account assertions fail closed before MFA succeeds."""
+    await _setup_integration(hass)
+    module = hass.data[DOMAIN][DATA_MFA_MODULE]
+    assert module is not None
+    user = await hass.auth.async_create_user("Passkey MFA boundary user")
+
+    verifier = AsyncMock(return_value=user.id)
+    monkeypatch.setattr(module._auth_provider, "async_verify_assertion", verifier)
+    malformed_payloads = [
+        "not-json",
+        "[]",
+        "null",
+        "{}",
+        json.dumps({"assertion": {"id": "credential"}}),
+        json.dumps({"challenge_id": "challenge"}),
+        json.dumps({"challenge_id": 1, "assertion": {"id": "credential"}}),
+        json.dumps({"challenge_id": "challenge", "assertion": []}),
+        json.dumps({"challenge_id": "challenge", "assertion": {}}),
+        json.dumps({"challenge_id": " ", "assertion": {"id": "credential"}}),
+    ]
+
+    assert not await module.async_validate(user.id, {})
+    assert not await module.async_validate(user.id, {"passkey_response": None})
+    for payload in malformed_payloads:
+        assert not await module.async_validate(user.id, {"passkey_response": payload})
+    verifier.assert_not_awaited()
+
+    valid_payload = json.dumps(
+        {
+            "challenge_id": "challenge-id",
+            "assertion": {"id": "credential"},
+        }
+    )
+    assert await module.async_validate(user.id, {"passkey_response": valid_payload})
+    verifier.assert_awaited_once_with("challenge-id", '{"id":"credential"}')
+
+    verifier.return_value = "another-user"
+    assert not await module.async_validate(user.id, {"passkey_response": valid_payload})
+    verifier.return_value = None
+    assert not await module.async_validate(user.id, {"passkey_response": valid_payload})
+
+
+async def test_native_mfa_setup_requires_a_registered_passkey(hass) -> None:
+    """Users cannot enable passkey MFA until a credential is present."""
+    await _setup_integration(hass)
+    module = hass.data[DOMAIN][DATA_MFA_MODULE]
+    assert module is not None
+    user = await hass.auth.async_create_user("Passkey MFA setup boundary")
+
+    with pytest.raises(HomeAssistantError, match="Register a passkey"):
+        await module.async_setup_user(user.id, {})
+
+    assert not await module.async_is_user_setup(user.id)
+
+
+async def test_native_mfa_state_survives_module_recreation(hass) -> None:
+    """Enabled users remain enabled after reloading the integration module."""
+    await _setup_integration(hass)
+    module = hass.data[DOMAIN][DATA_MFA_MODULE]
+    assert module is not None
+    user = await hass.auth.async_create_user("Passkey MFA persistent user")
+    repository = hass.data[DOMAIN][DATA_REPOSITORY]
+    await repository.async_add(_stored_credential(user))
+    await module.async_setup_user(user.id, {})
+
+    from custom_components.passkey_fido2_auth.mfa_provider import (
+        PasskeyMfaAuthModule,
+    )
+
+    reloaded = PasskeyMfaAuthModule(
+        hass,
+        {"type": DOMAIN, "name": "Passkey / WebAuthn"},
+        repository,
+        hass.auth.get_auth_provider(DOMAIN, None),
+    )
+    assert await reloaded.async_is_user_setup(user.id)
+
+
+async def test_native_mfa_ignores_corrupted_persisted_user_data(
+    hass, monkeypatch
+) -> None:
+    """Unexpected persisted shapes do not enable bogus or empty user IDs."""
+    await _setup_integration(hass)
+    module = hass.data[DOMAIN][DATA_MFA_MODULE]
+    assert module is not None
+    monkeypatch.setattr(
+        module._store,
+        "async_load",
+        AsyncMock(return_value={"enabled_users": ["valid-user", "", None, 42]}),
+    )
+    assert await module.async_is_user_setup("valid-user")
+    assert not await module.async_is_user_setup("42")
