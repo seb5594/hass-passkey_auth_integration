@@ -8,7 +8,11 @@
           "rp_id": "নির্ভরশীল পার্টি আইডি (ডোমেন, যেমন ha.example.com)",
           "rp_name": "ভরসা পার্টি প্রদর্শন নাম",
           "allowed_origins": "অনুমোদিত উত্স (কমা দ্বারা পৃথক HTTPS উত্স)",
-          "require_user_verification": "PIN বা বায়োমেট্রিক্স প্রয়োজন (শুধুমাত্র স্পর্শের নিরাপত্তা কীগুলির জন্য ছেড়ে দিন)"
+          "require_user_verification": "PIN বা বায়োমেট্রিক্স প্রয়োজন (শুধুমাত্র স্পর্শের নিরাপত্তা কীগুলির জন্য ছেড়ে দিন)",
+          "authenticator_mode": "সমর্থিত পাসকির ধরন"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "নির্ভরশীল পার্টি আইডি (ডোমেন)",
           "rp_name": "ভরসা পার্টি প্রদর্শন নাম",
           "allowed_origins": "অনুমোদিত উত্স (কমা দ্বারা পৃথক HTTPS উত্স)",
-          "require_user_verification": "PIN বা বায়োমেট্রিক্স প্রয়োজন"
+          "require_user_verification": "PIN বা বায়োমেট্রিক্স প্রয়োজন",
+          "authenticator_mode": "সমর্থিত পাসকির ধরন"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "শংসাপত্র আইডি",
           "description": "শংসাপত্র আইডি সরাতে হবে।"
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "সব পাসকি",
+        "external_keys": "শুধু বাহ্যিক নিরাপত্তা কী (USB/NFC/Bluetooth)"
       }
     }
   }

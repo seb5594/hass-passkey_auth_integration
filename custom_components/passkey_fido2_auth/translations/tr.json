@@ -8,7 +8,11 @@
           "rp_id": "Bağlı Taraf Kimliği (etki alanı, örneğin ha.example.com)",
           "rp_name": "Bağlı Tarafın görünen adı",
           "allowed_origins": "İzin verilen kaynaklar (virgülle ayrılmış HTTPS kaynakları)",
-          "require_user_verification": "PIN veya biyometri gerektir (yalnızca dokunmatik güvenlik anahtarları için bırakın)"
+          "require_user_verification": "PIN veya biyometri gerektir (yalnızca dokunmatik güvenlik anahtarları için bırakın)",
+          "authenticator_mode": "Desteklenen geçiş anahtarı türleri"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Bağlı Taraf Kimliği (etki alanı)",
           "rp_name": "Bağlı Tarafın görünen adı",
           "allowed_origins": "İzin verilen kaynaklar (virgülle ayrılmış HTTPS kaynakları)",
-          "require_user_verification": "PIN veya biyometri gerektir"
+          "require_user_verification": "PIN veya biyometri gerektir",
+          "authenticator_mode": "Desteklenen geçiş anahtarı türleri"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Kimlik bilgisi kimliği",
           "description": "Kaldırılacak kimlik bilgisi kimliği."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Tüm geçiş anahtarları",
+        "external_keys": "Yalnızca harici güvenlik anahtarları (USB/NFC/Bluetooth)"
       }
     }
   }

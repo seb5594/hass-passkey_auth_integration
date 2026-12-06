@@ -8,7 +8,11 @@
           "rp_id": "Relying-Party-ID (Domain, z. B. ha.example.com)",
           "rp_name": "Anzeigename der Relying Party",
           "allowed_origins": "Erlaubte Origins (HTTPS-Origins, kommagetrennt)",
-          "require_user_verification": "PIN oder Biometrie verlangen (für Schlüssel ohne PIN deaktiviert lassen)"
+          "require_user_verification": "PIN oder Biometrie verlangen (für Schlüssel ohne PIN deaktiviert lassen)",
+          "authenticator_mode": "Zulässige Passkey- und Schlüsselarten"
+        },
+        "data_description": {
+          "authenticator_mode": "Empfohlen: alle Passkeys. Der Modus für externe Sicherheitsschlüssel fordert plattformübergreifende Authenticatoren an und lehnt Antworten ab, die der Browser als Plattform-Authenticator meldet. Ein Smartphone mit QR-Übergabe kann ebenfalls als plattformübergreifend gelten. Das ist keine kryptografische Hardwareattestierung."
         }
       }
     },
@@ -28,8 +32,20 @@
           "rp_id": "Relying-Party-ID (Domain)",
           "rp_name": "Anzeigename der Relying Party",
           "allowed_origins": "Erlaubte Origins (HTTPS-Origins, kommagetrennt)",
-          "require_user_verification": "PIN oder Biometrie verlangen"
+          "require_user_verification": "PIN oder Biometrie verlangen",
+          "authenticator_mode": "Zulässige Passkey- und Schlüsselarten"
+        },
+        "data_description": {
+          "authenticator_mode": "Empfohlen: alle Passkeys. Der Modus für externe Sicherheitsschlüssel fordert plattformübergreifende Authenticatoren an und lehnt Antworten ab, die der Browser als Plattform-Authenticator meldet. Ein Smartphone mit QR-Übergabe kann ebenfalls als plattformübergreifend gelten. Das ist keine kryptografische Hardwareattestierung."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Alle Passkeys und Sicherheitsschlüssel",
+        "external_keys": "Nur externe Sicherheitsschlüssel (USB/NFC/Bluetooth)"
       }
     }
   },

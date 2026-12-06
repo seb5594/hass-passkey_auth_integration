@@ -8,7 +8,11 @@
           "rp_id": "நம்பியிருக்கும் கட்சி ஐடி (டொமைன், எ.கா. ha.example.com)",
           "rp_name": "நம்பியிருக்கும் கட்சி காட்சி பெயர்",
           "allowed_origins": "அனுமதிக்கப்பட்ட மூலங்கள் (காற்புள்ளியால் பிரிக்கப்பட்ட HTTPS மூலங்கள்)",
-          "require_user_verification": "PIN அல்லது பயோமெட்ரிக்ஸ் தேவை (தொடு-மட்டும் பாதுகாப்பு விசைகளுக்கு விட்டு விடுங்கள்)"
+          "require_user_verification": "PIN அல்லது பயோமெட்ரிக்ஸ் தேவை (தொடு-மட்டும் பாதுகாப்பு விசைகளுக்கு விட்டு விடுங்கள்)",
+          "authenticator_mode": "ஆதரிக்கப்படும் பாஸ்கி வகைகள்"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "நம்பியிருக்கும் கட்சி ஐடி (டொமைன்)",
           "rp_name": "நம்பியிருக்கும் கட்சி காட்சி பெயர்",
           "allowed_origins": "அனுமதிக்கப்பட்ட மூலங்கள் (காற்புள்ளியால் பிரிக்கப்பட்ட HTTPS மூலங்கள்)",
-          "require_user_verification": "PIN அல்லது பயோமெட்ரிக்ஸ் தேவை"
+          "require_user_verification": "PIN அல்லது பயோமெட்ரிக்ஸ் தேவை",
+          "authenticator_mode": "ஆதரிக்கப்படும் பாஸ்கி வகைகள்"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "நற்சான்றிதழ் ஐடி",
           "description": "அகற்ற வேண்டிய நற்சான்றிதழ் ஐடி."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "அனைத்து பாஸ்கிகளும்",
+        "external_keys": "வெளிப்புற பாதுகாப்பு விசைகள் மட்டும் (USB/NFC/Bluetooth)"
       }
     }
   }

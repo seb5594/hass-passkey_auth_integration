@@ -8,7 +8,11 @@
           "rp_id": "Relying Party ID (domän, t.ex. ha.example.com)",
           "rp_name": "Visningsnamn för den förtroende parten",
           "allowed_origins": "Tillåtna ursprung (kommaseparerade HTTPS-ursprung)",
-          "require_user_verification": "Kräv PIN eller biometri (slut av för beröringsnycklar)"
+          "require_user_verification": "Kräv PIN eller biometri (slut av för beröringsnycklar)",
+          "authenticator_mode": "Typer av passkeys som stöds"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Relying Party ID (domän)",
           "rp_name": "Visningsnamn för den förtroende parten",
           "allowed_origins": "Tillåtna ursprung (kommaseparerade HTTPS-ursprung)",
-          "require_user_verification": "Kräv PIN eller biometri"
+          "require_user_verification": "Kräv PIN eller biometri",
+          "authenticator_mode": "Typer av passkeys som stöds"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Autentiserings-ID",
           "description": "Autentiserings-ID som ska tas bort."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Alla passkeys",
+        "external_keys": "Endast externa säkerhetsnycklar (USB/NFC/Bluetooth)"
       }
     }
   }

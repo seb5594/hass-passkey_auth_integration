@@ -8,7 +8,11 @@
           "rp_id": "ИД поуздане стране (домен, нпр. ha.example.com)",
           "rp_name": "Приказано име поуздане стране",
           "allowed_origins": "Дозвољено порекло (ХТТПС порекло раздвојено зарезима)",
-          "require_user_verification": "Захтевајте PIN или биометрију (оставите искључено за безбедносне кључеве само на додир)"
+          "require_user_verification": "Захтевајте PIN или биометрију (оставите искључено за безбедносне кључеве само на додир)",
+          "authenticator_mode": "Подржане врсте приступних кључева"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ИД проверене стране (домен)",
           "rp_name": "Приказано име поуздане стране",
           "allowed_origins": "Дозвољено порекло (ХТТПС порекло раздвојено зарезима)",
-          "require_user_verification": "Захтева PIN или биометрију"
+          "require_user_verification": "Захтева PIN или биометрију",
+          "authenticator_mode": "Подржане врсте приступних кључева"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ИД акредитива",
           "description": "ИД акредитива за уклањање."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Сви приступни кључеви",
+        "external_keys": "Само спољни безбедносни кључеви (USB/NFC/Bluetooth)"
       }
     }
   }

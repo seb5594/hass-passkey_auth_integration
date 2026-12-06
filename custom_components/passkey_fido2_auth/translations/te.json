@@ -8,7 +8,11 @@
           "rp_id": "ఆధారపడే పార్టీ ID (డొమైన్, ఉదా. ha.example.com)",
           "rp_name": "ఆధారపడే పార్టీ ప్రదర్శన పేరు",
           "allowed_origins": "అనుమతించబడిన మూలాలు (కామాతో వేరు చేయబడిన HTTPS మూలాలు)",
-          "require_user_verification": "PIN లేదా బయోమెట్రిక్స్ అవసరం (స్పర్శ-మాత్రమే సెక్యూరిటీ కీల కోసం వదిలివేయండి)"
+          "require_user_verification": "PIN లేదా బయోమెట్రిక్స్ అవసరం (స్పర్శ-మాత్రమే సెక్యూరిటీ కీల కోసం వదిలివేయండి)",
+          "authenticator_mode": "మద్దతు ఉన్న పాస్‌కీ రకాలు"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ఆధారపడే పార్టీ ID (డొమైన్)",
           "rp_name": "ఆధారపడే పార్టీ ప్రదర్శన పేరు",
           "allowed_origins": "అనుమతించబడిన మూలాలు (కామాతో వేరు చేయబడిన HTTPS మూలాలు)",
-          "require_user_verification": "PIN లేదా బయోమెట్రిక్స్ అవసరం"
+          "require_user_verification": "PIN లేదా బయోమెట్రిక్స్ అవసరం",
+          "authenticator_mode": "మద్దతు ఉన్న పాస్‌కీ రకాలు"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "క్రెడెన్షియల్ ID",
           "description": "తీసివేయవలసిన ఆధారాల ID."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "అన్ని పాస్‌కీలు",
+        "external_keys": "బాహ్య భద్రతా కీలు మాత్రమే (USB/NFC/Bluetooth)"
       }
     }
   }

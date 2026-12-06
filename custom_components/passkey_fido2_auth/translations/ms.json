@@ -8,7 +8,11 @@
           "rp_id": "ID Pihak Bergantung (domain, cth. ha.example.com)",
           "rp_name": "Nama paparan Parti bergantung",
           "allowed_origins": "Asal yang dibenarkan (asal HTTPS yang dipisahkan koma)",
-          "require_user_verification": "Memerlukan PIN atau biometrik (tinggalkan untuk kunci keselamatan sentuh sahaja)"
+          "require_user_verification": "Memerlukan PIN atau biometrik (tinggalkan untuk kunci keselamatan sentuh sahaja)",
+          "authenticator_mode": "Jenis kunci laluan yang disokong"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID Pihak Bergantung (domain)",
           "rp_name": "Nama paparan Parti bergantung",
           "allowed_origins": "Asal yang dibenarkan (asal HTTPS yang dipisahkan koma)",
-          "require_user_verification": "Memerlukan PIN atau biometrik"
+          "require_user_verification": "Memerlukan PIN atau biometrik",
+          "authenticator_mode": "Jenis kunci laluan yang disokong"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID Tauliah",
           "description": "ID kelayakan untuk dialih keluar."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Semua kunci laluan",
+        "external_keys": "Kunci keselamatan luaran sahaja (USB/NFC/Bluetooth)"
       }
     }
   }

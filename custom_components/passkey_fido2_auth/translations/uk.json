@@ -8,7 +8,11 @@
           "rp_id": "Ідентифікатор перевіряючої сторони (домен, наприклад, ha.example.com)",
           "rp_name": "Відображуване ім'я перевіряючої сторони",
           "allowed_origins": "Дозволені джерела (походження HTTPS, розділені комами)",
-          "require_user_verification": "Потрібен PIN або біометрія (не вимкніть для сенсорних ключів безпеки)"
+          "require_user_verification": "Потрібен PIN або біометрія (не вимкніть для сенсорних ключів безпеки)",
+          "authenticator_mode": "Підтримувані типи ключів доступу"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Ідентифікатор перевіряючої сторони (домен)",
           "rp_name": "Відображуване ім'я перевіряючої сторони",
           "allowed_origins": "Дозволені джерела (походження HTTPS, розділені комами)",
-          "require_user_verification": "Потрібен PIN або біометрія"
+          "require_user_verification": "Потрібен PIN або біометрія",
+          "authenticator_mode": "Підтримувані типи ключів доступу"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Ідентифікатор облікових даних",
           "description": "Ідентифікатор облікових даних, який потрібно видалити."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Усі ключі доступу",
+        "external_keys": "Лише зовнішні ключі безпеки (USB/NFC/Bluetooth)"
       }
     }
   }

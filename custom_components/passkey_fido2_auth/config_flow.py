@@ -6,17 +6,25 @@ from typing import Any
 from urllib.parse import urlparse
 
 import voluptuous as vol
-
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.network import get_url
 
+try:
+    from homeassistant.helpers import selector
+except ImportError:  # Older Core versions retain the same enum dropdown via vol.In.
+    selector = None
+
 from .const import (
+    AUTHENTICATOR_MODE_ALL,
+    AUTHENTICATOR_MODE_EXTERNAL_KEYS,
     CONF_ALLOWED_ORIGINS,
+    CONF_AUTHENTICATOR_MODE,
     CONF_REQUIRE_USER_VERIFICATION,
     CONF_RP_ID,
     CONF_RP_NAME,
+    DEFAULT_AUTHENTICATOR_MODE,
     DEFAULT_RP_NAME,
     DOMAIN,
 )
@@ -25,10 +33,10 @@ from .const import (
 def _infer_defaults(hass: Any) -> tuple[str, str]:
     try:
         url = get_url(hass, allow_internal=False, allow_external=True)
-    except Exception:
+    except Exception:  # noqa: BLE001 - try the internal URL fallback if lookup fails
         try:
             url = get_url(hass, allow_internal=True, allow_external=True)
-        except Exception:
+        except Exception:  # noqa: BLE001 - retain a safe local default on any failure
             url = "https://homeassistant.local:8123"
     parsed = urlparse(url)
     rp_id = parsed.hostname or "homeassistant.local"
@@ -37,15 +45,40 @@ def _infer_defaults(hass: Any) -> tuple[str, str]:
 
 
 def _build_schema(defaults: dict[str, Any]) -> vol.Schema:
+    authenticator_mode = (
+        selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[AUTHENTICATOR_MODE_ALL, AUTHENTICATOR_MODE_EXTERNAL_KEYS],
+                mode=selector.SelectSelectorMode.DROPDOWN,
+                translation_key=CONF_AUTHENTICATOR_MODE,
+            )
+        )
+        if selector is not None
+        and hasattr(selector, "SelectSelector")
+        and hasattr(selector, "SelectSelectorConfig")
+        and hasattr(selector, "SelectSelectorMode")
+        and hasattr(selector.SelectSelectorMode, "DROPDOWN")
+        else vol.In((AUTHENTICATOR_MODE_ALL, AUTHENTICATOR_MODE_EXTERNAL_KEYS))
+    )
     return vol.Schema(
         {
             vol.Required(CONF_RP_ID, default=defaults.get(CONF_RP_ID, "")): str,
-            vol.Required(CONF_RP_NAME, default=defaults.get(CONF_RP_NAME, DEFAULT_RP_NAME)): str,
-            vol.Required(CONF_ALLOWED_ORIGINS, default=defaults.get(CONF_ALLOWED_ORIGINS, "")): str,
+            vol.Required(
+                CONF_RP_NAME, default=defaults.get(CONF_RP_NAME, DEFAULT_RP_NAME)
+            ): str,
+            vol.Required(
+                CONF_ALLOWED_ORIGINS, default=defaults.get(CONF_ALLOWED_ORIGINS, "")
+            ): str,
             vol.Optional(
                 CONF_REQUIRE_USER_VERIFICATION,
                 default=defaults.get(CONF_REQUIRE_USER_VERIFICATION, False),
             ): bool,
+            vol.Optional(
+                CONF_AUTHENTICATOR_MODE,
+                default=defaults.get(
+                    CONF_AUTHENTICATOR_MODE, DEFAULT_AUTHENTICATOR_MODE
+                ),
+            ): authenticator_mode,
         }
     )
 
@@ -56,9 +89,11 @@ def _validate_inputs(user_input: dict[str, Any]) -> dict[str, str]:
     if not rp_id or "://" in rp_id or "/" in rp_id or ":" in rp_id:
         errors[CONF_RP_ID] = "invalid_rp_id"
 
-    origins = [o.strip() for o in user_input[CONF_ALLOWED_ORIGINS].split(",") if o.strip()]
+    origins = [
+        o.strip() for o in user_input[CONF_ALLOWED_ORIGINS].split(",") if o.strip()
+    ]
     if not origins or not all(
-        o.startswith("https://") or o.startswith("http://localhost") for o in origins
+        o.startswith(("https://", "http://localhost")) for o in origins
     ):
         errors[CONF_ALLOWED_ORIGINS] = "invalid_origin"
     return errors
@@ -81,6 +116,7 @@ class PasskeyAuthConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             CONF_RP_NAME: DEFAULT_RP_NAME,
             CONF_ALLOWED_ORIGINS: default_origin,
             CONF_REQUIRE_USER_VERIFICATION: False,
+            CONF_AUTHENTICATOR_MODE: DEFAULT_AUTHENTICATOR_MODE,
         }
 
         errors: dict[str, str] = {}
@@ -95,6 +131,9 @@ class PasskeyAuthConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_ALLOWED_ORIGINS: user_input[CONF_ALLOWED_ORIGINS].strip(),
                         CONF_REQUIRE_USER_VERIFICATION: bool(
                             user_input.get(CONF_REQUIRE_USER_VERIFICATION, False)
+                        ),
+                        CONF_AUTHENTICATOR_MODE: user_input.get(
+                            CONF_AUTHENTICATOR_MODE, DEFAULT_AUTHENTICATOR_MODE
                         ),
                     },
                 )

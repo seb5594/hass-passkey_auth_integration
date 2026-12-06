@@ -8,7 +8,11 @@
           "rp_id": "ID Pihak Pengandal (domain, misalnya ha.example.com)",
           "rp_name": "Nama tampilan Partai Pengandal",
           "allowed_origins": "Asal yang diizinkan (asal HTTPS yang dipisahkan koma)",
-          "require_user_verification": "Memerlukan PIN atau biometrik (biarkan kunci keamanan hanya sentuh)"
+          "require_user_verification": "Memerlukan PIN atau biometrik (biarkan kunci keamanan hanya sentuh)",
+          "authenticator_mode": "Jenis kunci sandi yang didukung"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID Pihak Pengandal (domain)",
           "rp_name": "Nama tampilan Partai Pengandal",
           "allowed_origins": "Asal yang diizinkan (asal HTTPS yang dipisahkan koma)",
-          "require_user_verification": "Memerlukan PIN atau biometrik"
+          "require_user_verification": "Memerlukan PIN atau biometrik",
+          "authenticator_mode": "Jenis kunci sandi yang didukung"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID Kredensial",
           "description": "ID kredensial yang akan dihapus."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Semua kunci sandi",
+        "external_keys": "Hanya kunci keamanan eksternal (USB/NFC/Bluetooth)"
       }
     }
   }

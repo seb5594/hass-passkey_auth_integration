@@ -8,7 +8,11 @@
           "rp_id": "מזהה צד מסתמך (דומיין, למשל ha.example.com)",
           "rp_name": "שם תצוגה של צד מסתמך",
           "allowed_origins": "מקורות מותרים (מקורות HTTPS מופרדים בפסיק)",
-          "require_user_verification": "דרוש PIN או ביומטריה (הפסק למפתחות אבטחה למגע בלבד)"
+          "require_user_verification": "דרוש PIN או ביומטריה (הפסק למפתחות אבטחה למגע בלבד)",
+          "authenticator_mode": "סוגי מפתחות גישה נתמכים"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "מזהה צד מסתמך (דומיין)",
           "rp_name": "שם תצוגה של צד מסתמך",
           "allowed_origins": "מקורות מותרים (מקורות HTTPS מופרדים בפסיק)",
-          "require_user_verification": "דרוש PIN או ביומטריה"
+          "require_user_verification": "דרוש PIN או ביומטריה",
+          "authenticator_mode": "סוגי מפתחות גישה נתמכים"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "מזהה אישור",
           "description": "מזהה האישור להסרה."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "כל מפתחות הגישה",
+        "external_keys": "מפתחות אבטחה חיצוניים בלבד (USB/NFC/Bluetooth)"
       }
     }
   }

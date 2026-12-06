@@ -8,7 +8,11 @@
           "rp_id": "ID spoliehajúcej sa strany (doména, napr. ha.example.com)",
           "rp_name": "Zobrazované meno spoliehajúcej sa strany",
           "allowed_origins": "Povolené zdroje (prvky HTTPS oddelené čiarkami)",
-          "require_user_verification": "Vyžadovať PIN alebo biometrické údaje (ponechajte vypnuté pre bezpečnostné kľúče iba na dotyk)"
+          "require_user_verification": "Vyžadovať PIN alebo biometrické údaje (ponechajte vypnuté pre bezpečnostné kľúče iba na dotyk)",
+          "authenticator_mode": "Podporované typy prístupových kľúčov"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID spoliehajúcej sa strany (doména)",
           "rp_name": "Zobrazované meno spoliehajúcej sa strany",
           "allowed_origins": "Povolené zdroje (prvky HTTPS oddelené čiarkami)",
-          "require_user_verification": "Vyžadovať PIN alebo biometrické údaje"
+          "require_user_verification": "Vyžadovať PIN alebo biometrické údaje",
+          "authenticator_mode": "Podporované typy prístupových kľúčov"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID poverenia",
           "description": "ID poverenia na odstránenie."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Všetky prístupové kľúče",
+        "external_keys": "Iba externé bezpečnostné kľúče (USB/NFC/Bluetooth)"
       }
     }
   }

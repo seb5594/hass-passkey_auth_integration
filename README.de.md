@@ -4,9 +4,9 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2021.10.0%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![WebAuthn](https://img.shields.io/badge/Authentifizierung-WebAuthn%20%2F%20FIDO2-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
-[![Version 2026.12.06](https://img.shields.io/badge/Version-2026.12.06-1877A5.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06)
+[![Version 2026.12.06.1](https://img.shields.io/badge/Version-2026.12.06.1-1877A5.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06.1)
 
-> **Stabile Veröffentlichung: `2026.12.06`**
+> **Stabile Veröffentlichung: `2026.12.06.1`**
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -21,7 +21,7 @@ Der Einrichtungsablauf der Integration, Dienste, Passkey-Verwaltung und Passkey-
 - Nativer Home-Assistant-`AuthProvider` mit einem eigenen Passkey-Anmeldeablauf.
 - Unterstützt Plattform-Passkeys (zum Beispiel Face ID, Touch ID, Android und Windows Hello) sowie WebAuthn-fähige Sicherheitsschlüssel wie YubiKeys über USB oder NFC.
 - Unterstützt Passkeys in Bitwarden. Wähle bei Registrierung oder Anmeldung Bitwarden in der Browser- oder Systemabfrage aus. Prüfe Bitwardens ausgeschlossene Domains, falls dort kein Passkey angeboten wird.
-- Unterstützt auffindbare und nicht auffindbare Zugangsdaten. Die Benutzerverifikation ist standardmäßig optional, damit Schlüssel ohne FIDO2-PIN per Berührung funktionieren können.
+- Bietet in den Integrationsoptionen eine Auswahl zwischen allen auffindbaren Passkeys und ausschließlich externen Sicherheitsschlüsseln. Die Benutzerverifikation ist standardmäßig optional, damit Schlüssel ohne FIDO2-PIN per Berührung funktionieren können.
 - Erhält die normale Home-Assistant-Anmeldung mit Benutzername und Passwort.
 - Speichert registrierte Zugangsdaten in Home Assistants `.storage`-Verzeichnis. Sie können über Integrationsdienste aufgelistet und widerrufen werden.
 - Verwendet einmalige, kurzlebige Challenges und prüft WebAuthn-Antworten serverseitig.
@@ -43,6 +43,12 @@ Der Einrichtungsablauf der Integration, Dienste, Passkey-Verwaltung und Passkey-
 5. Trage als **Relying Party ID** den Hostnamen ein (zum Beispiel `ha.example.com`), als **Allowed origins** den genauen Browser-Origin (zum Beispiel `https://ha.example.com`) und wähle, ob eine PIN oder biometrische Verifikation erforderlich ist.
 
 Für eine manuelle Installation kopierst du `custom_components/passkey_fido2_auth` in das `custom_components`-Verzeichnis von Home Assistant, startest Home Assistant neu und fügst die Integration unter **Geräte & Dienste** hinzu.
+
+## Zulässige Passkey-Arten auswählen
+
+Öffne in der Integration **Optionen**, um zwischen **Alle Passkeys und Sicherheitsschlüssel** und **Nur externe Sicherheitsschlüssel** zu wählen. Standardmäßig sind alle Passkeys erlaubt. Bei der Registrierung werden auffindbare Anmeldedaten verlangt. Die Anmeldung verwendet eine Passkey-Abfrage, über die Browser und Betriebssysteme Bitwarden und andere Passkey-Anbieter anbieten können. Registriere dafür einen eigenen Passkey in Bitwarden für deine Home-Assistant-Domain. Ein YubiKey-Credential kann nicht von Bitwarden verwendet werden, sofern es nicht dort registriert wurde.
+
+Die Option für externe Schlüssel fordert plattformübergreifende Authenticatoren an und lehnt Antworten ab, die der Browser als Plattform-Authenticator meldet. Ältere, nicht auffindbare Sicherheitsschlüssel bleiben in diesem Modus nutzbar. Ein Smartphone mit QR-Übergabe kann ebenfalls als plattformübergreifend gelten. Der vom Browser gemeldete Typ ist keine kryptografische Hardwareattestierung. Welche Anbieter im WebAuthn-Dialog erscheinen, hängt weiterhin von Browser und Betriebssystem ab.
 
 ## Passkey in der Companion App registrieren
 

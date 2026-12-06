@@ -124,7 +124,7 @@
       }
       #ha-passkey-auth-card {
         display: flex;
-        width: min(100%, 420px);
+        width: min(100%, 520px);
         box-sizing: border-box;
         flex-direction: column;
         align-items: center;
@@ -151,8 +151,9 @@
       }
       #ha-passkey-auth-logo {
         display: block;
-        width: min(100%, 320px);
+        width: min(100%, 440px);
         height: auto;
+        max-height: min(38vh, 220px);
         object-fit: contain;
         animation: none;
       }

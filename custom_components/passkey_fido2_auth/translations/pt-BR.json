@@ -8,7 +8,11 @@
           "rp_id": "ID da parte confiável (domínio, por exemplo, ha.example.com)",
           "rp_name": "Nome de exibição da parte confiável",
           "allowed_origins": "Origens permitidas (origens HTTPS separadas por vírgula)",
-          "require_user_verification": "Exigir PIN ou biometria (desative para chaves que exigem apenas toque)"
+          "require_user_verification": "Exigir PIN ou biometria (desative para chaves que exigem apenas toque)",
+          "authenticator_mode": "Tipos de chave de acesso compatíveis"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID da parte confiável (domínio)",
           "rp_name": "Nome de exibição da parte confiável",
           "allowed_origins": "Origens permitidas (origens HTTPS separadas por vírgula)",
-          "require_user_verification": "Exigir PIN ou biometria"
+          "require_user_verification": "Exigir PIN ou biometria",
+          "authenticator_mode": "Tipos de chave de acesso compatíveis"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID da credencial",
           "description": "ID da credencial que será removida."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Todas as chaves de acesso",
+        "external_keys": "Somente chaves de segurança externas (USB/NFC/Bluetooth)"
       }
     }
   }

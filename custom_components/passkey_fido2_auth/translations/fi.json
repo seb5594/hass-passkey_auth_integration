@@ -8,7 +8,11 @@
           "rp_id": "Luotettavan osapuolen tunnus (verkkotunnus, esim. ha.example.com)",
           "rp_name": "Luotettavan osapuolen näyttönimi",
           "allowed_origins": "Sallitut alkuperät (pilkuilla erotetut HTTPS-alkuperät)",
-          "require_user_verification": "Vaadi PIN tai biometriset tiedot (jätä pois vain kosketussuojausavaimista varten)"
+          "require_user_verification": "Vaadi PIN tai biometriset tiedot (jätä pois vain kosketussuojausavaimista varten)",
+          "authenticator_mode": "Tuetut pääsyavaintyypit"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Luotettavan osapuolen tunnus (verkkotunnus)",
           "rp_name": "Luotettavan osapuolen näyttönimi",
           "allowed_origins": "Sallitut alkuperät (pilkuilla erotetut HTTPS-alkuperät)",
-          "require_user_verification": "Vaadi PIN tai biometriset tiedot"
+          "require_user_verification": "Vaadi PIN tai biometriset tiedot",
+          "authenticator_mode": "Tuetut pääsyavaintyypit"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Tunnus",
           "description": "Poistettava kirjautumistunnus."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Kaikki pääsyavaimet",
+        "external_keys": "Vain ulkoiset suojausavaimet (USB/NFC/Bluetooth)"
       }
     }
   }

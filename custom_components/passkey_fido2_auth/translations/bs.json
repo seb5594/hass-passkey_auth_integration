@@ -8,7 +8,11 @@
           "rp_id": "ID pouzdane strane (domena, npr. ha.example.com)",
           "rp_name": "Prikazno ime pouzdane strane",
           "allowed_origins": "Dozvoljeno porijeklo (HTTPS porijeklo odvojeno zarezima)",
-          "require_user_verification": "Zahtijevajte PIN ili biometriju (ostavite isključeno za sigurnosne ključeve samo na dodir)"
+          "require_user_verification": "Zahtijevajte PIN ili biometriju (ostavite isključeno za sigurnosne ključeve samo na dodir)",
+          "authenticator_mode": "Podržane vrste pristupnih ključeva"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID pouzdane strane (domena)",
           "rp_name": "Prikazno ime pouzdane strane",
           "allowed_origins": "Dozvoljeno porijeklo (HTTPS porijeklo odvojeno zarezima)",
-          "require_user_verification": "Zahtijeva PIN ili biometriju"
+          "require_user_verification": "Zahtijeva PIN ili biometriju",
+          "authenticator_mode": "Podržane vrste pristupnih ključeva"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID vjerodajnice",
           "description": "ID vjerodajnice za uklanjanje."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Sve pristupne ključeve",
+        "external_keys": "Samo vanjski sigurnosni ključevi (USB/NFC/Bluetooth)"
       }
     }
   }

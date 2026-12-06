@@ -8,7 +8,11 @@
           "rp_id": "ID de la parte dependiente (dominio, p. ej., ha.example.com)",
           "rp_name": "Nombre visible de la parte dependiente",
           "allowed_origins": "Orígenes permitidos (orígenes HTTPS separados por comas)",
-          "require_user_verification": "Exigir PIN o datos biométricos (desactívalo para llaves que solo requieren tocar)"
+          "require_user_verification": "Exigir PIN o datos biométricos (desactívalo para llaves que solo requieren tocar)",
+          "authenticator_mode": "Tipos de passkey admitidos"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID de la parte dependiente (dominio)",
           "rp_name": "Nombre visible de la parte dependiente",
           "allowed_origins": "Orígenes permitidos (orígenes HTTPS separados por comas)",
-          "require_user_verification": "Exigir PIN o datos biométricos"
+          "require_user_verification": "Exigir PIN o datos biométricos",
+          "authenticator_mode": "Tipos de passkey admitidos"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID de credencial",
           "description": "ID de la credencial que se eliminará."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Todas las passkeys",
+        "external_keys": "Solo llaves de seguridad externas (USB/NFC/Bluetooth)"
       }
     }
   }

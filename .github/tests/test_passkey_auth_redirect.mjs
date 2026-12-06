@@ -227,7 +227,11 @@ test("starts WebAuthn from the provider-selection click and preserves OAuth/PKCE
     );
     assert.match(
       document.getElementById("ha-passkey-auth-loading-style").textContent,
-      /#ha-passkey-auth-logo\s*\{[^}]*width:\s*min\(100%,\s*320px\)[^}]*height:\s*auto/s,
+      /#ha-passkey-auth-card\s*\{[^}]*width:\s*min\(100%,\s*520px\)/s,
+    );
+    assert.match(
+      document.getElementById("ha-passkey-auth-loading-style").textContent,
+      /#ha-passkey-auth-logo\s*\{[^}]*width:\s*min\(100%,\s*440px\)[^}]*height:\s*auto[^}]*max-height:\s*min\(38vh,\s*220px\)/s,
     );
     assert.match(
       document.getElementById("ha-passkey-auth-loading-style").textContent,

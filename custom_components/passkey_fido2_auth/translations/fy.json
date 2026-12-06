@@ -8,7 +8,11 @@
           "rp_id": "Relying Party ID (domein, bgl. ha.example.com)",
           "rp_name": "Relying Party werjeftenamme",
           "allowed_origins": "Tastiene oarsprong (komma-skieden HTTPS oarsprong)",
-          "require_user_verification": "Fereaskje PIN as biometrics (ferlitte foar befeiligingstoetsen allinich foar touch)"
+          "require_user_verification": "Fereaskje PIN as biometrics (ferlitte foar befeiligingstoetsen allinich foar touch)",
+          "authenticator_mode": "Stipe passkey-soarten"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Relying Party ID (domein)",
           "rp_name": "Relying Party werjeftenamme",
           "allowed_origins": "Tastiene oarsprong (komma-skieden HTTPS oarsprong)",
-          "require_user_verification": "Fereaskje PIN of biometrics"
+          "require_user_verification": "Fereaskje PIN of biometrics",
+          "authenticator_mode": "Stipe passkey-soarten"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Referinsje-ID",
           "description": "De credential ID om te ferwiderjen."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Alle passkeys",
+        "external_keys": "Allinnich eksterne befeiligingskaaien (USB/NFC/Bluetooth)"
       }
     }
   }

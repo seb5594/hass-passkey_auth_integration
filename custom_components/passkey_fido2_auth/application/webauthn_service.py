@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from collections import OrderedDict
-from importlib.metadata import version as package_version
 import json
 import secrets
-from threading import Lock
 import time
+from collections import OrderedDict
+from importlib.metadata import version as package_version
+from threading import Lock
 from typing import Any
 
 from webauthn import (
@@ -19,12 +19,14 @@ from webauthn import (
 )
 from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 from webauthn.helpers.structs import (
+    AuthenticatorAttachment,
     AuthenticatorSelectionCriteria,
     PublicKeyCredentialDescriptor,
     ResidentKeyRequirement,
     UserVerificationRequirement,
 )
 
+from ..const import AUTHENTICATOR_MODE_ALL, AUTHENTICATOR_MODE_EXTERNAL_KEYS
 from ..domain import AuthChallenge, PasskeyDomainError, StoredPasskeyCredential
 
 _WEBAUTHN_MAJOR_VERSION = int(package_version("webauthn").split(".", maxsplit=1)[0])
@@ -93,11 +95,13 @@ class WebAuthnService:
         allowed_origins: list[str],
         require_user_verification: bool = False,
         challenge_ttl_seconds: int = 120,
+        authenticator_mode: str = AUTHENTICATOR_MODE_ALL,
     ) -> None:
         self.rp_id = rp_id
         self.rp_name = rp_name
         self.allowed_origins = allowed_origins
         self.require_user_verification = require_user_verification
+        self.authenticator_mode = authenticator_mode
         self.challenges = ChallengeStore(ttl_seconds=challenge_ttl_seconds)
 
     def _uv_requirement(self) -> UserVerificationRequirement:
@@ -107,6 +111,10 @@ class WebAuthnService:
             else UserVerificationRequirement.PREFERRED
         )
 
+    @property
+    def _external_keys_only(self) -> bool:
+        return self.authenticator_mode == AUTHENTICATOR_MODE_EXTERNAL_KEYS
+
     def begin_registration(
         self,
         user_id: str,
@@ -114,11 +122,12 @@ class WebAuthnService:
         display_name: str,
         existing_credentials: list[StoredPasskeyCredential],
     ) -> tuple[str, dict[str, Any]]:
-        """Generate registration options without restricting provider discovery.
+        """Generate registration options for the configured authenticator mode.
 
-        The exclusion descriptors prevent duplicate credentials. Their transport
-        values are omitted because they are only browser hints and can steer the
-        provider chooser toward a USB/NFC security key.
+        The default mode requires discoverable credentials so browser and OS
+        passkey providers can participate. The external-key mode asks for
+        cross-platform authenticators. Exclusion transports are omitted because
+        they can steer the provider chooser toward USB/NFC-only hardware.
         """
         challenge = self.challenges.issue(purpose="registration", user_id=user_id)
         exclude = [
@@ -138,7 +147,19 @@ class WebAuthnService:
             challenge=challenge.challenge_bytes,
             exclude_credentials=exclude,
             authenticator_selection=AuthenticatorSelectionCriteria(
-                resident_key=ResidentKeyRequirement.PREFERRED,
+                authenticator_attachment=(
+                    AuthenticatorAttachment.CROSS_PLATFORM
+                    if self._external_keys_only
+                    else None
+                ),
+                # Discoverable credentials let browser passkey managers such as
+                # Bitwarden participate in the chooser. Security keys remain
+                # supported when they can store discoverable credentials.
+                resident_key=(
+                    ResidentKeyRequirement.PREFERRED
+                    if self._external_keys_only
+                    else ResidentKeyRequirement.REQUIRED
+                ),
                 user_verification=self._uv_requirement(),
             ),
         )
@@ -153,9 +174,18 @@ class WebAuthnService:
         credential_json: dict[str, Any],
     ) -> StoredPasskeyCredential:
         """Verify attestation response from YubiKey / Passkey and build credential record."""
-        challenge = self.challenges.consume(challenge_id, expected_purpose="registration")
+        challenge = self.challenges.consume(
+            challenge_id, expected_purpose="registration"
+        )
         if challenge.user_id != user_id:
             raise PasskeyDomainError("Challenge user mismatch during registration.")
+        if (
+            self._external_keys_only
+            and credential_json.get("authenticatorAttachment") != "cross-platform"
+        ):
+            raise PasskeyDomainError(
+                "This configuration accepts only external security keys."
+            )
 
         try:
             verification = verify_registration_response(
@@ -166,7 +196,9 @@ class WebAuthnService:
                 require_user_verification=self.require_user_verification,
             )
         except Exception as err:
-            raise PasskeyDomainError(f"Passkey registration verification failed: {err}") from err
+            raise PasskeyDomainError(
+                f"Passkey registration verification failed: {err}"
+            ) from err
 
         raw_transports = (
             credential_json.get("response", {}).get("transports")
@@ -190,24 +222,41 @@ class WebAuthnService:
     ) -> tuple[str, dict[str, Any]]:
         """Generate WebAuthn navigator.credentials.get() options.
 
-        Include registered credential IDs, but omit transport hints. Stored transport
-        data is advisory and can become stale; hints such as USB/NFC can make browser
-        and password-manager passkey providers unavailable in the authenticator UI.
+        The default mode omits the allow-list to trigger discoverable provider
+        selection. External-key mode includes IDs for registered security keys so
+        older non-discoverable keys can still answer. Transport hints are omitted
+        because stored values can become stale and restrict password managers.
         """
         challenge = self.challenges.issue(purpose="authentication")
-        allow_list = [
-            PublicKeyCredentialDescriptor(
-                id=base64url_to_bytes(cred.credential_id),
-            )
-            for cred in allowed_credentials
-        ]
+        # A username-less request with an empty/omitted allowCredentials list
+        # enables discoverable passkeys from browser and OS password managers.
+        # Credential IDs are still looked up and verified against our store
+        # after the browser returns an assertion.
+        allow_list = (
+            [
+                PublicKeyCredentialDescriptor(
+                    id=base64url_to_bytes(cred.credential_id),
+                )
+                for cred in allowed_credentials
+            ]
+            if self._external_keys_only
+            else None
+        )
         options = generate_authentication_options(
             rp_id=self.rp_id,
             challenge=challenge.challenge_bytes,
             allow_credentials=allow_list,
             user_verification=self._uv_requirement(),
         )
-        return challenge.challenge_id, json.loads(options_to_json(options))
+        public_key_options = json.loads(options_to_json(options))
+        if self._external_keys_only:
+            # WebAuthn Level 3 hints are advisory; older browsers ignore them.
+            public_key_options["hints"] = ["security-key"]
+        else:
+            # py_webauthn versions may serialize None as an explicit empty list.
+            # Omit it here to make discoverable-provider discovery unambiguous.
+            public_key_options.pop("allowCredentials", None)
+        return challenge.challenge_id, public_key_options
 
     def complete_authentication(
         self,
@@ -216,7 +265,16 @@ class WebAuthnService:
         stored_credential: StoredPasskeyCredential,
     ) -> int:
         """Verify cryptographic assertion and return updated sign_count."""
-        challenge = self.challenges.consume(challenge_id, expected_purpose="authentication")
+        challenge = self.challenges.consume(
+            challenge_id, expected_purpose="authentication"
+        )
+        if (
+            self._external_keys_only
+            and credential_json.get("authenticatorAttachment") != "cross-platform"
+        ):
+            raise PasskeyDomainError(
+                "This configuration accepts only external security keys."
+            )
         try:
             verification = verify_authentication_response(
                 credential=credential_json,

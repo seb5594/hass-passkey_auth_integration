@@ -8,7 +8,11 @@
           "rp_id": "ID-ul părții de încredere (domeniu, de exemplu, ha.example.com)",
           "rp_name": "Numele afișat al părții de încredere",
           "allowed_origins": "Origini permise (origini HTTPS separate prin virgulă)",
-          "require_user_verification": "Necesită PIN sau date biometrice (opriți pentru cheile de securitate doar cu atingere)"
+          "require_user_verification": "Necesită PIN sau date biometrice (opriți pentru cheile de securitate doar cu atingere)",
+          "authenticator_mode": "Tipuri de chei de acces acceptate"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID-ul părții de încredere (domeniu)",
           "rp_name": "Numele afișat al părții de încredere",
           "allowed_origins": "Origini permise (origini HTTPS separate prin virgulă)",
-          "require_user_verification": "Necesită PIN sau biometrie"
+          "require_user_verification": "Necesită PIN sau biometrie",
+          "authenticator_mode": "Tipuri de chei de acces acceptate"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID de acreditare",
           "description": "ID-ul acreditării de eliminat."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Toate cheile de acces",
+        "external_keys": "Numai chei de securitate externe (USB/NFC/Bluetooth)"
       }
     }
   }

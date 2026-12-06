@@ -8,7 +8,11 @@
           "rp_id": "Függő fél azonosítója (domain, pl. ha.example.com)",
           "rp_name": "Függő fél megjelenített neve",
           "allowed_origins": "Engedélyezett eredet (vesszővel elválasztott HTTPS-eredet)",
-          "require_user_verification": "PIN vagy biometrikus adatok szükségesek (csak érintéssel használható biztonsági kulcsok esetén hagyd ki)"
+          "require_user_verification": "PIN vagy biometrikus adatok szükségesek (csak érintéssel használható biztonsági kulcsok esetén hagyd ki)",
+          "authenticator_mode": "Támogatott jelkulcstípusok"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Függő fél azonosítója (domain)",
           "rp_name": "Függő fél megjelenített neve",
           "allowed_origins": "Engedélyezett eredet (vesszővel elválasztott HTTPS-eredet)",
-          "require_user_verification": "PIN vagy biometrikus adatok szükségesek"
+          "require_user_verification": "PIN vagy biometrikus adatok szükségesek",
+          "authenticator_mode": "Támogatott jelkulcstípusok"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Hitelesítési adat azonosítója",
           "description": "Az eltávolítandó hitelesítő adatok azonosítója."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Minden jelkulcs",
+        "external_keys": "Csak külső biztonsági kulcsok (USB/NFC/Bluetooth)"
       }
     }
   }

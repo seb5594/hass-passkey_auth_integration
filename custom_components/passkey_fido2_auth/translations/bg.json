@@ -8,7 +8,11 @@
           "rp_id": "ID на разчитащата се страна (домейн, напр. ha.example.com)",
           "rp_name": "Екранно име на разчитащата се страна",
           "allowed_origins": "Позволени източници (разделени със запетая HTTPS източници)",
-          "require_user_verification": "Изискване на PIN или биометрия (оставете изключено за ключове за сигурност само с докосване)"
+          "require_user_verification": "Изискване на PIN или биометрия (оставете изключено за ключове за сигурност само с докосване)",
+          "authenticator_mode": "Поддържани видове ключове за достъп"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID на разчитащата се страна (домейн)",
           "rp_name": "Екранно име на разчитащата се страна",
           "allowed_origins": "Позволени източници (разделени със запетая HTTPS източници)",
-          "require_user_verification": "Изисквайте PIN или биометрични данни"
+          "require_user_verification": "Изисквайте PIN или биометрични данни",
+          "authenticator_mode": "Поддържани видове ключове за достъп"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID на идентификационните данни",
           "description": "Идентификационният номер за премахване."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Всички ключове за достъп",
+        "external_keys": "Само външни ключове за сигурност (USB/NFC/Bluetooth)"
       }
     }
   }

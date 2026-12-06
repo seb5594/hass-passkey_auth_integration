@@ -8,7 +8,11 @@
           "rp_id": "भरोसेमंद पार्टी आईडी (डोमेन, जैसे ha.example.com)",
           "rp_name": "भरोसेमंद पार्टी का प्रदर्शन नाम",
           "allowed_origins": "अनुमत मूल (अल्पविराम से अलग किए गए HTTPS मूल)",
-          "require_user_verification": "PIN या बायोमेट्रिक्स की आवश्यकता है (केवल स्पर्श वाली सुरक्षा कुंजियों को छोड़ दें)"
+          "require_user_verification": "PIN या बायोमेट्रिक्स की आवश्यकता है (केवल स्पर्श वाली सुरक्षा कुंजियों को छोड़ दें)",
+          "authenticator_mode": "समर्थित पासकी प्रकार"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "भरोसेमंद पार्टी आईडी (डोमेन)",
           "rp_name": "भरोसेमंद पार्टी का प्रदर्शन नाम",
           "allowed_origins": "अनुमत मूल (अल्पविराम से अलग किए गए HTTPS मूल)",
-          "require_user_verification": "PIN या बायोमेट्रिक्स की आवश्यकता है"
+          "require_user_verification": "PIN या बायोमेट्रिक्स की आवश्यकता है",
+          "authenticator_mode": "समर्थित पासकी प्रकार"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "क्रेडेंशियल आईडी",
           "description": "हटाने योग्य क्रेडेंशियल आईडी."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "सभी पासकी",
+        "external_keys": "केवल बाहरी सुरक्षा कुंजियाँ (USB/NFC/Bluetooth)"
       }
     }
   }

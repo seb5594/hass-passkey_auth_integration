@@ -8,7 +8,11 @@
           "rp_id": "Relying Party ID (domene, f.eks. ha.example.com)",
           "rp_name": "Visningsnavn for tillitspart",
           "allowed_origins": "Tillatte opprinnelser (kommaseparert HTTPS-opprinnelse)",
-          "require_user_verification": "Krev PIN eller biometri (ikke for berøringsnøkler)"
+          "require_user_verification": "Krev PIN eller biometri (ikke for berøringsnøkler)",
+          "authenticator_mode": "Støtta passordnøkkeltypar"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Relying Party ID (domene)",
           "rp_name": "Visningsnavn for tillitspart",
           "allowed_origins": "Tillatte opprinnelser (kommaseparert HTTPS-opprinnelse)",
-          "require_user_verification": "Krever PIN eller biometri"
+          "require_user_verification": "Krever PIN eller biometri",
+          "authenticator_mode": "Støtta passordnøkkeltypar"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Legitimasjons-ID",
           "description": "Legitimasjons-IDen som skal fjernes."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Alle passordnøkler",
+        "external_keys": "Berre eksterne tryggingsnøklar (USB/NFC/Bluetooth)"
       }
     }
   }

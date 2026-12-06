@@ -8,7 +8,11 @@
           "rp_id": "신뢰 당사자 ID(도메인, 예: ha.example.com)",
           "rp_name": "신뢰 당사자 표시 이름",
           "allowed_origins": "허용되는 출처(쉼표로 구분된 HTTPS 출처)",
-          "require_user_verification": "PIN 또는 생체 인식 필요(터치 전용 보안 키의 경우 제외)"
+          "require_user_verification": "PIN 또는 생체 인식 필요(터치 전용 보안 키의 경우 제외)",
+          "authenticator_mode": "지원되는 패스키 유형"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "신뢰 당사자 ID(도메인)",
           "rp_name": "신뢰 당사자 표시 이름",
           "allowed_origins": "허용되는 출처(쉼표로 구분된 HTTPS 출처)",
-          "require_user_verification": "PIN 또는 생체 인식 필요"
+          "require_user_verification": "PIN 또는 생체 인식 필요",
+          "authenticator_mode": "지원되는 패스키 유형"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "자격 증명 ID",
           "description": "제거할 자격 증명 ID입니다."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "모든 패스키",
+        "external_keys": "외부 보안 키만 (USB/NFC/Bluetooth)"
       }
     }
   }

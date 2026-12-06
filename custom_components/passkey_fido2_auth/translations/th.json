@@ -8,7 +8,11 @@
           "rp_id": "รหัสฝ่ายที่เกี่ยวข้อง (โดเมน เช่น ha.example.com)",
           "rp_name": "ชื่อที่แสดงของฝ่ายที่เกี่ยวข้อง",
           "allowed_origins": "ต้นทางที่อนุญาต (ต้นทาง HTTPS ที่คั่นด้วยเครื่องหมายจุลภาค)",
-          "require_user_verification": "ต้องใช้ PIN หรือไบโอเมตริกซ์ (ยกเว้นสำหรับคีย์ความปลอดภัยแบบสัมผัสเท่านั้น)"
+          "require_user_verification": "ต้องใช้ PIN หรือไบโอเมตริกซ์ (ยกเว้นสำหรับคีย์ความปลอดภัยแบบสัมผัสเท่านั้น)",
+          "authenticator_mode": "ประเภทพาสคีย์ที่รองรับ"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID ฝ่ายที่เกี่ยวข้อง (โดเมน)",
           "rp_name": "ชื่อที่แสดงของฝ่ายที่เกี่ยวข้อง",
           "allowed_origins": "ต้นทางที่อนุญาต (ต้นทาง HTTPS ที่คั่นด้วยเครื่องหมายจุลภาค)",
-          "require_user_verification": "ต้องใช้ PIN หรือไบโอเมตริกซ์"
+          "require_user_verification": "ต้องใช้ PIN หรือไบโอเมตริกซ์",
+          "authenticator_mode": "ประเภทพาสคีย์ที่รองรับ"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "รหัสประจำตัว",
           "description": "ID หนังสือรับรองที่จะลบ"
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "พาสคีย์ทั้งหมด",
+        "external_keys": "เฉพาะคีย์ความปลอดภัยภายนอก (USB/NFC/Bluetooth)"
       }
     }
   }

@@ -8,7 +8,11 @@
           "rp_id": "Identyfikator strony ufającej (domena, np. ha.example.com)",
           "rp_name": "Wyświetlana nazwa strony ufającej",
           "allowed_origins": "Dozwolone źródła (adresy HTTPS oddzielone przecinkami)",
-          "require_user_verification": "Wymagaj PIN-u lub biometrii (wyłącz dla kluczy wymagających tylko dotknięcia)"
+          "require_user_verification": "Wymagaj PIN-u lub biometrii (wyłącz dla kluczy wymagających tylko dotknięcia)",
+          "authenticator_mode": "Obsługiwane typy kluczy dostępu"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Identyfikator strony ufającej (domena)",
           "rp_name": "Wyświetlana nazwa strony ufającej",
           "allowed_origins": "Dozwolone źródła (adresy HTTPS oddzielone przecinkami)",
-          "require_user_verification": "Wymagaj PIN-u lub biometrii"
+          "require_user_verification": "Wymagaj PIN-u lub biometrii",
+          "authenticator_mode": "Obsługiwane typy kluczy dostępu"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Identyfikator poświadczenia",
           "description": "Identyfikator poświadczenia do usunięcia."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Wszystkie klucze dostępu",
+        "external_keys": "Tylko zewnętrzne klucze bezpieczeństwa (USB/NFC/Bluetooth)"
       }
     }
   }

@@ -8,7 +8,11 @@
           "rp_id": "Идентификатор проверяющей стороны (домен, например ha.example.com)",
           "rp_name": "Отображаемое имя проверяющей стороны",
           "allowed_origins": "Разрешенные источники (источники HTTPS, разделенные запятыми)",
-          "require_user_verification": "Требуйте PIN или биометрические данные (не используйте для сенсорных ключей безопасности)."
+          "require_user_verification": "Требуйте PIN или биометрические данные (не используйте для сенсорных ключей безопасности).",
+          "authenticator_mode": "Поддерживаемые типы ключей доступа"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Идентификатор проверяющей стороны (домен)",
           "rp_name": "Отображаемое имя проверяющей стороны",
           "allowed_origins": "Разрешенные источники (источники HTTPS, разделенные запятыми)",
-          "require_user_verification": "Требуется PIN или биометрия."
+          "require_user_verification": "Требуется PIN или биометрия.",
+          "authenticator_mode": "Поддерживаемые типы ключей доступа"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Идентификатор учетных данных",
           "description": "Идентификатор учетных данных, который необходимо удалить."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Все ключи доступа",
+        "external_keys": "Только внешние ключи безопасности (USB/NFC/Bluetooth)"
       }
     }
   }

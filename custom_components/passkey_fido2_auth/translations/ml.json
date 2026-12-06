@@ -8,7 +8,11 @@
           "rp_id": "ആശ്രയിക്കുന്ന പാർട്ടി ഐഡി (ഡൊമെയ്ൻ, ഉദാ. ha.example.com)",
           "rp_name": "ആശ്രയിക്കുന്ന പാർട്ടി പ്രദർശന നാമം",
           "allowed_origins": "അനുവദനീയമായ ഉറവിടങ്ങൾ (കോമയാൽ വേർതിരിച്ച HTTPS ഉത്ഭവങ്ങൾ)",
-          "require_user_verification": "PIN അല്ലെങ്കിൽ ബയോമെട്രിക്സ് ആവശ്യമാണ് (ടച്ച്-ഒൺലി സെക്യൂരിറ്റി കീകൾക്കായി വിടുക)"
+          "require_user_verification": "PIN അല്ലെങ്കിൽ ബയോമെട്രിക്സ് ആവശ്യമാണ് (ടച്ച്-ഒൺലി സെക്യൂരിറ്റി കീകൾക്കായി വിടുക)",
+          "authenticator_mode": "പിന്തുണയ്ക്കുന്ന പാസ്കി തരങ്ങൾ"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ആശ്രയിക്കുന്ന പാർട്ടി ഐഡി (ഡൊമെയ്ൻ)",
           "rp_name": "ആശ്രയിക്കുന്ന പാർട്ടി പ്രദർശന നാമം",
           "allowed_origins": "അനുവദനീയമായ ഉറവിടങ്ങൾ (കോമയാൽ വേർതിരിച്ച HTTPS ഉത്ഭവങ്ങൾ)",
-          "require_user_verification": "PIN അല്ലെങ്കിൽ ബയോമെട്രിക്‌സ് ആവശ്യമാണ്"
+          "require_user_verification": "PIN അല്ലെങ്കിൽ ബയോമെട്രിക്‌സ് ആവശ്യമാണ്",
+          "authenticator_mode": "പിന്തുണയ്ക്കുന്ന പാസ്കി തരങ്ങൾ"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ക്രെഡൻഷ്യൽ ഐഡി",
           "description": "നീക്കം ചെയ്യാനുള്ള ക്രെഡൻഷ്യൽ ഐഡി."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "എല്ലാ പാസ്കികളും",
+        "external_keys": "ബാഹ്യ സുരക്ഷാ കീകൾ മാത്രം (USB/NFC/Bluetooth)"
       }
     }
   }

@@ -355,6 +355,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from .const import (
         ATTRIBUTION_TEXT,
         CONF_ALLOWED_ORIGINS,
+        CONF_AUTHENTICATOR_MODE,
         CONF_REQUIRE_USER_VERIFICATION,
         CONF_RP_ID,
         CONF_RP_NAME,
@@ -364,6 +365,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         DATA_STATIC_REGISTERED,
         DATA_VIEWS_REGISTERED,
         DATA_WEBAUTHN,
+        DEFAULT_AUTHENTICATOR_MODE,
         DEFAULT_RP_NAME,
         DOMAIN,
         PANEL_NAME,
@@ -390,6 +392,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         o.strip() for o in str(cfg[CONF_ALLOWED_ORIGINS]).split(",") if o.strip()
     ]
     require_uv = bool(cfg.get(CONF_REQUIRE_USER_VERIFICATION, False))
+    authenticator_mode = str(
+        cfg.get(CONF_AUTHENTICATOR_MODE, DEFAULT_AUTHENTICATOR_MODE)
+    )
 
     repository: CredentialRepository = domain_data.get(
         DATA_REPOSITORY
@@ -400,6 +405,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         rp_name=rp_name,
         allowed_origins=allowed_origins,
         require_user_verification=require_uv,
+        authenticator_mode=authenticator_mode,
     )
 
     provider = _register_dynamic_auth_provider(hass, repository, webauthn_service)

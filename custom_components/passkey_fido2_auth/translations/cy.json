@@ -8,7 +8,11 @@
           "rp_id": "ID Parti Dibynnol (parth, e.e. ha.example.com)",
           "rp_name": "Enw arddangos Parti Dibynnol",
           "allowed_origins": "Tarddiad a ganiateir (tarddiad HTTPS wedi'i wahanu gan goma)",
-          "require_user_verification": "Angen PIN neu fiometreg (gadewch i ffwrdd ar gyfer allweddi diogelwch cyffwrdd yn unig)"
+          "require_user_verification": "Angen PIN neu fiometreg (gadewch i ffwrdd ar gyfer allweddi diogelwch cyffwrdd yn unig)",
+          "authenticator_mode": "Mathau pasio a gefnogir"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID Parti Dibynnol (parth)",
           "rp_name": "Enw arddangos Parti Dibynnol",
           "allowed_origins": "Tarddiad a ganiateir (tarddiad HTTPS wedi'i wahanu gan goma)",
-          "require_user_verification": "Angen PIN neu fiometreg"
+          "require_user_verification": "Angen PIN neu fiometreg",
+          "authenticator_mode": "Mathau pasio a gefnogir"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID credential",
           "description": "Yr ID credential i'w ddileu."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Pob passkey",
+        "external_keys": "Allweddi diogelwch allanol yn unig (USB/NFC/Bluetooth)"
       }
     }
   }

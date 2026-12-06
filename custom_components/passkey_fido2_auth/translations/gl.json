@@ -8,7 +8,11 @@
           "rp_id": "ID da parte de confianza (dominio, por exemplo, ha.example.com)",
           "rp_name": "Nome para mostrar da parte de confianza",
           "allowed_origins": "Orixes permitidas (orixes HTTPS separadas por comas)",
-          "require_user_verification": "Require PIN ou datos biométricos (desactivar as chaves de seguranza só táctiles)"
+          "require_user_verification": "Require PIN ou datos biométricos (desactivar as chaves de seguranza só táctiles)",
+          "authenticator_mode": "Tipos de clave de acceso admitidas"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID da parte de confianza (dominio)",
           "rp_name": "Nome para mostrar da parte de confianza",
           "allowed_origins": "Orixes permitidas (orixes HTTPS separadas por comas)",
-          "require_user_verification": "Require PIN ou datos biométricos"
+          "require_user_verification": "Require PIN ou datos biométricos",
+          "authenticator_mode": "Tipos de clave de acceso admitidas"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID de credencial",
           "description": "O ID de credencial que se vai eliminar."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Todas as claves de acceso",
+        "external_keys": "Só chaves de seguranza externas (USB/NFC/Bluetooth)"
       }
     }
   }

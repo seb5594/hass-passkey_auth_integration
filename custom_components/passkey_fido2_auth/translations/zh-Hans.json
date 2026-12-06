@@ -8,7 +8,11 @@
           "rp_id": "依赖方 ID（域名，例如 ha.example.com）",
           "rp_name": "依赖方显示名称",
           "allowed_origins": "允许的来源（以逗号分隔的 HTTPS 来源）",
-          "require_user_verification": "需要 PIN 或生物识别（仅适用于触摸安全密钥）"
+          "require_user_verification": "需要 PIN 或生物识别（仅适用于触摸安全密钥）",
+          "authenticator_mode": "支持的通行密钥类型"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "依赖方 ID（域）",
           "rp_name": "依赖方显示名称",
           "allowed_origins": "允许的来源（以逗号分隔的 HTTPS 来源）",
-          "require_user_verification": "需要 PIN 或生物识别验证"
+          "require_user_verification": "需要 PIN 或生物识别验证",
+          "authenticator_mode": "支持的通行密钥类型"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "凭证 ID",
           "description": "要删除的凭证 ID。"
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "所有通行密钥",
+        "external_keys": "仅外部安全密钥（USB/NFC/Bluetooth）"
       }
     }
   }

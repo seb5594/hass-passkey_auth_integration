@@ -8,7 +8,11 @@
           "rp_id": "ID bên phụ thuộc (tên miền, ví dụ: ha.example.com)",
           "rp_name": "Tên hiển thị của Đảng Dựa",
           "allowed_origins": "Nguồn gốc được phép (nguồn gốc HTTPS được phân tách bằng dấu phẩy)",
-          "require_user_verification": "Yêu cầu PIN hoặc sinh trắc học (bỏ qua các phím bảo mật chỉ cảm ứng)"
+          "require_user_verification": "Yêu cầu PIN hoặc sinh trắc học (bỏ qua các phím bảo mật chỉ cảm ứng)",
+          "authenticator_mode": "Loại passkey được hỗ trợ"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID bên phụ thuộc (tên miền)",
           "rp_name": "Tên hiển thị của Đảng Dựa",
           "allowed_origins": "Nguồn gốc được phép (nguồn gốc HTTPS được phân tách bằng dấu phẩy)",
-          "require_user_verification": "Yêu cầu PIN hoặc sinh trắc học"
+          "require_user_verification": "Yêu cầu PIN hoặc sinh trắc học",
+          "authenticator_mode": "Loại passkey được hỗ trợ"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID thông tin xác thực",
           "description": "ID thông tin xác thực cần xóa."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Tất cả passkey",
+        "external_keys": "Chỉ khóa bảo mật bên ngoài (USB/NFC/Bluetooth)"
       }
     }
   }

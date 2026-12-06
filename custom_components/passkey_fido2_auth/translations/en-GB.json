@@ -8,7 +8,11 @@
           "rp_id": "Relying Party ID (domain, e.g. ha.example.com)",
           "rp_name": "Relying Party display name",
           "allowed_origins": "Allowed origins (comma-separated HTTPS origins)",
-          "require_user_verification": "Require PIN or biometrics (leave off for touch-only security keys)"
+          "require_user_verification": "Require PIN or biometrics (leave off for touch-only security keys)",
+          "authenticator_mode": "Supported passkey types"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Relying Party ID (domain)",
           "rp_name": "Relying Party display name",
           "allowed_origins": "Allowed origins (comma-separated HTTPS origins)",
-          "require_user_verification": "Require PIN or biometrics"
+          "require_user_verification": "Require PIN or biometrics",
+          "authenticator_mode": "Supported passkey types"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Credential ID",
           "description": "The credential ID to remove."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "All passkeys and security keys",
+        "external_keys": "External security keys only (USB/NFC/Bluetooth)"
       }
     }
   }

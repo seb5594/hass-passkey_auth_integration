@@ -8,7 +8,11 @@
           "rp_id": "Relying Party-ID (domein, bijvoorbeeld ha.example.com)",
           "rp_name": "Weergavenaam van de Relying Party",
           "allowed_origins": "Toegestane origins (HTTPS-origins, gescheiden door komma’s)",
-          "require_user_verification": "Pincode of biometrie vereisen (uit laten voor sleutels die alleen aanraking vereisen)"
+          "require_user_verification": "Pincode of biometrie vereisen (uit laten voor sleutels die alleen aanraking vereisen)",
+          "authenticator_mode": "Ondersteunde passkeytypen"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Relying Party-ID (domein)",
           "rp_name": "Weergavenaam van de Relying Party",
           "allowed_origins": "Toegestane origins (HTTPS-origins, gescheiden door komma’s)",
-          "require_user_verification": "Pincode of biometrie vereisen"
+          "require_user_verification": "Pincode of biometrie vereisen",
+          "authenticator_mode": "Ondersteunde passkeytypen"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Credential-ID",
           "description": "De ID van de te verwijderen credential."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Alle passkeys",
+        "external_keys": "Alleen externe beveiligingssleutels (USB/NFC/Bluetooth)"
       }
     }
   }

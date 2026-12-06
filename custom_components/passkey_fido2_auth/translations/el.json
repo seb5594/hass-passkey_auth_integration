@@ -8,7 +8,11 @@
           "rp_id": "Αναγνωριστικό εξαρτώμενου μέρους (τομέας, π.χ. ha.example.com)",
           "rp_name": "Εμφανιζόμενο όνομα Τρίτου Κόμματος",
           "allowed_origins": "Επιτρεπόμενες προελεύσεις (αρχές HTTPS διαχωρισμένες με κόμματα)",
-          "require_user_verification": "Απαιτούνται PIN ή βιομετρικά στοιχεία (αφήστε τα για κλειδιά ασφαλείας μόνο αφής)"
+          "require_user_verification": "Απαιτούνται PIN ή βιομετρικά στοιχεία (αφήστε τα για κλειδιά ασφαλείας μόνο αφής)",
+          "authenticator_mode": "Υποστηριζόμενοι τύποι passkey"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Αναγνωριστικό εξαρτώμενου μέρους (τομέας)",
           "rp_name": "Εμφανιζόμενο όνομα Τρίτου Κόμματος",
           "allowed_origins": "Επιτρεπόμενες προελεύσεις (αρχές HTTPS διαχωρισμένες με κόμματα)",
-          "require_user_verification": "Απαιτούνται PIN ή βιομετρικά στοιχεία"
+          "require_user_verification": "Απαιτούνται PIN ή βιομετρικά στοιχεία",
+          "authenticator_mode": "Υποστηριζόμενοι τύποι passkey"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Ταυτότητα διαπιστευτηρίων",
           "description": "Το αναγνωριστικό διαπιστευτηρίων προς κατάργηση."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Όλα τα passkey",
+        "external_keys": "Μόνο εξωτερικά κλειδιά ασφαλείας (USB/NFC/Bluetooth)"
       }
     }
   }

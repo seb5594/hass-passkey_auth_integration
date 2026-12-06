@@ -8,7 +8,11 @@
           "rp_id": "Aitheantas an Pháirtí ag brath (fearann, m.sh. ha.example.com)",
           "rp_name": "Ainm taispeána an Pháirtí Ag brath",
           "allowed_origins": "Bunús ceadaithe (bunús HTTPS scartha le camóg)",
-          "require_user_verification": "Teastaíonn PIN nó bithmhéadracht (fág amach le haghaidh eochracha slándála tadhaill amháin)"
+          "require_user_verification": "Teastaíonn PIN nó bithmhéadracht (fág amach le haghaidh eochracha slándála tadhaill amháin)",
+          "authenticator_mode": "Cineálacha pasfhocal tacaithe"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Aitheantas an Pháirtí Ag brath (fearann)",
           "rp_name": "Ainm taispeána an Pháirtí Ag brath",
           "allowed_origins": "Bunús ceadaithe (bunús HTTPS scartha le camóg)",
-          "require_user_verification": "A cheangal ar PIN nó bithmhéadracht"
+          "require_user_verification": "A cheangal ar PIN nó bithmhéadracht",
+          "authenticator_mode": "Cineálacha pasfhocal tacaithe"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Aitheantas Dintiúir",
           "description": "An t-aitheantas inchreidte le baint."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Gach pasfhocal",
+        "external_keys": "Eochracha slándála seachtracha amháin (USB/NFC/Bluetooth)"
       }
     }
   }

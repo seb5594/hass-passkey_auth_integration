@@ -8,7 +8,11 @@
           "rp_id": "Toetuva osapoole ID (domeen, nt ha.example.com)",
           "rp_name": "Toetuva osapoole kuvatav nimi",
           "allowed_origins": "Lubatud päritolu (komadega eraldatud HTTPS-i päritolu)",
-          "require_user_verification": "Nõua PIN või biomeetriat (puutetundlike turvavõtmete puhul jätke välja)"
+          "require_user_verification": "Nõua PIN või biomeetriat (puutetundlike turvavõtmete puhul jätke välja)",
+          "authenticator_mode": "Toetatud pääsuvõtmete tüübid"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Toetuva osapoole ID (domeen)",
           "rp_name": "Toetuva osapoole kuvatav nimi",
           "allowed_origins": "Lubatud päritolu (komadega eraldatud HTTPS-i päritolu)",
-          "require_user_verification": "Nõua PIN või biomeetriat"
+          "require_user_verification": "Nõua PIN või biomeetriat",
+          "authenticator_mode": "Toetatud pääsuvõtmete tüübid"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Mandaadi ID",
           "description": "Eemaldatav mandaadi ID."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Kõik pääsuvõtmed",
+        "external_keys": "Ainult välised turvavõtmed (USB/NFC/Bluetooth)"
       }
     }
   }

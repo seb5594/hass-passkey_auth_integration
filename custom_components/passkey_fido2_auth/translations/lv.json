@@ -8,7 +8,11 @@
           "rp_id": "Paļaujamās puses ID (domēns, piemēram, ha.example.com)",
           "rp_name": "Paļaujamās puses parādāmais nosaukums",
           "allowed_origins": "Atļautie izcelsme (ar komatu atdalīti HTTPS izcelsme)",
-          "require_user_verification": "Nepieciešama PIN vai biometriskā informācija (atstājiet izslēgtu tikai pieskāriena drošības atslēgām)"
+          "require_user_verification": "Nepieciešama PIN vai biometriskā informācija (atstājiet izslēgtu tikai pieskāriena drošības atslēgām)",
+          "authenticator_mode": "Atbalstītie piekļuves atslēgu veidi"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Paļaujamās puses ID (domēns)",
           "rp_name": "Paļaujamās puses parādāmais nosaukums",
           "allowed_origins": "Atļautie izcelsme (ar komatu atdalīti HTTPS izcelsme)",
-          "require_user_verification": "Nepieciešama PIN vai biometriskā informācija"
+          "require_user_verification": "Nepieciešama PIN vai biometriskā informācija",
+          "authenticator_mode": "Atbalstītie piekļuves atslēgu veidi"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Akreditācijas datu ID",
           "description": "Noņemamais akreditācijas datu ID."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Visas piekļuves atslēgas",
+        "external_keys": "Tikai ārējās drošības atslēgas (USB/NFC/Bluetooth)"
       }
     }
   }

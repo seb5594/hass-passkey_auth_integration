@@ -8,7 +8,11 @@
           "rp_id": "Pasikliaujančios šalies ID (domenas, pvz., ha.example.com)",
           "rp_name": "Patikimos šalies rodomas pavadinimas",
           "allowed_origins": "Leidžiamos kilmės (kableliais atskirtos HTTPS kilmės)",
-          "require_user_verification": "Reikalauti PIN arba biometrinių duomenų (nenaudokite tik liečiamiems saugos raktams)"
+          "require_user_verification": "Reikalauti PIN arba biometrinių duomenų (nenaudokite tik liečiamiems saugos raktams)",
+          "authenticator_mode": "Palaikomi prieigos raktų tipai"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Patikimos šalies ID (domenas)",
           "rp_name": "Patikimos šalies rodomas pavadinimas",
           "allowed_origins": "Leidžiamos kilmės (kableliais atskirtos HTTPS kilmės)",
-          "require_user_verification": "Reikalauti PIN arba biometrinių duomenų"
+          "require_user_verification": "Reikalauti PIN arba biometrinių duomenų",
+          "authenticator_mode": "Palaikomi prieigos raktų tipai"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Kredencialo ID",
           "description": "Kredencialo ID, kurį reikia pašalinti."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Visi prieigos raktai",
+        "external_keys": "Tik išoriniai saugos raktai (USB/NFC/Bluetooth)"
       }
     }
   }

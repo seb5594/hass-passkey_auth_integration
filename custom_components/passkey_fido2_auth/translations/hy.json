@@ -8,7 +8,11 @@
           "rp_id": "Հենվող կողմի ID (տիրույթ, օրինակ՝ ha.example.com)",
           "rp_name": "Հենվող կողմի ցուցադրվող անունը",
           "allowed_origins": "Թույլատրված սկզբնաղբյուրներ (ստորակետերով բաժանված HTTPS սկզբնաղբյուրներ)",
-          "require_user_verification": "Պահանջվում է PIN կամ կենսաչափական տվյալներ (միայն հպման համար նախատեսված անվտանգության բանալիներ)"
+          "require_user_verification": "Պահանջվում է PIN կամ կենսաչափական տվյալներ (միայն հպման համար նախատեսված անվտանգության բանալիներ)",
+          "authenticator_mode": "Աջակցվող անցաբառերի տեսակները"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Հենվող կողմի ID (տիրույթ)",
           "rp_name": "Հենվող կողմի ցուցադրվող անունը",
           "allowed_origins": "Թույլատրված սկզբնաղբյուրներ (ստորակետերով բաժանված HTTPS սկզբնաղբյուրներ)",
-          "require_user_verification": "Պահանջվում է PIN կամ կենսաչափություն"
+          "require_user_verification": "Պահանջվում է PIN կամ կենսաչափություն",
+          "authenticator_mode": "Աջակցվող անցաբառերի տեսակները"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Հավատարմագրային ID",
           "description": "Հավատարմագրի ID-ն հեռացնելու համար:"
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Բոլոր անցաբառերը",
+        "external_keys": "Միայն արտաքին անվտանգության բանալիներ (USB/NFC/Bluetooth)"
       }
     }
   }

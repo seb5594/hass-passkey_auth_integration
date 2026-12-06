@@ -8,7 +8,11 @@
           "rp_id": "ID de Fidinda Partio (domajno, ekz. ha.example.com)",
           "rp_name": "Viza nomo de la Fidinda Partio",
           "allowed_origins": "Permesitaj originoj (komo-separataj HTTPS-originoj)",
-          "require_user_verification": "Postuli PIN aŭ biometrikon (forlasu por nur tuŝaj sekurecŝlosiloj)"
+          "require_user_verification": "Postuli PIN aŭ biometrikon (forlasu por nur tuŝaj sekurecŝlosiloj)",
+          "authenticator_mode": "Subtenataj pasŝlosiloj"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID de Fidinda Partio (domajno)",
           "rp_name": "Viza nomo de la Fidinda Partio",
           "allowed_origins": "Permesitaj originoj (komo-separataj HTTPS-originoj)",
-          "require_user_verification": "Postulu PIN aŭ biometrikon"
+          "require_user_verification": "Postulu PIN aŭ biometrikon",
+          "authenticator_mode": "Subtenataj pasŝlosiloj"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Akreditaĵo ID",
           "description": "La identigilo por forigi."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Ĉiuj pasŝlosiloj",
+        "external_keys": "Nur eksterne sekurecŝlosiloj (USB/NFC/Bluetooth)"
       }
     }
   }

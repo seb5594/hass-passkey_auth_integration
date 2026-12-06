@@ -8,7 +8,11 @@
           "rp_id": "ID spoléhající strany (doména, např. ha.example.com)",
           "rp_name": "Zobrazovaný název spoléhající strany",
           "allowed_origins": "Povolené zdroje (oddělené čárkami HTTPS)",
-          "require_user_verification": "Vyžadovat PIN nebo biometrické údaje (u bezpečnostních klíčů pouze na dotyk ponechejte vypnuté)"
+          "require_user_verification": "Vyžadovat PIN nebo biometrické údaje (u bezpečnostních klíčů pouze na dotyk ponechejte vypnuté)",
+          "authenticator_mode": "Podporované typy přístupových klíčů"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID spoléhající strany (doména)",
           "rp_name": "Zobrazovaný název spoléhající strany",
           "allowed_origins": "Povolené zdroje (oddělené čárkami HTTPS)",
-          "require_user_verification": "Vyžadovat PIN nebo biometrické údaje"
+          "require_user_verification": "Vyžadovat PIN nebo biometrické údaje",
+          "authenticator_mode": "Podporované typy přístupových klíčů"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID pověření",
           "description": "ID pověření k odstranění."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Všechny přístupové klíče",
+        "external_keys": "Pouze externí bezpečnostní klíče (USB/NFC/Bluetooth)"
       }
     }
   }

@@ -272,6 +272,7 @@ test("starts both authentication requests together, preserves state, and cleans 
       credentials: {
         async get({ publicKey }) {
           assert.ok(publicKey.challenge instanceof ArrayBuffer);
+          assert.equal(publicKey.allowCredentials.length, 0);
           const bytes = (value) => new Uint8Array(value).buffer;
           return {
             id: "credential-id",
@@ -320,7 +321,7 @@ test("starts both authentication requests together, preserves state, and cleans 
             ok: true,
             json: async () => ({
               challenge_id: "challenge-1",
-              publicKey: { challenge: "AQID", allowCredentials: [] },
+              publicKey: { challenge: "AQID" },
             }),
           });
           rejectOptions = reject;

@@ -8,7 +8,11 @@
           "rp_id": "Identificador de la part de confiança (domini, p. ex., ha.example.com)",
           "rp_name": "Nom de visualització de la part de confiança",
           "allowed_origins": "Orígens permesos (orígens HTTPS separats per comes)",
-          "require_user_verification": "Requereix PIN o dades biomètriques (deixeu-ho per a les claus de seguretat només tàctils)"
+          "require_user_verification": "Requereix PIN o dades biomètriques (deixeu-ho per a les claus de seguretat només tàctils)",
+          "authenticator_mode": "Tipus de claus d’accés admesos"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Identificador de la part de confiança (domini)",
           "rp_name": "Nom de visualització de la part de confiança",
           "allowed_origins": "Orígens permesos (orígens HTTPS separats per comes)",
-          "require_user_verification": "Requereix PIN o biometria"
+          "require_user_verification": "Requereix PIN o biometria",
+          "authenticator_mode": "Tipus de claus d’accés admesos"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID de credencial",
           "description": "L'identificador de credencial que cal eliminar."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Totes les claus d’accés",
+        "external_keys": "Només claus de seguretat externes (USB/NFC/Bluetooth)"
       }
     }
   }

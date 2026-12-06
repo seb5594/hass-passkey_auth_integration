@@ -8,7 +8,11 @@
           "rp_id": "ID-ja e palës në mbështetje (domeni, p.sh. ha.example.com)",
           "rp_name": "Emri i shfaqur i Palës së mbështetur",
           "allowed_origins": "Origjina e lejuar (origjina HTTPS e ndarë me presje)",
-          "require_user_verification": "Kërkoni PIN ose biometrikë (lini për çelësat e sigurisë vetëm me prekje)"
+          "require_user_verification": "Kërkoni PIN ose biometrikë (lini për çelësat e sigurisë vetëm me prekje)",
+          "authenticator_mode": "Llojet e mbështetura të çelësave të kalimit"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID-ja e palës në mbështetje (domeni)",
           "rp_name": "Emri i shfaqur i Palës së mbështetur",
           "allowed_origins": "Origjina e lejuar (origjina HTTPS e ndarë me presje)",
-          "require_user_verification": "Kërkoni PIN ose biometrikë"
+          "require_user_verification": "Kërkoni PIN ose biometrikë",
+          "authenticator_mode": "Llojet e mbështetura të çelësave të kalimit"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID kredenciale",
           "description": "ID-ja e kredencialit për t'u hequr."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Të gjithë çelësat e kalimit",
+        "external_keys": "Vetëm çelësa të jashtëm sigurie (USB/NFC/Bluetooth)"
       }
     }
   }

@@ -8,7 +8,11 @@
           "rp_id": "ID pouzdane strane (domen, npr. ha.example.com)",
           "rp_name": "Prikazano ime pouzdane strane",
           "allowed_origins": "Dozvoljeno poreklo (HTTPS poreklo razdvojeno zarezima)",
-          "require_user_verification": "Zahtevajte PIN ili biometriju (ostavite isključeno za bezbednosne ključeve samo na dodir)"
+          "require_user_verification": "Zahtevajte PIN ili biometriju (ostavite isključeno za bezbednosne ključeve samo na dodir)",
+          "authenticator_mode": "Podržane vrste pristupnih ključeva"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID proverene strane (domen)",
           "rp_name": "Prikazano ime pouzdane strane",
           "allowed_origins": "Dozvoljeno poreklo (HTTPS poreklo razdvojeno zarezima)",
-          "require_user_verification": "Zahteva PIN ili biometriju"
+          "require_user_verification": "Zahteva PIN ili biometriju",
+          "authenticator_mode": "Podržane vrste pristupnih ključeva"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID akreditiva",
           "description": "ID akreditiva za uklanjanje."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Svi pristupni ključevi",
+        "external_keys": "Samo spoljni bezbednosni ključevi (USB/NFC/Bluetooth)"
       }
     }
   }

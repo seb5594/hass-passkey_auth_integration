@@ -8,7 +8,11 @@
           "rp_id": "ID odvisne stranke (domena, npr. ha.example.com)",
           "rp_name": "Prikazno ime zanašajoče se stranke",
           "allowed_origins": "Dovoljeni izvori (izvori HTTPS, ločeni z vejicami)",
-          "require_user_verification": "Zahtevaj PIN ali biometrijo (izključi za varnostne ključe samo na dotik)"
+          "require_user_verification": "Zahtevaj PIN ali biometrijo (izključi za varnostne ključe samo na dotik)",
+          "authenticator_mode": "Podprte vrste ključev za dostop"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID odvisne stranke (domena)",
           "rp_name": "Prikazno ime zanašajoče se stranke",
           "allowed_origins": "Dovoljeni izvori (izvori HTTPS, ločeni z vejicami)",
-          "require_user_verification": "Zahtevajte PIN ali biometrijo"
+          "require_user_verification": "Zahtevajte PIN ali biometrijo",
+          "authenticator_mode": "Podprte vrste ključev za dostop"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID poverilnice",
           "description": "ID poverilnice za odstranitev."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Vsi ključi za dostop",
+        "external_keys": "Samo zunanji varnostni ključi (USB/NFC/Bluetooth)"
       }
     }
   }

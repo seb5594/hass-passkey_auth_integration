@@ -8,7 +8,11 @@
           "rp_id": "Vertrouende Party-ID (domein, bv. ha.example.com)",
           "rp_name": "Vertroue Party vertoon naam",
           "allowed_origins": "Toegelate oorsprong (kommageskeide HTTPS-oorsprong)",
-          "require_user_verification": "Vereis PIN of biometrie (laat af vir net-raaksekuriteitsleutels)"
+          "require_user_verification": "Vereis PIN of biometrie (laat af vir net-raaksekuriteitsleutels)",
+          "authenticator_mode": "Ondersteunde passkey-tipes"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Vertroueparty-ID (domein)",
           "rp_name": "Vertroue Party vertoon naam",
           "allowed_origins": "Toegelate oorsprong (kommageskeide HTTPS-oorsprong)",
-          "require_user_verification": "Vereis PIN of biometrie"
+          "require_user_verification": "Vereis PIN of biometrie",
+          "authenticator_mode": "Ondersteunde passkey-tipes"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Geloofsbewys ID",
           "description": "Die eiebewys-ID om te verwyder."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Alle passkeys",
+        "external_keys": "Slegs eksterne sekuriteitsleutels (USB/NFC/Bluetooth)"
       }
     }
   }

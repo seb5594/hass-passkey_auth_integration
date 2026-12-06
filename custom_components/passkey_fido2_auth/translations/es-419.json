@@ -8,7 +8,11 @@
           "rp_id": "ID de usuario de confianza (dominio, por ejemplo, ha.example.com)",
           "rp_name": "Nombre para mostrar de la parte de confianza",
           "allowed_origins": "Orígenes permitidos (orígenes HTTPS separados por comas)",
-          "require_user_verification": "Requiere PIN o datos biométricos (déjelos fuera de las llaves de seguridad táctiles)"
+          "require_user_verification": "Requiere PIN o datos biométricos (déjelos fuera de las llaves de seguridad táctiles)",
+          "authenticator_mode": "Tipos de claves de acceso compatibles"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID de parte de confianza (dominio)",
           "rp_name": "Nombre para mostrar de la parte de confianza",
           "allowed_origins": "Orígenes permitidos (orígenes HTTPS separados por comas)",
-          "require_user_verification": "Requiere PIN o datos biométricos"
+          "require_user_verification": "Requiere PIN o datos biométricos",
+          "authenticator_mode": "Tipos de claves de acceso compatibles"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "ID de credencial",
           "description": "El ID de credencial que se va a eliminar."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Todas las claves de acceso",
+        "external_keys": "Solo llaves de seguridad externas (USB/NFC/Bluetooth)"
       }
     }
   }

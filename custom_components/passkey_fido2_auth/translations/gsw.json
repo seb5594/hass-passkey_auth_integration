@@ -8,7 +8,11 @@
           "rp_id": "Relying Party ID (Domäne, z. B. ha.example.com)",
           "rp_name": "Anzeigename der vertrauenden Partei",
           "allowed_origins": "Zulässige Ursprünge (durch Kommas getrennte HTTPS-Ursprünge)",
-          "require_user_verification": "Erfordern PIN oder Biometrie (lassen Sie diese Option für Sicherheitsschlüssel mit Berührungsfunktion weg)"
+          "require_user_verification": "Erfordern PIN oder Biometrie (lassen Sie diese Option für Sicherheitsschlüssel mit Berührungsfunktion weg)",
+          "authenticator_mode": "Unterstützti Passkey-Typä"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Relying-Party-ID (Domäne)",
           "rp_name": "Anzeigename der vertrauenden Partei",
           "allowed_origins": "Zulässige Ursprünge (durch Kommas getrennte HTTPS-Ursprünge)",
-          "require_user_verification": "Erfordern PIN oder Biometrie"
+          "require_user_verification": "Erfordern PIN oder Biometrie",
+          "authenticator_mode": "Unterstützti Passkey-Typä"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Anmeldeinformations-ID",
           "description": "Die zu entfernende Anmeldeinformations-ID."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Alli Passkeys",
+        "external_keys": "Nur exteri Sicherheitsschlüssel (USB/NFC/Bluetooth)"
       }
     }
   }

@@ -96,6 +96,15 @@ def test_all_translations_have_the_same_keys_as_english() -> None:
         assert _key_shape(translation) == _key_shape(english), path.name
 
 
+def test_authenticator_mode_dropdown_is_translated_for_every_locale() -> None:
+    for path in (COMPONENT / "translations").glob("*.json"):
+        translation = json.loads(path.read_text(encoding="utf-8"))
+        labels = translation["selector"]["authenticator_mode"]["options"]
+        assert set(labels) == {"all", "external_keys"}, path.name
+        assert all(isinstance(label, str) and label for label in labels.values())
+        assert "authenticator_mode" in translation["options"]["step"]["init"]["data"]
+
+
 def test_repository_has_all_published_translation_locales() -> None:
     locales = {path.stem for path in (COMPONENT / "translations").glob("*.json")}
     panel_locales = set(
@@ -266,7 +275,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert "passkey-auth-redirect.js" in setup
     assert '"/auth/authorize"' in setup
     assert "webauthn>=2.1.0,<3.0" in dev_requirements
-    assert manifest["version"] == "2026.12.06"
+    assert manifest["version"] == "2026.12.06.1"
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
@@ -277,7 +286,7 @@ def test_readme_identifies_the_current_stable_release() -> None:
     german = (ROOT / "README.de.md").read_text(encoding="utf-8")
 
     for readme in (english, german):
-        assert "2026.12.06" in readme
+        assert "2026.12.06.1" in readme
         assert "2026.12.05.2b32" not in readme
         assert "Pre-release:" not in readme
         assert "Vorabversion:" not in readme

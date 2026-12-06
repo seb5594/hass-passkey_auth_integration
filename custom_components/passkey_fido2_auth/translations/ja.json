@@ -8,7 +8,11 @@
           "rp_id": "証明書利用者 ID (ドメイン、例: ha.example.com)",
           "rp_name": "証明書利用者の表示名",
           "allowed_origins": "許可されたオリジン (カンマ区切りの HTTPS オリジン)",
-          "require_user_verification": "PIN または生体認証が必要です (タッチ専用セキュリティ キーの場合は省略します)"
+          "require_user_verification": "PIN または生体認証が必要です (タッチ専用セキュリティ キーの場合は省略します)",
+          "authenticator_mode": "対応するパスキーの種類"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "証明書利用者 ID (ドメイン)",
           "rp_name": "証明書利用者の表示名",
           "allowed_origins": "許可されたオリジン (カンマ区切りの HTTPS オリジン)",
-          "require_user_verification": "PIN または生体認証が必要"
+          "require_user_verification": "PIN または生体認証が必要",
+          "authenticator_mode": "対応するパスキーの種類"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "資格情報ID",
           "description": "削除する資格情報 ID。"
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "すべてのパスキー",
+        "external_keys": "外部セキュリティキーのみ（USB/NFC/Bluetooth）"
       }
     }
   }

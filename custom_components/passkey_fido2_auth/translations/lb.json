@@ -8,7 +8,11 @@
           "rp_id": "Vertrauen Partei ID (Domain, z.B. ha.example.com)",
           "rp_name": "Vertrauen Partei Affichage Numm",
           "allowed_origins": "Erlaabt Originen (komma-getrennt HTTPS Originen)",
-          "require_user_verification": "Erfuerdert PIN oder Biometrie (loosst aus fir Touch-nëmme Sécherheetsschlësselen)"
+          "require_user_verification": "Erfuerdert PIN oder Biometrie (loosst aus fir Touch-nëmme Sécherheetsschlësselen)",
+          "authenticator_mode": "Ënnerstëtzt Passkey-Typen"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Relying Party ID (Domain)",
           "rp_name": "Vertrauen Partei Affichage Numm",
           "allowed_origins": "Erlaabt Originen (komma-getrennt HTTPS Originen)",
-          "require_user_verification": "Erfuerdert PIN oder Biometrie"
+          "require_user_verification": "Erfuerdert PIN oder Biometrie",
+          "authenticator_mode": "Ënnerstëtzt Passkey-Typen"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Identifikatioun ID",
           "description": "D'Umeldungs-ID fir ze läschen."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "All Passkeys",
+        "external_keys": "Nëmmen extern Sécherheetsschlësselen (USB/NFC/Bluetooth)"
       }
     }
   }

@@ -8,7 +8,11 @@
           "rp_id": "شناسه طرف متکی (دامنه، به عنوان مثال ha.example.com)",
           "rp_name": "نام نمایشی حزب اتکا",
           "allowed_origins": "مبداهای مجاز (منشاهای HTTPS جدا شده با کاما)",
-          "require_user_verification": "به PIN یا بیومتریک نیاز دارید (کلیدهای امنیتی فقط لمسی را رها کنید)"
+          "require_user_verification": "به PIN یا بیومتریک نیاز دارید (کلیدهای امنیتی فقط لمسی را رها کنید)",
+          "authenticator_mode": "انواع کلیدهای عبور پشتیبانی‌شده"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "شناسه طرف متکی (دامنه)",
           "rp_name": "نام نمایشی حزب اتکا",
           "allowed_origins": "مبداهای مجاز (منشاهای HTTPS جدا شده با کاما)",
-          "require_user_verification": "به PIN یا بیومتریک نیاز دارید"
+          "require_user_verification": "به PIN یا بیومتریک نیاز دارید",
+          "authenticator_mode": "انواع کلیدهای عبور پشتیبانی‌شده"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "شناسه اعتبار",
           "description": "شناسه اعتبار برای حذف."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "همهٔ کلیدهای عبور",
+        "external_keys": "فقط کلیدهای امنیتی خارجی (USB/NFC/Bluetooth)"
       }
     }
   }

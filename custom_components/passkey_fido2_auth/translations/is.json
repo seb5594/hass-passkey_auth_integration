@@ -8,7 +8,11 @@
           "rp_id": "Auðkenni treysta aðila (lén, t.d. ha.example.com)",
           "rp_name": "Birtingsnafn treysta aðila",
           "allowed_origins": "Leyfilegur uppruni (aðskilin HTTPS uppruni með kommum)",
-          "require_user_verification": "Krefjast PIN eða líffræðileg tölfræði (slepptu fyrir snertilykla eingöngu)"
+          "require_user_verification": "Krefjast PIN eða líffræðileg tölfræði (slepptu fyrir snertilykla eingöngu)",
+          "authenticator_mode": "Studdar tegundir aðgangslykla"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Auðkenni trúnaðaraðila (lén)",
           "rp_name": "Birtingsnafn treysta aðila",
           "allowed_origins": "Leyfilegur uppruni (aðskilin HTTPS uppruni með kommum)",
-          "require_user_verification": "Krefjast PIN eða líffræðileg tölfræði"
+          "require_user_verification": "Krefjast PIN eða líffræðileg tölfræði",
+          "authenticator_mode": "Studdar tegundir aðgangslykla"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Persónuskilríki",
           "description": "Auðkennið sem á að fjarlægja."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Allir aðgangslyklar",
+        "external_keys": "Aðeins ytri öryggislyklar (USB/NFC/Bluetooth)"
       }
     }
   }

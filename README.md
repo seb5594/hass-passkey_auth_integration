@@ -8,10 +8,10 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-passkey_fido2_auth_integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.10.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.06/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06.1"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06.1&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.06.1/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-passkey_fido2_auth_integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
-  <img src="https://img.shields.io/static/v1?label=tests&amp;message=42%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
+  <img src="https://img.shields.io/static/v1?label=tests&amp;message=46%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-passkey_fido2_auth_integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
   <a href="https://paypal.me/seb5594"><img src="https://img.shields.io/static/v1?label=Support&amp;message=PayPal&amp;color=0070BA&amp;logo=paypal&amp;logoColor=white&amp;style=for-the-badge" alt="PayPal" height="24"></a>
   <a href="https://buymeacoffee.com/seb5594"><img src="https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg" alt="Buy me a beer" height="24"></a><br>
@@ -19,7 +19,7 @@
 </p>
 <!-- header:end -->
 
-> **Stable release: `2026.12.06`**
+> **Stable release: `2026.12.06.1`**
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
@@ -34,7 +34,7 @@ The integration's setup flow, services, passkey management, and passkey sign-in 
 - Native Home Assistant `AuthProvider` with a passkey login flow.
 - Works with platform passkeys (such as Face ID, Touch ID, Android, and Windows Hello) and security keys that support WebAuthn, including YubiKeys over USB or NFC.
 - Works with passkeys saved in Bitwarden. During registration or sign-in, choose Bitwarden in its browser or system passkey prompt; check Bitwarden's excluded-domain settings if it does not offer a credential.
-- Supports discoverable and non-discoverable credentials. User verification is optional by default so touch-only keys can work without a FIDO2 PIN.
+- Offers an admin selector for all discoverable passkeys or external security keys only. User verification is optional by default so touch-only keys can work without a FIDO2 PIN.
 - Preserves Home Assistant's normal username and password login.
 - Stores registered credentials in Home Assistant's `.storage` directory and supports listing and revoking them through integration services.
 - Uses one-time, short-lived challenges and verifies WebAuthn responses on the Home Assistant server.
@@ -56,6 +56,12 @@ The integration's setup flow, services, passkey management, and passkey sign-in 
 5. Set the **Relying Party ID** to the host name (for example `ha.example.com`), the **Allowed origins** to the exact browser origin (for example `https://ha.example.com`), and choose whether a PIN or biometric verification is required.
 
 For a manual install, copy `custom_components/passkey_fido2_auth` into the Home Assistant `custom_components` directory, restart Home Assistant, and add the integration from **Devices & services**.
+
+## Choose supported passkey types
+
+Open the integration's **Options** to choose **All passkeys and security keys** or **External security keys only**. All passkeys is the default. It requires discoverable credentials during registration and uses a discoverable sign-in request so browsers and operating systems can offer Bitwarden and other passkey providers. Register a separate passkey with Bitwarden for this Home Assistant domain; a YubiKey credential cannot be used by Bitwarden unless it was registered there.
+
+The external-key option asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. Older non-discoverable security keys remain usable in this mode. A phone selected through a QR handoff may also count as cross-platform, and the browser-reported type is not cryptographic hardware attestation. Browser and operating-system settings still control which providers appear in the WebAuthn dialog.
 
 ## Register a passkey in the Companion App
 

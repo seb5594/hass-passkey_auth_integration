@@ -8,7 +8,11 @@
           "rp_id": "ID на потпрена страна (домен, на пр. ha.example.com)",
           "rp_name": "Приказно име на засегнатата страна",
           "allowed_origins": "Дозволено потекло (почеток на HTTPS разделено со запирка)",
-          "require_user_verification": "Потребна е PIN или биометрика (оставете за безбедносните клучеви само на допир)"
+          "require_user_verification": "Потребна е PIN или биометрика (оставете за безбедносните клучеви само на допир)",
+          "authenticator_mode": "Поддржани видови клучеви за пристап"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "ID на потпрена страна (домен)",
           "rp_name": "Приказно име на засегнатата страна",
           "allowed_origins": "Дозволено потекло (почеток на HTTPS разделено со запирка)",
-          "require_user_verification": "Потребна е PIN или биометрика"
+          "require_user_verification": "Потребна е PIN или биометрика",
+          "authenticator_mode": "Поддржани видови клучеви за пристап"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Лична карта",
           "description": "Идентификаторот за акредитација за отстранување."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Сите клучеви за пристап",
+        "external_keys": "Само надворешни безбедносни клучеви (USB/NFC/Bluetooth)"
       }
     }
   }

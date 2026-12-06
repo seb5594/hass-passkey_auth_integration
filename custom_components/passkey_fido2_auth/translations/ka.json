@@ -8,7 +8,11 @@
           "rp_id": "დამხმარე მხარის ID (დომენი, მაგ. ha.example.com)",
           "rp_name": "მხარდაჭერილი მხარის საჩვენებელი სახელი",
           "allowed_origins": "დაშვებული წყაროები (მძიმით გამოყოფილი HTTPS საწყისი)",
-          "require_user_verification": "მოითხოვეთ PIN ან ბიომეტრია (გააჩერეთ მხოლოდ სენსორული უსაფრთხოების გასაღებებისთვის)"
+          "require_user_verification": "მოითხოვეთ PIN ან ბიომეტრია (გააჩერეთ მხოლოდ სენსორული უსაფრთხოების გასაღებებისთვის)",
+          "authenticator_mode": "მხარდაჭერილი passkey-ების ტიპები"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "მხარდაჭერილი მხარის ID (დომენი)",
           "rp_name": "მხარდაჭერილი მხარის საჩვენებელი სახელი",
           "allowed_origins": "დაშვებული წყაროები (მძიმით გამოყოფილი HTTPS საწყისი)",
-          "require_user_verification": "საჭიროა PIN ან ბიომეტრია"
+          "require_user_verification": "საჭიროა PIN ან ბიომეტრია",
+          "authenticator_mode": "მხარდაჭერილი passkey-ების ტიპები"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "მოწმობის პირადობის მოწმობა",
           "description": "მოწმობის პირადობის მოწმობის ამოღება."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "ყველა passkey",
+        "external_keys": "მხოლოდ გარე უსაფრთხოების გასაღებები (USB/NFC/Bluetooth)"
       }
     }
   }

@@ -8,7 +8,11 @@
           "rp_id": "معرف الطرف المعتمد (المجال، على سبيل المثال ha.example.com)",
           "rp_name": "اسم عرض الطرف المعتمد",
           "allowed_origins": "الأصول المسموح بها (أصول HTTPS مفصولة بفواصل)",
-          "require_user_verification": "يتطلب PIN أو القياسات الحيوية (اتركه لمفاتيح الأمان التي تعمل باللمس فقط)"
+          "require_user_verification": "يتطلب PIN أو القياسات الحيوية (اتركه لمفاتيح الأمان التي تعمل باللمس فقط)",
+          "authenticator_mode": "أنواع مفاتيح المرور المدعومة"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "معرف الطرف المعتمد (المجال)",
           "rp_name": "اسم عرض الطرف المعتمد",
           "allowed_origins": "الأصول المسموح بها (أصول HTTPS مفصولة بفواصل)",
-          "require_user_verification": "تتطلب PIN أو القياسات الحيوية"
+          "require_user_verification": "تتطلب PIN أو القياسات الحيوية",
+          "authenticator_mode": "أنواع مفاتيح المرور المدعومة"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "معرف الاعتماد",
           "description": "معرف بيانات الاعتماد المطلوب إزالته."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "جميع مفاتيح المرور",
+        "external_keys": "مفاتيح أمان خارجية فقط (USB/NFC/Bluetooth)"
       }
     }
   }

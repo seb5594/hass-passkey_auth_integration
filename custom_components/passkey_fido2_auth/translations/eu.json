@@ -8,7 +8,11 @@
           "rp_id": "Konfiantzazko alderdiaren IDa (domeinua, adibidez, ha.example.com)",
           "rp_name": "Konfiantzazko alderdiaren bistaratzeko izena",
           "allowed_origins": "Baimendutako jatorriak (komaz bereizita HTTPS jatorria)",
-          "require_user_verification": "Eskatu PIN edo biometria (utzi itzali ukipenezko segurtasun-giltzak soilik)"
+          "require_user_verification": "Eskatu PIN edo biometria (utzi itzali ukipenezko segurtasun-giltzak soilik)",
+          "authenticator_mode": "Onartutako pasahitz motak"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     },
@@ -28,7 +32,11 @@
           "rp_id": "Konfiantzazko alderdiaren IDa (domeinua)",
           "rp_name": "Konfiantzazko alderdiaren bistaratzeko izena",
           "allowed_origins": "Baimendutako jatorriak (komaz bereizita HTTPS jatorria)",
-          "require_user_verification": "PIN edo biometria eskatu"
+          "require_user_verification": "PIN edo biometria eskatu",
+          "authenticator_mode": "Onartutako pasahitz motak"
+        },
+        "data_description": {
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
     }
@@ -52,6 +60,14 @@
           "name": "Kredentzial IDa",
           "description": "Kendu beharreko kredentzial IDa."
         }
+      }
+    }
+  },
+  "selector": {
+    "authenticator_mode": {
+      "options": {
+        "all": "Pasahitz guztiak",
+        "external_keys": "Kanpoko segurtasun-giltzak soilik (USB/NFC/Bluetooth)"
       }
     }
   }
