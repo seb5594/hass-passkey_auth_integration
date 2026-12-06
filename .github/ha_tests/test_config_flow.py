@@ -77,6 +77,16 @@ def test_authenticator_selector_falls_back_when_translations_are_unsupported(
         _authenticator_selector,
     )
 
+    if not (
+        hasattr(selector, "SelectSelector")
+        and hasattr(selector, "SelectSelectorConfig")
+        and hasattr(selector, "SelectSelectorMode")
+        and hasattr(selector.SelectSelectorMode, "DROPDOWN")
+    ):
+        # The oldest Core releases do not have a dropdown selector at all.
+        assert _authenticator_selector()("all") == "all"
+        return
+
     current_selector = selector.SelectSelector
 
     def legacy_selector(config):
