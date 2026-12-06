@@ -279,7 +279,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert '"/auth/authorize"' in setup
     assert "webauthn>=2.1.0,<3.0" in dev_requirements
     version = manifest["version"]
-    assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?(?:\.dev\d+)?", version)
+    assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?", version)
     assert hacs["homeassistant"]
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
@@ -293,8 +293,9 @@ def test_readme_identifies_the_current_pre_release() -> None:
 
     for readme in (english, german):
         assert version in readme
-    assert "Pre-release build:" in english
-    assert "Vorabversion:" in german
+    assert "Pre-release · dev build 30:" in english
+    assert "pre-release marker on GitHub" in english
+    assert "Vorabversion · Dev-Build 30:" in german
     assert "Stable release:" not in english
     assert "Stabile Veröffentlichung:" not in german
 

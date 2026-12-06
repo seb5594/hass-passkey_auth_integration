@@ -4,9 +4,9 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2021.10.0%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![WebAuthn](https://img.shields.io/badge/Authentifizierung-WebAuthn%20%2F%20FIDO2-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
-[![Vorabversion 2026.12.06.5.dev30](https://img.shields.io/badge/Vorabversion-2026.12.06.5.dev30-E69500.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
+[![Vorabversion Dev-Build 30](https://img.shields.io/badge/Vorabversion-Dev--Build%2030%20%7C%202026.12.06.5-E69500.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
 
-> **Vorabversion: `2026.12.06.5.dev30`**
+> **Vorabversion · Dev-Build 30: `2026.12.06.5`**
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -85,7 +85,7 @@ Wenn du zusätzlich zum Passwort eine zweite Anmeldestufe möchtest, kannst du P
 
 Der Passkey-Dialog startet direkt auf Home Assistants Autorisierungsseite. Beim Abbrechen bleibt diese Anmeldung geöffnet; du kannst den Passkey erneut versuchen oder eine andere aktivierte MFA-Methode auswählen. Der separate passwortlose **Passkey**-Anbieter bleibt zusätzlich verfügbar.
 
-**Technischer Hinweis:** Core stellt das MFA-Modulprotokoll im gesamten unterstützten Fünfjahreszeitraum bereit, bietet benutzerdefinierten Integrationen aber keine öffentliche Registrierungs-API. Die Integration registriert ihr MFA-Modul deshalb im vorhandenen Core-Manager und ergänzt die WebAuthn-Schaltfläche auf `/auth/authorize`. Ältere Core-Versionen verwenden für MFA-Schemas `voluptuous`, neuere `probatio`; die Integration wählt die jeweils verfügbare Core-Implementierung. Die Registrierung und die Bridge der Autorisierungsseite nutzen interne Core-Schnittstellen. Deshalb prüft die monatliche Matrix den nativen MFA-Ablauf und den normalen Loginpfad für jede Zielversion. Siehe Core [`mfa_modules`](https://github.com/home-assistant/core/blob/2021.11.5/homeassistant/auth/mfa_modules/__init__.py) und [`login_flow`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/auth/login_flow.py).
+**Technischer Hinweis:** Core stellt das MFA-Modulprotokoll im gesamten unterstützten Fünfjahreszeitraum bereit, bietet benutzerdefinierten Integrationen aber keine öffentliche Registrierungs-API. Die Integration registriert ihr MFA-Modul deshalb im vorhandenen Core-Manager und ergänzt die WebAuthn-Schaltfläche auf `/auth/authorize`. Ältere Core-Versionen verwenden für MFA-Schemas `voluptuous`, neuere `probatio`; die Integration wählt die jeweils verfügbare Core-Implementierung. Home Assistant Core validiert Manifest-Versionen als Kalender- oder semantische Versionen. Ein PEP-440-Suffix wie `.dev` verhindert deshalb, dass ältere Core-Versionen die Integration laden. Dev-Builds behalten eine numerische Manifest-Version und werden stattdessen auf GitHub als Vorabversion markiert. Die Registrierung und die Bridge der Autorisierungsseite nutzen interne Core-Schnittstellen. Deshalb prüft die monatliche Matrix den nativen MFA-Ablauf und den normalen Loginpfad für jede Zielversion. Siehe Core [`mfa_modules`](https://github.com/home-assistant/core/blob/2021.11.5/homeassistant/auth/mfa_modules/__init__.py), [`loader`](https://github.com/home-assistant/core/blob/2021.11.5/homeassistant/loader.py) und [`login_flow`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/auth/login_flow.py).
 
 Die native MFA-Auswahl und ihr Einrichtungsdialog verwenden den Übersetzungsnamensraum `auth` von Home Assistant Core. Core bietet benutzerdefinierten MFA-Modulen derzeit keine öffentliche Möglichkeit, eigene Texte zu diesem Namensraum beizusteuern. Diese Core-Ansicht ist deshalb nicht Teil der 65 Integration-Sprachen.
 
